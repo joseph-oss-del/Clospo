@@ -159,6 +159,19 @@ h1,h2,h3,p{margin:0}
   min-width:0;transition:transform .12s ease;
 }
 .card:active{transform:scale(.97)}
+/* One wrapper per piece so the card can stay a button and still carry a
+   laundry action of its own. */
+.card-wrap{position:relative;display:flex;min-width:0}
+.card-wrap .card{flex:1 1 auto;width:100%}
+.card-wrap--laundry .card{opacity:.72}
+.card__act{
+  position:absolute;inset-block-start:5px;inset-inline-start:5px;
+  width:30px;height:30px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;
+  background:rgba(20,20,18,.66);color:#F3EFE7;box-shadow:0 1px 3px rgba(0,0,0,.22);
+}
+.card__act:active{transform:scale(.92)}
+.laundry-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block-start:10px}
+.laundry-hint{font-size:12px;color:var(--muted);flex:1 1 140px;min-width:0}
 .card__media{
   aspect-ratio:1/1;background:var(--surface-2);border-radius:var(--r-md);
   overflow:hidden;display:grid;place-items:center;
@@ -516,6 +529,15 @@ html[data-theme="dark"] .fitrow__slot{background:#2B2822}
   background:transparent;color:var(--text);font-size:13px;
 }
 .note--dashed strong{font-weight:600}
+/* A plain warning on Today: the weather asked for more than the closet has. */
+.note--warn{
+  border:1px solid var(--line-strong);border-radius:var(--r-md);padding:11px 13px;
+  background:var(--surface-2);color:var(--text);font-size:13px;line-height:1.5;margin-block-start:12px;
+}
+.today-inspo{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;margin-block-start:14px}
+.today-inspo__media{position:relative;display:block;width:100%;aspect-ratio:4/5;max-height:44vh;border-radius:var(--r-lg);overflow:hidden;background:rgba(128,128,128,.10)}
+.today-inspo__media img{width:100%;height:100%;object-fit:cover;display:block}
+.today-inspo__label{display:block;font-size:12px;color:var(--muted);margin-block-start:8px}
 .sub-row{
   display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;border:0;border-block-end:1px solid var(--line);
   background:none;color:inherit;font:inherit;text-align:start;
@@ -611,7 +633,13 @@ const STRINGS_EN = {
     noMatchBody: 'Try a different word, or clear the filter.',
     clear: 'Clear filters',
     addItem: 'Add item',
-    catEmpty: 'Nothing in {cat} yet.'
+    catEmpty: 'Nothing in {cat} yet.',
+    laundry: 'Laundry',
+    laundryHint: 'Tap the tick on a piece to bring it back to the closet.',
+    toLaundry: 'Send to the laundry',
+    backToClean: 'Mark clean',
+    sentToLaundry: '{name} is in the laundry',
+    backInCloset: '{name} is back in the closet'
   },
   cats: { all: 'All', top: 'Tops', bottom: 'Bottoms', dress: 'Dresses', outer: 'Outer', shoes: 'Shoes', accessory: 'Acc' },
   catOne: { top: 'Top', bottom: 'Bottom', dress: 'Dress', outer: 'Outer', shoes: 'Shoes', accessory: 'Accessory' },
@@ -647,6 +675,8 @@ const STRINGS_EN = {
     nameTitle: 'Item name',
     nameHint: 'Leave it empty to use the category.',
     wornToast: 'Wear count is now {n}',
+    washEvery: 'Wears before the wash',
+    washEveryValue: '{n} wears',
     cost: 'Price',
     costAdd: 'Add',
     costValue: '{n}',
@@ -780,7 +810,13 @@ const STRINGS_EN = {
     lastWear: 'Last wear before the wash',
     noAccessory: 'No accessory today',
     scored: 'Built from {n} combinations in your closet',
-    tomorrow: 'A new outfit arrives tomorrow morning.'
+    tomorrow: 'A new outfit arrives tomorrow morning.',
+    coldGap: 'It is {temp}° and the warmest outfit your closet can make is about {have} of the {need} warmth this weather asks for. Add a coat, a knit or boots and I can build a proper one.',
+    noWeather: 'No weather set, so this is built for a mild day. Tap the weather line and I will rebuild it.',
+    fromInspo: 'Built from your inspo',
+    fromInspoOpen: 'Open the look',
+    wornAnother: 'Worn and logged. Here is another one.',
+    noNext: 'Worn and logged. Nothing else you own is clean enough to build a second one right now.'
   },
   occasion: {
     teaching: 'Work · teaching practice',
@@ -873,7 +909,15 @@ const STRINGS_EN = {
     remove: 'Remove',
     testing: 'Testing…',
     testOk: 'The key works.',
-    testBad: 'Google refused that key.',
+    testBad: 'That did not work.',
+    errTimeout: 'Google did not answer within 30 seconds. That is a slow connection, not a bad key. Try again.',
+    errOffline: 'The phone is offline, so nothing was sent.',
+    errUnreachable: 'The request never reached Google. Check the connection and try again.',
+    errBadKey: 'Google refused this key.',
+    errNoModel: 'Google has no model called “{model}” for this key.',
+    errQuota: 'This key has used up its quota for now.',
+    errServer: 'Google’s side failed.',
+    errRequest: 'Google refused the request.',
     noKey: 'No key. The app works without one; you just tag items yourself.',
     calls: '{n} photo reads today',
     reading: 'Reading the photo…',
@@ -965,6 +1009,9 @@ const STRINGS_EN = {
     mustBuy: 'Must buy',
     mustBuyEmpty: 'No gaps yet',
     mustBuyBody: 'Pieces your inspos call for that your closet does not have. They appear here once you save a look.',
+    mustBuyUntagged: 'You have {n} saved looks, but no pieces tagged on them yet. Open a look, tap the pieces you can see, and anything you do not own lands here.',
+    mustBuyAllMatched: 'Every piece in your saved looks is already in your closet, so there is nothing to buy.',
+    openInspos: 'Open your inspos',
     gapCount: 'Wanted in {n} looks',
     gapCountOne: 'Wanted in 1 look',
     gapTap: 'Tap to add it',
@@ -997,7 +1044,10 @@ const STRINGS_EN = {
     buildBlocked: 'The closet cannot fill the basic slots right now. Check what is in the laundry.',
     sourceScreenshot: 'Screenshot',
     sourceLink: 'Link',
-    sourceManual: 'Manual'
+    sourceManual: 'Manual',
+    noKeyNote: 'This look has not been read yet. Reading a look needs a Google AI Studio key, and there is no key on this phone. You can tag the pieces yourself below, or add a key and the app will read the picture for you.',
+    noKeyList: 'No key yet, so a saved look is not read on its own. You can tag its pieces by hand, or add a key in Settings.',
+    addKey: 'Add a key'
   },
   learn: {
     whyTitle: 'What was wrong?',
@@ -1091,7 +1141,13 @@ const STRINGS_AR = {
     noMatchBody: 'جرّب كلمة تانية، أو امسح الفلتر.',
     clear: 'امسح الفلاتر',
     addItem: 'ضيف قطعة',
-    catEmpty: 'مفيش حاجة في {cat} لسه.'
+    catEmpty: 'مفيش حاجة في {cat} لسه.',
+    laundry: 'الغسيل',
+    laundryHint: 'دوس على العلامة على القطعة ترجعها للدولاب.',
+    toLaundry: 'حوّلها للغسيل',
+    backToClean: 'علّمها نضيفة',
+    sentToLaundry: '{name} بقت في الغسيل',
+    backInCloset: '{name} رجعت للدولاب'
   },
   cats: { all: 'الكل', top: 'علوي', bottom: 'سفلي', dress: 'فساتين', outer: 'خارجي', shoes: 'أحذية', accessory: 'إكسسوار' },
   catOne: { top: 'قطعة علوية', bottom: 'قطعة سفلية', dress: 'فستان', outer: 'قطعة خارجية', shoes: 'حذاء', accessory: 'إكسسوار' },
@@ -1131,6 +1187,8 @@ const STRINGS_AR = {
     nameTitle: 'اسم القطعة',
     nameHint: 'سيبها فاضية وهنستخدم النوع.',
     wornToast: 'عدد اللبسات بقى {n}',
+    washEvery: 'مرات اللبس قبل الغسيل',
+    washEveryValue: '{n} مرات',
     cost: 'السعر',
     costAdd: 'ضيف',
     costValue: '{n}',
@@ -1264,7 +1322,13 @@ const STRINGS_AR = {
     lastWear: 'آخر لبسة قبل الغسيل',
     noAccessory: 'مفيش إكسسوار النهارده',
     scored: 'مبنية من {n} تنسيقة في دولابك',
-    tomorrow: 'تنسيقة جديدة توصلك بكرة الصبح.'
+    tomorrow: 'تنسيقة جديدة توصلك بكرة الصبح.',
+    coldGap: 'الجو {temp}° وأدفى تنسيقة دولابك بتوصل حوالي {have} من {need} دفء الجو ده عايزهم. ضيف بالطو أو تريكو أو بوت وأنا أبني تنسيقة تظبط.',
+    noWeather: 'مفيش جو متسجل، فالتنسيقة دي مبنية ليوم معتدل. دوس على سطر الجو وأنا أبنيها من جديد.',
+    fromInspo: 'مبنية من الإلهام بتاعك',
+    fromInspoOpen: 'افتح اللوك',
+    wornAnother: 'اتسجلت. ودي تنسيقة تانية.',
+    noNext: 'اتسجلت. مفيش حاجة تانية نضيفة عندك تكفي لتنسيقة تانية دلوقتي.'
   },
   occasion: {
     teaching: 'شغل · تدريب عملي',
@@ -1357,7 +1421,15 @@ const STRINGS_AR = {
     remove: 'امسح',
     testing: 'بنجرّب…',
     testOk: 'المفتاح شغال.',
-    testBad: 'جوجل رفضت المفتاح ده.',
+    testBad: 'دي ما اشتغلتش.',
+    errTimeout: 'جوجل ما ردّتش في 30 ثانية. دي شبكة بطيئة، مش مفتاح غلط. جرّب تاني.',
+    errOffline: 'الموبايل أوفلاين، فمفيش حاجة اتبعتت.',
+    errUnreachable: 'الطلب ما وصلش لجوجل خالص. اتأكد من الشبكة وجرّب تاني.',
+    errBadKey: 'جوجل رفضت المفتاح ده.',
+    errNoModel: 'جوجل ماعندهاش موديل اسمه «{model}» للمفتاح ده.',
+    errQuota: 'المفتاح ده خلّص حصته دلوقتي.',
+    errServer: 'المشكلة من ناحية جوجل.',
+    errRequest: 'جوجل رفضت الطلب.',
     noKey: 'مفيش مفتاح. التطبيق شغال من غيره؛ بس هتوصّف القطع بنفسك.',
     calls: '{n} قراءة صور النهارده',
     calls_One: 'قراءة واحدة النهارده',
@@ -1461,6 +1533,9 @@ const STRINGS_AR = {
     mustBuy: 'لازم تشتري',
     mustBuyEmpty: 'مفيش فراغات لسه',
     mustBuyBody: 'قطع الإلهام بتطلبها ومش عندك. بتظهر هنا أول ما تحفظ لوك.',
+    mustBuyUntagged: 'عندك {n} لوك محفوظين، بس مفيش قطع متعلّمة عليهم. افتح لوك، دوس على القطع اللي شايفها، وأي حاجة مش عندك هتظهر هنا.',
+    mustBuyAllMatched: 'كل قطعة في اللوكات اللي حفظتها عندك في الدولاب، فمفيش حاجة تشتريها.',
+    openInspos: 'افتح الإلهام',
     gapCount: 'مطلوبة في {n} لوك',
     gapCountOne: 'مطلوبة في لوك واحد',
     gapTap: 'دوس تضيفها',
@@ -1501,7 +1576,10 @@ const STRINGS_AR = {
     buildBlocked: 'الدولاب مش قادر يملا الأماكن الأساسية دلوقتي. بص على الغسيل.',
     sourceScreenshot: 'سكرين شوت',
     sourceLink: 'لينك',
-    sourceManual: 'بإيدك'
+    sourceManual: 'بإيدك',
+    noKeyNote: 'اللوك ده لسه ما اتقراش. قراية اللوك محتاجة مفتاح من Google AI Studio، ومفيش مفتاح على الموبايل. تقدر تعلّم القطع بنفسك من تحت، أو تضيف مفتاح والتطبيق يقرا الصورة بدالك.',
+    noKeyList: 'مفيش مفتاح لسه، فاللوك المحفوظ ما بيتقراش لوحده. تقدر تعلّم قطعه بإيدك، أو تضيف مفتاح من الإعدادات.',
+    addKey: 'ضيف مفتاح'
   },
   learn: {
     whyTitle: 'إيه اللي كان غلط؟',
@@ -1717,6 +1795,7 @@ const ICONS = {
   user: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.7-3.6 3.6-5.6 7.2-5.6s6.5 2 7.2 5.6"/></svg>',
   trash: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7M6.5 7l.8 12.1A1.5 1.5 0 0 0 8.8 20.5h6.4a1.5 1.5 0 0 0 1.5-1.4L17.5 7"/></svg>',
   check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
+  basket: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.5h15l-1.4 8.1a2 2 0 0 1-2 1.7H7.9a2 2 0 0 1-2-1.7z"/><path d="M9 9.5 11 4M15 9.5 13 4M10 13v3M14 13v3"/></svg>',
   shirt: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M9 3.5 4 6l1.6 4.2 2-.7V20h8.8V9.5l2 .7L20 6l-5-2.5-1.4 2.1h-3.2z"/></svg>'
 };
 
@@ -1743,7 +1822,7 @@ darkQuery.addEventListener('change', () => {
    4. State and database
    ------------------------------------------------------------------ */
 const DB_NAME = 'clospo';      // stable id: never rename, even if the app name changes
-const DB_VERSION = 3;
+const DB_VERSION = 5;
 const CATEGORIES = ['top', 'bottom', 'dress', 'outer', 'shoes', 'accessory'];
 const STATUSES = ['clean', 'laundry'];
 
@@ -1768,7 +1847,11 @@ const SUB_BY_CATEGORY = {
   top: 'shirt', bottom: 'trousers', dress: 'dress',
   outer: 'overshirt', shoes: 'sneakers', accessory: 'watch'
 };
-const WASHES_BY_CATEGORY = { top: 1, bottom: 2, dress: 1, outer: 3, shoes: 10, accessory: 10 };
+/* Wears before the wash. One wear is a shirt that has to be washed; a knit, a
+   pair of trousers or a coat last longer than that. These are the defaults a
+   new piece starts with, and every item can be set on its own screen. */
+const WASHES_BY_CATEGORY = { top: 2, bottom: 3, dress: 2, outer: 8, shoes: 10, accessory: 10 };
+const OLD_WASHES_BY_CATEGORY = { top: 1, bottom: 2, dress: 1, outer: 3, shoes: 10, accessory: 10 };
 
 /* Tops can be layered (a tee under a shirt), so a top carries one more tag
    than everything else: layer is 'inner', 'outer' or 'both'. It is stored on
@@ -1809,7 +1892,7 @@ const state = {
   settings: Object.assign({}, DEFAULT_SETTINGS),
   outfitToday: null,
   inspos: [],
-  filter: { q: '', cat: 'all' },
+  filter: { q: '', cat: 'all', status: 'all' },
   urls: new Map(),      // item id -> object URL for its blob
   route: null,
   scroll: {},
@@ -1905,6 +1988,47 @@ function migrate(db, oldVersion, transaction) {
     // item. It was auto-incrementing and never held anything.
     if (db.objectStoreNames.contains('queue')) db.deleteObjectStore('queue');
     db.createObjectStore('queue', { keyPath: 'itemId' });
+  }
+  if (oldVersion < 4) {
+    // Warmth used to sit on the category's middle bucket for every item added
+    // by hand, so a winter coat was stored at 4.0 and a summer tee at 3.0. Any
+    // item still exactly on that untouched default is re-read from its
+    // subcategory; anything he set himself is left alone.
+    const items = transaction.objectStore('items');
+    const all = items.getAll();
+    all.onsuccess = () => {
+      (all.result || []).forEach(item => {
+        const table = WARMTH_BY_BUCKET[item.category];
+        const sub = WARMTH_BY_SUB[item.subcategory];
+        const onDefault = table && typeof item.warmth === 'number' && Math.abs(item.warmth - table[2]) < 0.001;
+        if (onDefault && typeof sub === 'number' && Math.abs(sub - item.warmth) > 0.001) {
+          item.warmth = sub;
+          item.warmthSource = 'subcategory';
+          items.put(item);
+        }
+      });
+    };
+  }
+  if (oldVersion < 5) {
+    // The wash rule was one wear for a top and one for a dress, so a single
+    // morning sent half the closet to the laundry. The defaults are higher
+    // now, and anything the old rule pushed in untouched comes back out with
+    // the wear that sent it there still counted.
+    const items = transaction.objectStore('items');
+    const all = items.getAll();
+    all.onsuccess = () => {
+      (all.result || []).forEach(item => {
+        const old = OLD_WASHES_BY_CATEGORY[item.category];
+        const next = WASHES_BY_CATEGORY[item.category];
+        if (!old || !next || item.wearsBeforeWash !== old) return;
+        item.wearsBeforeWash = next;
+        if (item.status === 'laundry' && !(item.wearsSinceWash > 0)) {
+          item.status = 'clean';
+          item.wearsSinceWash = old;
+        }
+        items.put(item);
+      });
+    };
   }
 }
 
@@ -2260,6 +2384,15 @@ function accessoryScore(items, ctx) {
 /* 4.5 the seven components */
 const WEIGHTS = { formality: 0.22, colour: 0.20, warmth: 0.18, freshness: 0.12, proportion: 0.12, preference: 0.10, accessory: 0.06 };
 
+/* How far under the weather an outfit may sit before it is not an answer. One
+   point of warmth is inside the noise of the warmth scale; two is a jacket. */
+const WARMTH_SLACK = 1.0;
+
+/* How far under the weather the closet has to be before Today says it out
+   loud. The warmth scale tops out below what the coldest days ask for, so a
+   proper coat on a cold morning must not trip the warning. */
+const WARMTH_WARN = 2.2;
+
 function scoreOutfit(items, ctx, profile) {
   const palette = paletteScore(items, ctx);
   const undertone = undertoneScore(items, ctx.undertone);
@@ -2326,7 +2459,11 @@ function assemble(closet, ctx, profile) {
 
   const outerVariants = [[], ...outers.map(o => [o])];
   for (let i = 0; i < Math.min(4, outers.length); i++) {
-    for (let j = i + 1; j < Math.min(4, outers.length); j++) outerVariants.push([outers[i], outers[j]]);
+    for (let j = i + 1; j < Math.min(4, outers.length); j++) {
+      // Two layers are a coat over something lighter, never two coats.
+      if (outers[i].subcategory === 'coat' && outers[j].subcategory === 'coat') continue;
+      outerVariants.push([outers[i], outers[j]]);
+    }
   }
   const accessoryVariants = [[], ...accessories.map(a => [a])];
   for (let i = 0; i < Math.min(3, accessories.length); i++) {
@@ -2350,6 +2487,7 @@ function assemble(closet, ctx, profile) {
     if (Math.max.apply(null, values) - Math.min.apply(null, values) > 1.0) return;  // C4
 
     let bestHere = null;
+    const warmMust = ctx.tempKnown === false ? -Infinity : requiredWarmth(ctx) - WARMTH_WARN;
     outerVariants.forEach(outerSet => {
       const withOuter = base.core.concat(outerSet);
       const oFormality = outfitFormality(withOuter);
@@ -2358,9 +2496,19 @@ function assemble(closet, ctx, profile) {
       if (Math.max.apply(null, oValues) - Math.min.apply(null, oValues) > 1.0) return;
 
       const baseScore = scoreOutfit(withOuter, ctx, profile);
-      if (!bestHere || baseScore.total > bestHere.total) {
-        bestHere = { items: withOuter, scores: baseScore.scores, total: baseScore.total, extra: baseScore };
+      const cand = {
+        items: withOuter, scores: baseScore.scores, total: baseScore.total, extra: baseScore,
+        warmth: outfitWarmth(withOuter)
+      };
+      if (!bestHere) { bestHere = cand; return; }
+      /* A layer the weather actually needs beats one that only looks better.
+         Without this the coat loses inside its own base on colour, and the
+         cold morning ends up with a single thin top and no way to fix it. */
+      if (bestHere.warmth < warmMust) {
+        if (cand.warmth > bestHere.warmth + 0.05) { bestHere = cand; return; }
+        if (cand.warmth < bestHere.warmth - 0.05) return;
       }
+      if (cand.total > bestHere.total) bestHere = cand;
     });
     if (!bestHere) return;
     candidates.push(bestHere);
@@ -2396,8 +2544,42 @@ function assemble(closet, ctx, profile) {
   });
   state.__debug = { bases: bases.length, candidates: candidates.length, finished: finished.length };
   if (!finished.length) return { error: 'noCandidate' };
-  const allowed = finished.filter(c => !excluded.includes(c.items.map(i => i.id).sort().join('|')));
-  const pool = allowed.length ? allowed : (excluded.length ? [] : finished);
+
+  /* Warmth is a floor, not a preference. On a cold morning the best-looking
+     combination that leaves him shivering is not an outfit, so anything more
+     than WARMTH_SLACK under the weather is dropped. When the closet cannot
+     reach it at all, the warmest it has wins and the gap travels with the
+     outfit, so Today can say it plainly instead of pretending. */
+  finished.forEach(c => { c.warmth = outfitWarmth(c.items); });
+  const required = ctx.tempKnown === false ? null : requiredWarmth(ctx);
+  const gapOf = list => {
+    const best = Math.max.apply(null, list.map(c => c.warmth));
+    return { have: Math.round(best * 10) / 10, need: Math.round(required * 10) / 10, tempC: Math.round(ctx.tempC) };
+  };
+  let warmthGap = null;
+  let warmPool = finished;
+  if (required != null && required > 0) {
+    const enough = finished.filter(c => c.warmth >= required - WARMTH_SLACK);
+    if (enough.length) warmPool = enough;
+    else {
+      const best = Math.max.apply(null, finished.map(c => c.warmth));
+      warmPool = finished.filter(c => c.warmth >= best - 0.75);
+      if (best < required - WARMTH_WARN) warmthGap = gapOf(warmPool);
+    }
+  }
+
+  const keyOf = c => c.items.map(i => i.id).sort().join('|');
+  const clean = c => !excluded.includes(keyOf(c));
+  let pool = warmPool.filter(clean);
+  if (!pool.length) {
+    // Everything warm enough is excluded: the clean options left are colder,
+    // and they carry the gap rather than being hidden.
+    pool = finished.filter(clean);
+    if (pool.length && required != null && required > 0) {
+      const best = Math.max.apply(null, pool.map(c => c.warmth));
+      if (best < required - WARMTH_WARN) warmthGap = gapOf(pool);
+    }
+  }
   if (!pool.length) return { error: 'noCandidate' };
   pool.sort((a, b) => b.adjusted - a.adjusted);
 
@@ -2421,6 +2603,7 @@ function assemble(closet, ctx, profile) {
     total: Math.round(winner.adjusted * 10) / 10,
     rawTotal: Math.round(winner.total * 10) / 10,
     repeatPenalty: Boolean(winner.repeat),
+    warmthGap: warmthGap,
     runnerUp: runner,
     tested: tested + bases.length,
     count: pool.length
@@ -2640,6 +2823,7 @@ async function buildToday(extra) {
     steps: copy.steps,
     tip: copy.tip,
     weather: { tempC: ctx.tempC, condition: ctx.condition, confirmed: weatherForToday().confirmed },
+    warmthGap: result.warmthGap || null,
     seed: ctx.today,
     rejected: (extra && extra.exclude) || [],
     builtAt: new Date().toISOString()
@@ -2848,6 +3032,102 @@ async function aiFetch(url, init, timeoutMs) {
   }
 }
 
+/* A cold generateContent on a phone is slow. Eight seconds was a guess that
+   turned every slow first call into a failure. */
+const AI_TIMEOUT_TEST = 30000;
+const AI_TIMEOUT_READ = 20000;
+
+/* One POST, retried once on a timeout, a dead connection or a 5xx. Either the
+   response comes back, or a failure he can read comes back. */
+async function aiPost(url, init, timeoutMs) {
+  let last = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await aiFetch(url, init, timeoutMs);
+      if (response.status >= 500 && attempt === 0) { await new Promise(r => setTimeout(r, 800)); continue; }
+      return { response };
+    } catch (e) {
+      last = e;
+      if (attempt === 0) { await new Promise(r => setTimeout(r, 800)); continue; }
+    }
+  }
+  const aborted = last && (last.name === 'AbortError' || /abort/i.test(String(last && last.message || '')));
+  if (navigator.onLine === false) return { failure: { reason: 'offline' } };
+  return { failure: { reason: aborted ? 'timeout' : 'unreachable', detail: String(last && last.message || '') } };
+}
+
+/* Google says what went wrong in the body. The old code threw that away and
+   told him the key was refused, which was wrong for a timeout and useless
+   for everything else. */
+async function aiError(res) {
+  let body = '';
+  try { body = await res.text(); } catch (e) { body = ''; }
+  let message = '';
+  try {
+    const json = JSON.parse(body);
+    const err = json && json.error;
+    if (err) message = String(err.message || err.status || '');
+  } catch (e) { /* not JSON */ }
+  if (!message) message = String(body || '').replace(/\s+/g, ' ').trim().slice(0, 180);
+  const status = res.status;
+  let reason = 'request';
+  if (status === 401 || status === 403 || /API_KEY_INVALID|API key not valid|invalid.*api.*key/i.test(message)) reason = 'badkey';
+  else if (status === 404) reason = 'nomodel';
+  else if (status === 429) reason = 'quota';
+  else if (status >= 500) reason = 'server';
+  return { reason, status, message };
+}
+
+/* The same failure, in words that do not accuse the key when the key is fine. */
+function aiErrorText(err) {
+  if (!err) return '';
+  if (typeof err === 'string') return err;                 // older builds stored a bare string
+  let base = '';
+  switch (err.reason) {
+    case 'nokey': return t('ai.noKey');
+    case 'timeout': return t('ai.errTimeout');
+    case 'offline': return t('ai.errOffline');
+    case 'unreachable': return t('ai.errUnreachable');
+    case 'badkey': base = t('ai.errBadKey'); break;
+    case 'nomodel': base = t('ai.errNoModel', { model: aiSettings().model || '' }); break;
+    case 'quota': base = t('ai.errQuota'); break;
+    case 'server': base = t('ai.errServer'); break;
+    default: base = t('ai.errRequest'); break;
+  }
+  /* The status and Google's own words ride along, so nothing has to be guessed. */
+  const bits = [];
+  if (err.status) bits.push('HTTP ' + err.status);
+  if (err.message) bits.push(err.message);
+  return bits.length ? base + ' (' + bits.join(' · ') + ')' : base;
+}
+
+/* What the settings screen shows under the key: the last real outcome, or the
+   day's count. Never a made-up refusal. */
+function aiStatusLine() {
+  const cfg = aiSettings();
+  if (cfg.lastError) return aiErrorText(cfg.lastError);
+  return cfg.key ? tn('ai.calls', cfg.callsToday || 0) + ' · ' + t('ai.stored') : t('ai.noKey');
+}
+
+/* Test what he can see. The field used to be ignored, so a key he had just
+   pasted was never tried: Test read whatever was saved before it. */
+async function aiKeyFromField() {
+  const keyInput = $('#aiKey');
+  const modelInput = $('#aiModel');
+  const typed = keyInput ? String(keyInput.value || '').trim() : '';
+  const masked = !typed || /^•+$/.test(typed);
+  const model = (modelInput && String(modelInput.value || '').trim()) || aiSettings().model;
+  if (!masked && typed !== aiSettings().key) await aiSave({ key: typed, model, lastError: null });
+  else if (model !== aiSettings().model) await aiSave({ model });
+  return { key: masked ? aiSettings().key : typed, model };
+}
+
+async function aiTestFromField() {
+  const fromField = await aiKeyFromField();
+  if (!fromField.key) return { ok: false, error: { reason: 'nokey' } };
+  return testAiKey();
+}
+
 /* One classification. Never throws: the caller gets a reason instead. */
 async function classifyGarment(blob) {
   const cfg = aiSettings();
@@ -2867,28 +3147,19 @@ async function classifyGarment(blob) {
     body: JSON.stringify(provider.body(base64))
   };
 
-  let response = null, lastError = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      response = await aiFetch(url, init, 8000);
-      if (response.status >= 500 && attempt === 0) { await new Promise(r => setTimeout(r, 700)); continue; }
-      break;
-    } catch (e) {
-      lastError = e;
-      if (attempt === 0) { await new Promise(r => setTimeout(r, 700)); continue; }
-      return { ok: false, reason: navigator.onLine === false ? 'offline' : 'network' };
-    }
+  let response = null;
+  const posted = await aiPost(url, init, AI_TIMEOUT_READ);
+  if (posted.failure) {
+    await aiSave({ lastError: posted.failure });
+    return { ok: false, reason: posted.failure.reason, error: posted.failure };
   }
-  if (!response) return { ok: false, reason: 'network' };
+  response = posted.response;
 
-  if (response.status === 401 || response.status === 403 || response.status === 400) {
-    const body = await response.text().catch(() => '');
-    const reason = /API_KEY_INVALID|API key not valid|invalid.*key/i.test(body) ? 'badkey' : 'badrequest';
-    await aiSave({ lastError: reason + ' (' + response.status + ')' });
-    return { ok: false, reason };
+  if (!response.ok) {
+    const error = await aiError(response);
+    await aiSave({ lastError: error });
+    return { ok: false, reason: error.reason === 'badkey' ? 'badkey' : (error.reason === 'quota' ? 'budget' : 'network'), error };
   }
-  if (response.status === 429) return { ok: false, reason: 'budget' };
-  if (!response.ok) return { ok: false, reason: 'network' };
 
   let json;
   try { json = await response.json(); } catch (e) { return { ok: false, reason: 'badresponse' }; }
@@ -2993,23 +3264,25 @@ async function processQueue(limit) {
 /* A one-line request that proves the key works without spending a photo read. */
 async function testAiKey() {
   const cfg = aiSettings();
-  if (!cfg.key) return { ok: false, reason: 'nokey' };
+  if (!cfg.key) return { ok: false, error: { reason: 'nokey' } };
   const provider = currentProvider();
-  try {
-    const res = await aiFetch(provider.endpoint(cfg.model) + '?key=' + encodeURIComponent(cfg.key), {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Reply with the single word: ok' }] }] })
-    }, 8000);
-    if (res.ok) { await aiSave({ lastError: null }); return { ok: true }; }
-    const body = await res.text().catch(() => '');
-    const reason = (res.status === 401 || res.status === 403 ||
-      /API_KEY_INVALID|API key not valid|invalid.*key/i.test(body)) ? 'badkey' : 'error';
-    await aiSave({ lastError: reason + ' (' + res.status + ')' });
-    return { ok: false, reason };
-  } catch (e) {
-    return { ok: false, reason: 'network' };
+  const posted = await aiPost(provider.endpoint(cfg.model) + '?key=' + encodeURIComponent(cfg.key), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: 'Reply with the single word: ok' }] }],
+      generationConfig: { temperature: 0, maxOutputTokens: 16 }
+    })
+  }, AI_TIMEOUT_TEST);
+  if (posted.failure) {
+    await aiSave({ lastError: posted.failure });
+    return { ok: false, error: posted.failure };
   }
+  const res = posted.response;
+  if (res.ok) { await aiSave({ lastError: null }); return { ok: true }; }
+  const error = await aiError(res);
+  await aiSave({ lastError: error });
+  return { ok: false, error };
 }
 
 /* ------------------------------------------------------------------
@@ -3243,26 +3516,18 @@ async function parseInspo(blob) {
   };
 
   let response = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      response = await aiFetch(url, init, 8000);
-      if (response.status >= 500 && attempt === 0) { await new Promise(r => setTimeout(r, 700)); continue; }
-      break;
-    } catch (e) {
-      if (attempt === 0) { await new Promise(r => setTimeout(r, 700)); continue; }
-      return { ok: false, reason: navigator.onLine === false ? 'offline' : 'network' };
-    }
+  const posted = await aiPost(url, init, AI_TIMEOUT_READ);
+  if (posted.failure) {
+    await aiSave({ lastError: posted.failure });
+    return { ok: false, reason: posted.failure.reason, error: posted.failure };
   }
-  if (!response) return { ok: false, reason: 'network' };
+  response = posted.response;
 
-  if (response.status === 401 || response.status === 403 || response.status === 400) {
-    const body = await response.text().catch(() => '');
-    const reason = /API_KEY_INVALID|API key not valid|invalid.*key/i.test(body) ? 'badkey' : 'badrequest';
-    await aiSave({ lastError: reason + ' (' + response.status + ')' });
-    return { ok: false, reason };
+  if (!response.ok) {
+    const error = await aiError(response);
+    await aiSave({ lastError: error });
+    return { ok: false, reason: error.reason === 'badkey' ? 'badkey' : (error.reason === 'quota' ? 'budget' : 'network'), error };
   }
-  if (response.status === 429) return { ok: false, reason: 'budget' };
-  if (!response.ok) return { ok: false, reason: 'network' };
 
   let json;
   try { json = await response.json(); } catch (e) { return { ok: false, reason: 'badresponse' }; }
@@ -4188,7 +4453,8 @@ function categoryCounts() {
   return counts;
 }
 function matchesFilter(item) {
-  const { q, cat } = state.filter;
+  const { q, cat, status } = state.filter;
+  if (status === 'laundry' && item.status !== 'laundry') return false;
   if (cat !== 'all' && item.category !== cat) return false;
   const needle = q.trim().toLowerCase();
   if (!needle) return true;
@@ -4209,16 +4475,22 @@ function filteredItems() {
 function cardHTML(item) {
   const url = urlFor(item);
   const wears = item.wearCount || 0;
-  const dot = item.status === 'laundry' ? 'dirty' : 'clean';
-  return '<button class="card" type="button" data-id="' + esc(item.id) + '" aria-label="' + esc(item.name) + '">' +
-    '<span class="card__media">' +
-      (url ? '<img src="' + url + '" alt="" loading="lazy" decoding="async">' : '<span class="card__ph">' + ICONS.shirt + '</span>') +
-    '</span>' +
-    '<span class="card__name">' + esc(item.name) + '</span>' +
-    '<span class="card__colour"><i style="background:' + esc((item.colour && item.colour.hex) || '#cccccc') + '"></i><span>' + esc(colourLabel((item.colour && item.colour.name) || '')) + '</span></span>' +
-    '<span class="card__meta"><i class="dot dot--' + dot + '"></i>' + wears + '×</span>' +
-    (item.needsReview ? '<i class="card__flag" title="' + esc(t('ai.needsReview')) + '"></i>' : '') +
-  '</button>';
+  const dirty = item.status === 'laundry';
+  const dot = dirty ? 'dirty' : 'clean';
+  return '<div class="card-wrap' + (dirty ? ' card-wrap--laundry' : '') + '">' +
+    '<button class="card" type="button" data-id="' + esc(item.id) + '" aria-label="' + esc(item.name) + '">' +
+      '<span class="card__media">' +
+        (url ? '<img src="' + url + '" alt="" loading="lazy" decoding="async">' : '<span class="card__ph">' + ICONS.shirt + '</span>') +
+      '</span>' +
+      '<span class="card__name">' + esc(item.name) + '</span>' +
+      '<span class="card__colour"><i style="background:' + esc((item.colour && item.colour.hex) || '#cccccc') + '"></i><span>' + esc(colourLabel((item.colour && item.colour.name) || '')) + '</span></span>' +
+      '<span class="card__meta"><i class="dot dot--' + dot + '"></i>' + wears + '×</span>' +
+      (item.needsReview ? '<i class="card__flag" title="' + esc(t('ai.needsReview')) + '"></i>' : '') +
+    '</button>' +
+    '<button class="card__act" type="button" data-laundry-id="' + esc(item.id) + '" aria-label="' + esc(dirty ? t('closet.backToClean') : t('closet.toLaundry')) + '">' +
+      (dirty ? ICONS.check : ICONS.basket) +
+    '</button>' +
+  '</div>';
 }
 
 function closetMeta() {
@@ -4259,6 +4531,16 @@ VIEWS.closet = function () {
       '<span>' + esc(label) + '</span><span class="n">' + (counts[cat] || 0) + '</span></button>';
   }).join('');
 
+  const laundryCount = state.items.filter(i => i.status === 'laundry').length;
+  const laundryBar = state.items.length
+    ? '<div class="laundry-bar">' +
+        '<button class="chip" type="button" data-laundry-filter aria-pressed="' + (state.filter.status === 'laundry') + '">' +
+          ICONS.basket + '<span>' + esc(t('closet.laundry')) + '</span><span class="n">' + laundryCount + '</span>' +
+        '</button>' +
+        (state.filter.status === 'laundry' ? '<span class="laundry-hint">' + esc(t('closet.laundryHint')) + '</span>' : '') +
+      '</div>'
+    : '';
+
   const html =
     '<section class="screen">' +
       '<div class="wrap">' +
@@ -4270,6 +4552,7 @@ VIEWS.closet = function () {
           '<input id="search" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="' + esc(t('closet.search')) + '" value="' + esc(state.filter.q) + '" aria-label="' + esc(t('closet.search')) + '">' +
         '</div>' +
         '<div class="chips" id="chips">' + chips + '</div>' +
+        laundryBar +
       '</div>' +
       '<div class="wrap" id="gridWrap">' +
         (state.items.length ? gridInner() : emptyStateHTML()) +
@@ -4296,10 +4579,18 @@ VIEWS.closet = function () {
     section.addEventListener('click', e => {
       const card = e.target.closest('.card[data-id]');
       if (card) { go('#/item/' + encodeURIComponent(card.dataset.id)); return; }
+      const laundry = e.target.closest('[data-laundry-id]');
+      if (laundry) { toggleLaundry(laundry.dataset.laundryId); return; }
+      if (e.target.closest('[data-laundry-filter]')) {
+        state.filter.status = state.filter.status === 'laundry' ? 'all' : 'laundry';
+        render();
+        return;
+      }
       if (e.target.closest('[data-add]') || e.target.closest('#fab')) { go('#/add'); return; }
       if (e.target.closest('[data-clear]')) {
         state.filter.q = '';
         state.filter.cat = 'all';
+        state.filter.status = 'all';
         $('#search').value = '';
         $$('#chips .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.cat === 'all')));
         refresh();
@@ -4327,6 +4618,18 @@ async function persistItem(item) {
   item.updatedAt = new Date().toISOString();
   await dbPutItem(item);
   replaceInState(item);
+}
+
+/* The laundry is a first-class thing in the Closet: one tap on a piece sends
+   it, one tap brings it back, and the count is on the screen. */
+async function toggleLaundry(id) {
+  const item = state.items.find(i => i.id === id);
+  if (!item) return;
+  item.status = item.status === 'laundry' ? 'clean' : 'laundry';
+  if (item.status === 'clean') item.wearsSinceWash = 0;
+  await persistItem(item);
+  toast(t(item.status === 'laundry' ? 'closet.sentToLaundry' : 'closet.backInCloset', { name: item.name }));
+  render();
 }
 
 function optionSheet(opts) {
@@ -4464,6 +4767,7 @@ VIEWS.item = function (route) {
           '<button class="row" type="button" data-field="cost"><span class="row__label">' + esc(t('item.cost')) + '</span><span class="row__value">' + esc(item.cost ? money(item.cost) : t('item.costAdd')) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
           '<button class="row" type="button" data-field="photo"><span class="row__label">' + esc(t('item.photo')) + '</span><span class="row__value">' + esc(t('item.changePhoto')) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
           '<div class="row"><span class="row__label">' + esc(t('item.laundryLabel')) + '</span><span class="row__value"><i class="dot dot--' + (isDirty ? 'dirty' : 'clean') + '"></i>' + esc(t('laundry.' + (isDirty ? 'dirty' : 'clean'))) + '</span></div>' +
+          '<button class="row" type="button" data-field="wash"><span class="row__label">' + esc(t('item.washEvery')) + '</span><span class="row__value">' + esc(t('item.washEveryValue', { n: item.wearsBeforeWash || 1 })) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
           (isDirty ? '' : '<div class="row"><span class="row__label">' + esc(t('item.washCountdown')) + '</span><span class="row__value">' + esc(left === 1 ? t('wear.countdownOne') : t('wear.countdown', { n: left, m: item.wearsBeforeWash || 1 })) + '</span></div>') +
         '</div>' +
 
@@ -4481,7 +4785,12 @@ VIEWS.item = function (route) {
 
       if (e.target.closest('[data-worn]')) {
         item.wearCount = (item.wearCount || 0) + 1;
-        item.laundry = 'dirty';
+        item.lastWornAt = localDateKey();
+        item.wearsSinceWash = (item.wearsSinceWash || 0) + 1;
+        if (item.wearsSinceWash >= (item.wearsBeforeWash || 1)) {
+          item.status = 'laundry';
+          item.wearsSinceWash = 0;
+        }
         await persistItem(item);
         toast(t('item.wornToast', { n: item.wearCount }));
         render();
@@ -4561,6 +4870,19 @@ VIEWS.item = function (route) {
             onSave: async value => {
               const n = Number(String(value).replace(/[^0-9.]/g, ''));
               item.cost = isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null;
+              await persistItem(item);
+              render();
+            }
+          });
+        } else if (name === 'wash') {
+          const current = String(item.wearsBeforeWash || 1);
+          optionSheet({
+            title: t('item.washEvery'),
+            current,
+            options: ['1', '2', '3', '4', '5', '7', '10'].map(n => ({ value: n, label: t('item.washEveryValue', { n: n }) })),
+            onPick: async value => {
+              item.wearsBeforeWash = Number(value) || 1;
+              item.wearsSinceWash = Math.min(item.wearsSinceWash || 0, item.wearsBeforeWash - 1);
               await persistItem(item);
               render();
             }
@@ -4689,10 +5011,11 @@ function isImageFile(file) {
 
 /* ---- Add item --------------------------------------------------- */
 function newDraft() {
+  const warm = defaultWarmthFor('top', SUB_BY_CATEGORY.top);
   return {
     blob: null, width: 0, height: 0, colour: null, previewUrl: '',
     name: '', category: 'top', subcategory: SUB_BY_CATEGORY.top,
-    warmth: 2, warmthValue: WARMTH_BY_BUCKET.top[2],
+    warmth: nearestWarmthBucket('top', warm), warmthValue: warm, warmthTouched: false,
     formality: 'casual', formalityValue: FORMALITY_BY_BUCKET.casual,
     layer: 'both', pattern: 'solid',
     ai: { status: 'idle', conf: {}, reason: null },
@@ -4713,6 +5036,17 @@ function applyGuessToDraft(g) {
   // The model's hex is only taken when it is confident; the locally sampled
   // colour is a good answer and it comes from the actual pixels.
   if (g.colour && g.confidence.colour >= LOW_CONFIDENCE) draft.colour = g.colour;
+}
+/* Warmth a piece starts with when he adds it by hand. The three buckets are
+   the same on every category, so a coat left on the middle bucket scored 4.0
+   and a tee scored 3.0: the engine could not tell a winter coat from a summer
+   tee, and on a cold morning it had no reason to pick the coat. The default
+   now follows the subcategory, which is the one thing he does tag. */
+function defaultWarmthFor(category, subcategory) {
+  const sub = WARMTH_BY_SUB[subcategory];
+  if (typeof sub === 'number') return sub;
+  const table = WARMTH_BY_BUCKET[category];
+  return table ? table[2] : 3;
 }
 function nearestWarmthBucket(category, value) {
   const table = WARMTH_BY_BUCKET[category] || WARMTH_BY_BUCKET.top;
@@ -4855,7 +5189,12 @@ VIEWS.add = function () {
         draft.category = cat.dataset.cat;
         if (changed) {
           draft.subcategory = SUB_BY_CATEGORY[draft.category];
-          draft.warmthValue = WARMTH_BY_BUCKET[draft.category][Number(draft.warmth) || 2];
+          if (!draft.warmthTouched) {
+            draft.warmthValue = defaultWarmthFor(draft.category, draft.subcategory);
+            draft.warmth = nearestWarmthBucket(draft.category, draft.warmthValue);
+          } else {
+            draft.warmthValue = WARMTH_BY_BUCKET[draft.category][Number(draft.warmth) || 2];
+          }
         }
         render();
         return;
@@ -4863,13 +5202,18 @@ VIEWS.add = function () {
       const sub = e.target.closest('#pickSub [data-sub]');
       if (sub) {
         draft.subcategory = sub.dataset.sub;
-        $$('#pickSub button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sub === draft.subcategory)));
+        if (!draft.warmthTouched) {
+          draft.warmthValue = defaultWarmthFor(draft.category, draft.subcategory);
+          draft.warmth = nearestWarmthBucket(draft.category, draft.warmthValue);
+        }
+        render();
         return;
       }
       const w = e.target.closest('#segWarmth [data-w]');
       if (w) {
         draft.warmth = Number(w.dataset.w);
         draft.warmthValue = WARMTH_BY_BUCKET[draft.category][draft.warmth];
+        draft.warmthTouched = true;
         $$('#segWarmth button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.w) === draft.warmth)));
         return;
       }
@@ -5314,7 +5658,7 @@ VIEWS.settings = function () {
                 (aiSettings().key ? '<button class="btn btn--sm btn--ghost" type="button" data-ai-remove>' + esc(t('ai.remove')) + '</button>' : '') +
               '</span>' +
               '<span class="hint" id="aiStatus" style="display:block;margin-block-start:8px">' +
-                esc(aiSettings().key ? tn('ai.calls', aiSettings().callsToday || 0) + ' · ' + t('ai.stored') : t('ai.noKey')) +
+                esc(aiStatusLine()) +
               '</span>' +
             '</span>' +
           '</div>' +
@@ -5360,7 +5704,7 @@ VIEWS.settings = function () {
         const input = $('#aiKey');
         const value = (input.value || '').trim();
         const model = ($('#aiModel').value || '').trim() || 'gemini-flash-latest';
-        const patch = { model };
+        const patch = { model, lastError: null };
         // The masked placeholder must never be saved as the key.
         if (value && !/^•+$/.test(value)) patch.key = value;
         if (!value && aiSettings().key) patch.key = '';
@@ -5374,9 +5718,10 @@ VIEWS.settings = function () {
       if (e.target.closest('[data-ai-test]')) {
         const status = $('#aiStatus');
         if (status) status.textContent = t('ai.testing');
-        testAiKey().then(res => {
-          if (status) status.textContent = res.ok ? t('ai.testOk') : (res.reason === 'nokey' ? t('ai.noKey') : t('ai.testBad'));
-          toast(res.ok ? t('ai.testOk') : t('ai.testBad'), { plain: true });
+        aiTestFromField().then(res => {
+          const line = res.ok ? t('ai.testOk') : aiErrorText(res.error);
+          if (status) status.textContent = line;
+          toast(line, { plain: true, ms: res.ok ? 2500 : 7000 });
         });
         return;
       }
@@ -5695,9 +6040,27 @@ VIEWS.today = function () {
   const worn = Boolean(outfit.wornAt && outfit.rating === 'up');
   const closeToWash = slots.filter(i => wearsLeft(i) === 1 && i.wearsBeforeWash > 1)[0];
 
+  /* The look this outfit was built from, shown as the picture it is. A
+     description of an inspo is not the inspo. */
+  const inspo = outfit.inspoId ? inspoById(outfit.inspoId) : null;
+  const inspoImg = inspo ? inspoUrl(inspo) : '';
+  const gap = outfit.warmthGap || null;
+
   const html =
     '<section class="screen"><div class="wrap">' +
       todayHeaderHTML(ctx, outfit) +
+      (today.afterWear ? '<div class="note note--warn">' + esc(t('today.wornAnother')) + '</div>' : '') +
+      (today.noNext ? '<div class="note note--warn">' + esc(t('today.noNext')) + '</div>' : '') +
+      (gap
+        ? '<div class="note note--warn">' + esc(t('today.coldGap', { temp: gap.tempC, have: gap.have, need: gap.need })) + '</div>'
+        : '') +
+      (!ctx.tempKnown ? '<div class="note">' + esc(t('today.noWeather')) + '</div>' : '') +
+      (inspoImg
+        ? '<button class="today-inspo" type="button" data-inspo-open="' + esc(inspo.id) + '" aria-label="' + esc(t('today.fromInspoOpen')) + '">' +
+            '<span class="today-inspo__media"><img src="' + inspoImg + '" alt=""></span>' +
+            '<span class="today-inspo__label">' + esc(t('today.fromInspo')) + ' · ' + esc(inspoTitle(inspo)) + ' →</span>' +
+          '</button>'
+        : '') +
       '<div class="fitrow">' + fit + '</div>' +
       (steps ? '<div class="section-label">' + esc(t('today.howToWear')) + '</div><ol class="steps">' + steps + '</ol>' : '') +
       '<div class="reason"><span class="reason__label">' + esc(t('today.why')) + '</span>' + esc(outfit.reason) + '</div>' +
@@ -5724,9 +6087,22 @@ VIEWS.today = function () {
       if (e.target.closest('[data-wore]')) {
         await logWear(outfit, 'up', null);
         toast(t('wear.logged'));
+        /* He expects the next suggestion, not a dead button. Log the wear,
+           then build another one from what is still clean. If the closet
+           cannot make a second one, the worn outfit stays and the screen
+           says why instead of going blank. */
+        const next = await refreshToday({ exclude: [outfit.itemIds] });
+        if (next) {
+          state.today.afterWear = true;
+        } else {
+          const why = state.today && state.today.error;
+          state.today = { outfit: outfit, error: null, rebuilt: false, noNext: why || 'none' };
+        }
         render();
         return;
       }
+      const inspoOpen = e.target.closest('[data-inspo-open]');
+      if (inspoOpen) { go('#/inspo/' + encodeURIComponent(inspoOpen.dataset.inspoOpen)); return; }
       if (e.target.closest('[data-reject]')) {
         // One tap on the reason, or skip it. The reason is the only thing that
         // moves a weight; a rejection without one still teaches the affinities.
@@ -5784,7 +6160,7 @@ function editWeather() {
     content:
       '<div class="field" style="margin-block-start:0">' +
         '<label class="field__label" for="wTemp">' + esc(t('today.weatherTemp')) + '</label>' +
-        '<input class="textin" id="wTemp" type="number" inputmode="numeric" min="-10" max="50" value="' + Math.round(w.tempC) + '">' +
+        '<input class="textin" id="wTemp" type="number" inputmode="numeric" min="-10" max="50" value="' + (w.tempC != null ? Math.round(w.tempC) : 22) + '">' +
       '</div>' +
       '<div class="field"><span class="field__label">' + esc(t('today.weatherCondition')) + '</span>' +
         '<div class="pick" id="wSky">' +
@@ -5829,7 +6205,13 @@ async function refreshToday(extra) {
   if (!extra && stored) {
     const items = stored.itemIds.map(id => state.items.find(i => i.id === id));
     const intact = items.every(i => i && i.status === 'clean') || Boolean(stored.wornAt);
-    if (intact) {
+    /* The weather can move after the outfit was built: a forecast that lands
+       late, or a temperature he types in. Two degrees is enough to re-pick,
+       otherwise the screen shows cold weather over a mild-day outfit. */
+    const now = todayContext({});
+    const builtTemp = stored.weather && typeof stored.weather.tempC === 'number' ? stored.weather.tempC : null;
+    const moved = !stored.wornAt && now.tempKnown && builtTemp != null && Math.abs(now.tempC - builtTemp) >= 2;
+    if (intact && !moved) {
       state.outfitToday = stored;
       state.today = { outfit: stored, error: null, rebuilt: false };
       return stored;
@@ -6417,6 +6799,7 @@ VIEWS.inspo = function (route) {
     (list.length
       ? '<div class="inspo-grid">' + list.map(inspoCardHTML).join('') + '</div>'
       : empty) +
+    (!aiHasKey() ? '<div class="note note--warn" style="margin-block-start:14px">' + esc(t('inspo.noKeyList')) + '</div>' : '') +
     '<div class="note" style="margin-block-start:16px">' + esc(t('inspo.linkNote')) + '</div>' +
   '</div></section>';
 
@@ -6587,6 +6970,10 @@ VIEWS.inspoDetail = function (route) {
       ? '<div class="note">' + esc(t('inspo.linkFailed')) + '</div>' +
         '<button class="btn btn--primary btn--sm" type="button" data-shot>' + esc(t('inspo.fromScreenshot')) + '</button>'
       : '') +
+    (!aiHasKey() && !pieces.length
+      ? '<div class="note note--warn">' + esc(t('inspo.noKeyNote')) + '</div>' +
+        '<button class="btn btn--ghost btn--sm" type="button" data-ai-key>' + esc(t('inspo.addKey')) + '</button>'
+      : '') +
     '<div class="section-label">' + esc(t('inspo.whatISee')) + '</div>' + whatISee +
     (palette ? '<div class="section-label">' + esc(t('inspo.palette')) + '</div>' + palette : '') +
     (inCloset ? '<div class="section-label">' + esc(t('inspo.inYourCloset')) + ' · ' + esc(t('inspo.matched', { n: inspo.matchedCount || 0, m: inspo.pieceCount || 0 })) + '</div>' + inCloset : '') +
@@ -6610,6 +6997,7 @@ VIEWS.inspoDetail = function (route) {
         if (e.target.closest('[data-shot]')) { pickInspoScreenshot(); return; }
         if (e.target.closest('[data-tag]')) { tagPieceSheet(inspo); return; }
         if (e.target.closest('[data-build]')) { buildInspoSheet(inspo); return; }
+        if (e.target.closest('[data-ai-key]')) { openAiKey(); return; }
         const thumb = e.target.closest('[data-inspo]');
         if (thumb) { go('#/inspo/' + encodeURIComponent(thumb.dataset.inspo)); return; }
         if (e.target.closest('[data-delete]')) {
@@ -6808,6 +7196,14 @@ async function useInspoOutfit(inspo, built, copy) {
 /* ---- Must buy --------------------------------------------------- */
 VIEWS.mustbuy = function () {
   const gaps = inspoGaps();
+  const inspos = state.inspos || [];
+  const tagged = inspos.filter(i => (i.pieces || []).length);
+  /* The list is built from the pieces tagged on his saved looks. Without an
+     AI key he tags them by hand, so "nothing here" can mean three different
+     things and the screen has to say which one it is. */
+  const emptyBody = !inspos.length
+    ? t('inspo.mustBuyBody')
+    : (!tagged.length ? t('inspo.mustBuyUntagged', { n: inspos.length }) : t('inspo.mustBuyAllMatched'));
   const rows = gaps.map(g => {
     const p = g.piece;
     return '<button class="row" type="button" data-gap="' + esc(g.key) + '">' +
@@ -6830,7 +7226,10 @@ VIEWS.mustbuy = function () {
       : '<div class="empty">' +
           '<div class="empty__art">' + ICONS.plus + '</div>' +
           '<div class="empty__title">' + esc(t('inspo.mustBuyEmpty')) + '</div>' +
-          '<div class="empty__body">' + esc(t('inspo.mustBuyBody')) + '</div>' +
+          '<div class="empty__body">' + esc(emptyBody) + '</div>' +
+          (inspos.length
+            ? '<div class="btn-row"><button class="btn btn--ghost btn--sm" type="button" data-open-inspos>' + esc(t('inspo.openInspos')) + '</button></div>'
+            : '') +
         '</div>') +
   '</div></section>';
 
@@ -6840,6 +7239,7 @@ VIEWS.mustbuy = function () {
       const section = $('#app .screen');
       section.addEventListener('click', e => {
         if (e.target.closest('[data-back]')) { goBack('#/profile'); return; }
+        if (e.target.closest('[data-open-inspos]')) { go('#/inspo'); return; }
         const row = e.target.closest('[data-gap]');
         if (!row) return;
         const gap = gaps.find(g => g.key === row.dataset.gap);
@@ -6852,6 +7252,17 @@ VIEWS.mustbuy = function () {
 };
 
 /* Add item, already filled in with what the gap asks for. */
+/* Straight to the key field, so "add a key" is one tap and not a hunt. */
+function openAiKey() {
+  go('#/settings');
+  setTimeout(() => {
+    const field = document.getElementById('aiKey');
+    if (!field) return;
+    field.scrollIntoView({ block: 'center' });
+    field.focus();
+  }, 120);
+}
+
 function prefillDraftFromGap(piece) {
   const next = newDraft();
   next.category = piece.category;
