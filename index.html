@@ -178,6 +178,9 @@ h1,h2,h3,p{margin:0}
 }
 .card__media img{width:100%;height:100%;object-fit:cover}
 .card__ph{color:var(--muted);opacity:.6}
+.card__ph--sil{opacity:1;display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.card__ph--sil svg{width:46px;height:68px}
+.card__ph--sil svg path{stroke:var(--silhouette-line);stroke-width:.8}
 .card__name{font-size:13.5px;font-weight:600;letter-spacing:-.012em;margin-block-start:8px;padding-inline:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card__colour{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);padding-inline:4px;margin-block-start:1px;min-width:0}
 .card__colour i{width:8px;height:8px;border-radius:2px;flex:0 0 auto;border:1px solid rgba(128,128,128,.28)}
@@ -538,6 +541,27 @@ html[data-theme="dark"] .fitrow__slot{background:#2B2822}
 .today-inspo__media{position:relative;display:block;width:100%;aspect-ratio:4/5;max-height:44vh;border-radius:var(--r-lg);overflow:hidden;background:rgba(128,128,128,.10)}
 .today-inspo__media img{width:100%;height:100%;object-fit:cover;display:block}
 .today-inspo__label{display:block;font-size:12px;color:var(--muted);margin-block-start:8px}
+/* The look the outfit came from, small, under the pieces: a strip, not a hero. */
+.inspo-chip{
+  display:flex;align-items:center;gap:10px;width:100%;margin-block-start:12px;padding:8px;
+  border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);
+  text-align:start;color:inherit;font:inherit;
+}
+.inspo-chip:active{transform:scale(.995)}
+.inspo-chip__thumb{flex:0 0 auto;width:40px;height:52px;border-radius:8px;overflow:hidden;background:rgba(128,128,128,.12)}
+.inspo-chip__thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.inspo-chip__text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.inspo-chip__label{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.inspo-chip__name{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inspo-chip__chev{flex:0 0 auto;color:var(--line-strong);display:flex}
+/* The verdict row: an opinion that does not throw the outfit away. */
+.rate{display:flex;align-items:center;gap:8px;margin-block-start:16px;flex-wrap:wrap}
+.rate__label{font-size:12.5px;color:var(--muted);flex:1 1 100px;min-width:0}
+.rate__btn{
+  min-height:40px;padding-inline:14px;border-radius:999px;border:1px solid var(--line-strong);
+  background:var(--surface);color:var(--text);font:inherit;font-size:13.5px;
+}
+.rate__btn[aria-pressed="true"]{background:var(--chip-bg);color:var(--chip-ink);border-color:var(--chip-bg)}
 .sub-row{
   display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;border:0;border-block-end:1px solid var(--line);
   background:none;color:inherit;font:inherit;text-align:start;
@@ -816,7 +840,19 @@ const STRINGS_EN = {
     fromInspo: 'Built from your inspo',
     fromInspoOpen: 'Open the look',
     wornAnother: 'Worn and logged. Here is another one.',
-    noNext: 'Worn and logged. Nothing else you own is clean enough to build a second one right now.'
+    noNext: 'Worn and logged. Nothing else you own is clean enough to build a second one right now.',
+    noNextTop: 'Worn and logged. No clean top is left to build a second outfit with: every one that could work is on you, in the laundry, or set aside. Wash one or add one.',
+    noNextBottom: 'Worn and logged. No clean bottom is left to build a second outfit with: every one that could work is on you, in the laundry, or set aside.',
+    noNextShoes: 'Worn and logged. No clean pair of shoes is left to build a second outfit with: every one is on you, in the laundry, or set aside.',
+    noNextCandidate: 'Worn and logged. Nothing else you own clears the rules for today, so this is the only one.',
+    rate: 'How is this one?',
+    rateUp: 'Good',
+    rateDown: 'Not great',
+    ratedUp: 'Noted: more like this.',
+    ratedDown: 'Noted: less like this.',
+    swapHint: 'The closest things you own to this piece.',
+    noSwap: 'Nothing else clean fits that slot today.',
+    openPiece: 'Open this piece'
   },
   occasion: {
     teaching: 'Work · teaching practice',
@@ -871,6 +907,8 @@ const STRINGS_EN = {
     accent: 'The {colour} {piece} is the only colour here; everything else stays quiet and lets it talk.',
     warmth: 'At {temp}° the {piece} is doing the work, and the rest only has to not fight it.',
     formality: 'Every piece sits at the same formality, which is what the day asks for, and nothing pulls against it.',
+    pieces: 'The {a} and the {b} are what this outfit is built on, and it won on {component} out of {n} combinations in your closet.',
+    piecesNoCount: 'The {a} and the {b} are what this outfit is built on, and {component} is what makes it work.',
     strongest: 'The strongest of {n} combinations in your closet, mostly on {component}.'
   },
   component: {
@@ -886,7 +924,12 @@ const STRINGS_EN = {
     line: 'Keep it open at the neck so the line is not one solid block.',
     dress: 'Let the dress be the whole silhouette and keep the shoe quiet.',
     shoe: 'A darker shoe would sit the outfit down; this one lifts it.',
-    clean: 'Nothing tucked, nothing buttoned to the top.'
+    clean: 'Nothing tucked, nothing buttoned to the top.',
+    open: 'Wear the {piece} open so the layer under it still reads.',
+    knitSleeve: 'Push the sleeves up a little so the wrist is not swallowed.',
+    belt: 'Keep the belt on the trouser line, not above it.',
+    wrist: 'Leave the sleeve clear of the {piece}.',
+    finish: 'Check the neck and the ankle in the mirror; those are the two places it reads first.'
   },
   tip: {
     moreFormal: 'The {better} instead of the {other} keeps it smart enough.',
@@ -918,6 +961,15 @@ const STRINGS_EN = {
     errQuota: 'This key has used up its quota for now.',
     errServer: 'Google’s side failed.',
     errRequest: 'Google refused the request.',
+    errBudget: 'That is all {cap} photo reads for today. The free tier resets at midnight.',
+    callsLeft: '{left} of {cap} photo reads left today',
+    modelHint: 'These are the models this key can reach right now.',
+    modelLoading: 'Reading the model list from Google…',
+    modelRefresh: 'Refresh list',
+    modelSet: 'Model set to {model}',
+    modelDefault: 'default',
+    reread: 'Read this photo again',
+    noPhoto: 'This piece has no photo to read.',
     noKey: 'No key. The app works without one; you just tag items yourself.',
     calls: '{n} photo reads today',
     reading: 'Reading the photo…',
@@ -1012,6 +1064,38 @@ const STRINGS_EN = {
     mustBuyUntagged: 'You have {n} saved looks, but no pieces tagged on them yet. Open a look, tap the pieces you can see, and anything you do not own lands here.',
     mustBuyAllMatched: 'Every piece in your saved looks is already in your closet, so there is nothing to buy.',
     openInspos: 'Open your inspos',
+    analyse: 'Read my inspos',
+    analyseCount: 'Read {n} looks',
+    analyseGo: 'Read {n}',
+    cost: '{n} looks have not been read yet. That is {n} reads, and you have {left} left today.',
+    costShort: '{n} looks are unread and you only have {left} reads left today, so I will read {reads} now and keep the rest for tomorrow.',
+    analysing: 'Reading your looks…',
+    analysed: 'Read {n} looks.',
+    noneRead: 'Nothing was read.',
+    stillWaiting: '{n} looks are still waiting. Tap Read my inspos again tomorrow.',
+    allRead: 'Every look has been read already.',
+    wantedIn: 'Wanted in {n} looks',
+    wantedInOne: 'Wanted in 1 look',
+    unlocks: 'Opens {n} outfits',
+    unlocksOne: 'Opens 1 outfit',
+    unlockExample: 'e.g. with {list}',
+    completes: 'Completes {n} of your {total} saved looks',
+    completesOne: 'Completes 1 of your {total} saved looks',
+    completesLatest: ' · latest: {name}',
+    completesNone: 'Completes none of your saved looks yet',
+    gapAccessory: 'An accessory does not open outfits; it finishes the ones your closet already builds.',
+    gapCovered: 'Your closet already fills this slot, so this one is taste, not need.',
+    gapFills: 'Your closet has nothing in this slot, so these looks cannot be worn without it.',
+    gapInLooks: 'It appears in: {list}.',
+    noUnlock: 'Nothing to unlock yet: your closet cannot build an outfit around it.',
+    emptyNoReadQueued: 'Nothing has been read yet. Your looks are queued and read by themselves, one at a time, so the pieces you keep wanting will collect here.',
+    emptyNoReadNow: 'Nothing has been read yet. Reading them now; the pieces you keep wanting will collect here as it goes.',
+    emptyNoReadKey: 'Nothing has been read yet. Reading your looks needs a Google AI Studio key, then it runs by itself.',
+    emptyAllOwned: 'Every look has been read, and every piece that repeats is already in your closet.',
+    progress: '{read} of {total} looks read · reading the rest now',
+    progressWait: '{read} of {total} looks read · the rest continues tomorrow',
+    progressNoKey: '{n} looks are waiting. Reading them needs a Google AI Studio key.',
+    progressNoKeyOne: '1 look is waiting. Reading it needs a Google AI Studio key.',
     gapCount: 'Wanted in {n} looks',
     gapCountOne: 'Wanted in 1 look',
     gapTap: 'Tap to add it',
@@ -1328,7 +1412,19 @@ const STRINGS_AR = {
     fromInspo: 'مبنية من الإلهام بتاعك',
     fromInspoOpen: 'افتح اللوك',
     wornAnother: 'اتسجلت. ودي تنسيقة تانية.',
-    noNext: 'اتسجلت. مفيش حاجة تانية نضيفة عندك تكفي لتنسيقة تانية دلوقتي.'
+    noNext: 'اتسجلت. مفيش حاجة تانية نضيفة عندك تكفي لتنسيقة تانية دلوقتي.',
+    noNextTop: 'اتسجلت. مفيش قطعة علوية نضيفة تتبني بيها تنسيقة تانية: كل اللي ينفع يا إما لبساها، أو في الغسيل، أو شلتها. اغسل واحدة أو ضيف واحدة.',
+    noNextBottom: 'اتسجلت. مفيش قطعة سفلية نضيفة تتبني بيها تنسيقة تانية: كل اللي ينفع يا إما لبساها، أو في الغسيل، أو شلتها.',
+    noNextShoes: 'اتسجلت. مفيش جزمة نضيفة تتبني بيها تنسيقة تانية: كلهم يا إما لبساهم، أو في الغسيل، أو شلتهم.',
+    noNextCandidate: 'اتسجلت. مفيش حاجة تانية عندك بتعدّي قواعد اليوم، فدي التنسيقة الوحيدة.',
+    rate: 'التنسيقة دي عاملة إزاي؟',
+    rateUp: 'حلوة',
+    rateDown: 'مش أوي',
+    ratedUp: 'تمام: تنسيقات زي دي أكتر.',
+    ratedDown: 'تمام: تنسيقات زي دي أقل.',
+    swapHint: 'أقرب حاجة عندك للقطعة دي.',
+    noSwap: 'مفيش حاجة تانية نضيفة تنفع في المكان ده النهارده.',
+    openPiece: 'افتح القطعة دي'
   },
   occasion: {
     teaching: 'شغل · تدريب عملي',
@@ -1383,6 +1479,8 @@ const STRINGS_AR = {
     accent: '{colour} {piece} هو اللون الوحيد هنا؛ الباقي هادي وسايبه هو اللي يتكلم.',
     warmth: 'على {temp}° الـ{piece} هو اللي شايل الشغل، والباقي بس ميتخانقش معاه.',
     formality: 'كل قطعة على نفس درجة الرسمية، وده اللي اليوم طالبه، ومفيش حاجة بتشد ضده.',
+    pieces: '{a} و{b} هما أساس التنسيقة، وهي كسبت على {component} من بين {n} تنسيقة في دولابك.',
+    piecesNoCount: '{a} و{b} هما أساس التنسيقة، و{component} هو اللي مخليها شغالة.',
     strongest: 'أقوى تنسيقة من {n} تنسيقة في دولابك، وأكترها في {component}.'
   },
   component: {
@@ -1398,7 +1496,12 @@ const STRINGS_AR = {
     line: 'سيبها مفتوحة عند الرقبة عشان الخط مايبقاش كتلة واحدة.',
     dress: 'سيب الفستان هو الشكل كله وخلّي الحذاء هادي.',
     shoe: 'حذاء أغمق كان هيهدّي التنسيقة؛ ده بيرفعها.',
-    clean: 'مفيش حاجة مدخولة، ومفيش زرار لآخره.'
+    clean: 'مفيش حاجة مدخولة، ومفيش زرار لآخره.',
+    open: 'سيب {piece} مفتوح عشان اللي تحته يبان.',
+    knitSleeve: 'طلّع الكمّين شوية عشان الرسغ ما يبقاش مدفون.',
+    belt: 'خلّي الحزام على خط البنطلون، مش فوقه.',
+    wrist: 'سيب الكمّ بعيد عن {piece}.',
+    finish: 'بص على الرقبة والكعب في المراية؛ دول أول حاجتين العين بتقراهم.'
   },
   tip: {
     moreFormal: '{better} بدل {other} يخليها رسمي كفاية.',
@@ -1430,6 +1533,15 @@ const STRINGS_AR = {
     errQuota: 'المفتاح ده خلّص حصته دلوقتي.',
     errServer: 'المشكلة من ناحية جوجل.',
     errRequest: 'جوجل رفضت الطلب.',
+    errBudget: 'دي كل قراءات النهارده ({cap}). الحصة المجانية بترجع بعد نص الليل.',
+    callsLeft: 'فاضل {left} من {cap} قراءة صور النهارده',
+    modelHint: 'دي الموديلات اللي المفتاح ده بيوصلها دلوقتي.',
+    modelLoading: 'بنقرا لستة الموديلات من جوجل…',
+    modelRefresh: 'حدّث اللستة',
+    modelSet: 'الموديل بقى {model}',
+    modelDefault: 'الافتراضي',
+    reread: 'اقرا الصورة دي تاني',
+    noPhoto: 'القطعة دي ملهاش صورة تتقرا.',
     noKey: 'مفيش مفتاح. التطبيق شغال من غيره؛ بس هتوصّف القطع بنفسك.',
     calls: '{n} قراءة صور النهارده',
     calls_One: 'قراءة واحدة النهارده',
@@ -1536,6 +1648,38 @@ const STRINGS_AR = {
     mustBuyUntagged: 'عندك {n} لوك محفوظين، بس مفيش قطع متعلّمة عليهم. افتح لوك، دوس على القطع اللي شايفها، وأي حاجة مش عندك هتظهر هنا.',
     mustBuyAllMatched: 'كل قطعة في اللوكات اللي حفظتها عندك في الدولاب، فمفيش حاجة تشتريها.',
     openInspos: 'افتح الإلهام',
+    analyse: 'اقرا الإلهام بتاعي',
+    analyseCount: 'اقرا {n} لوك',
+    analyseGo: 'اقرا {n}',
+    cost: '{n} لوك لسه ما اتقراوش. يعني {n} قراءات، وفاضل عندك {left} النهارده.',
+    costShort: '{n} لوك ما اتقراوش وفاضل عندك {left} قراءات بس النهارده، فهقرا {reads} دلوقتي وأسيب الباقي لبكرة.',
+    analysing: 'بنقرا اللوكات…',
+    analysed: 'اتقرا {n} لوك.',
+    noneRead: 'مفيش حاجة اتقرت.',
+    stillWaiting: '{n} لوك لسه مستنيين. دوس "اقرا الإلهام بتاعي" تاني بكرة.',
+    allRead: 'كل اللوكات اتقرت خلاص.',
+    wantedIn: 'مطلوبة في {n} لوك',
+    wantedInOne: 'مطلوبة في لوك واحد',
+    unlocks: 'بتفتح {n} تنسيقات',
+    unlocksOne: 'بتفتح تنسيقة واحدة',
+    unlockExample: 'مثلاً مع {list}',
+    completes: 'تكمّل {n} من {total} لوك محفوظين عندك',
+    completesOne: 'تكمّل لوك واحد من {total} لوك محفوظين عندك',
+    completesLatest: ' · آخرهم: {name}',
+    completesNone: 'مش بتكمّل أي لوك محفوظ لحد دلوقتي',
+    gapAccessory: 'الإكسسوار مش بيفتح تنسيقات؛ بيكمّل اللي دولابك بيبنيه أصلاً.',
+    gapCovered: 'دولابك فيه حاجة بتغطي المكان ده، فالقطعة دي ذوق مش احتياج.',
+    gapFills: 'دولابك مفيهوش حاجة في المكان ده، فاللوكات دي مش هتتلبس من غيره.',
+    gapInLooks: 'موجودة في: {list}.',
+    noUnlock: 'مفيش حاجة تتفتح لسه: دولابك ما يقدرش يبني تنسيقة حواليها.',
+    emptyNoReadQueued: 'مفيش حاجة اتقرت لسه. اللوكات في الطابور وبتتقري لوحدها، واحد ورا التاني، والقطع اللي بتتكرر هتتجمع هنا.',
+    emptyNoReadNow: 'مفيش حاجة اتقرت لسه. بنقراهم دلوقتي، والقطع اللي بتتكرر هتتجمع هنا مع الوقت.',
+    emptyNoReadKey: 'مفيش حاجة اتقرت لسه. قراية اللوكات محتاجة مفتاح Google AI Studio، وبعدها بيمشي لوحده.',
+    emptyAllOwned: 'كل اللوكات اتقرت، وكل قطعة بتتكرر عندك في الدولاب خلاص.',
+    progress: 'اتقرا {read} من {total} لوك · بنكمل الباقي دلوقتي',
+    progressWait: 'اتقرا {read} من {total} لوك · الباقي بكرة',
+    progressNoKey: '{n} لوك مستنيين. قرايتهم محتاجة مفتاح Google AI Studio.',
+    progressNoKeyOne: 'لوك واحد مستني. قرايته محتاجة مفتاح Google AI Studio.',
     gapCount: 'مطلوبة في {n} لوك',
     gapCountOne: 'مطلوبة في لوك واحد',
     gapTap: 'دوس تضيفها',
@@ -2232,7 +2376,12 @@ function undertoneScore(items, undertone) {
   const target = undertone === 'warm' ? 0.35 : undertone === 'cool' ? -0.35 : 0;
   const chromatic = items.filter(i => i.colour && !i.colour.neutral);
   if (!chromatic.length) return 0.75;
-  const t = mean(chromatic.map(i => i.colour.temp));
+  /* A colour that came from an older backup can be missing its temperature;
+     reading it as 0 keeps one piece from turning the whole score into NaN. */
+  const t = mean(chromatic.map(i => {
+    const temp = Number(i.colour.temp);
+    return isFinite(temp) ? temp : colourTemp(Number(i.colour.h) || 0, Number(i.colour.C) || 0);
+  }));
   return clamp01(1 - Math.abs(t - target) / 1.2);
 }
 
@@ -2679,14 +2828,33 @@ function explain(outfit, result, ctx) {
   }
   if (!reason) {
     const strongest = Object.keys(WEIGHTS).sort((a, b) => result.scores[b] - result.scores[a])[0];
-    reason = t('reason.strongest', { n: result.count || result.tested, component: t('component.' + strongest) });
+    const n = result.count || result.tested || 0;
+    if (result.fromInspo) {
+      /* Built from a look: say what the outfit is actually made of, and how
+         many combinations were in the running. */
+      const lead = dress || top;
+      const second = dress ? shoes : bottom;
+      const vars = { a: noun(lead), b: noun(second), component: t('component.' + strongest), n };
+      reason = lead && second
+        ? (n ? t('reason.pieces', vars) : t('reason.piecesNoCount', vars))
+        : t('reason.strongest', { n: n || 1, component: t('component.' + strongest) });
+    } else {
+      reason = t('reason.strongest', { n: n || 1, component: t('component.' + strongest) });
+    }
   }
 
-  /* ---- steps, from the cut rules */
+  /* ---- steps, from the cut rules. Three of them, and each one has to be a
+     real instruction for this outfit rather than filler. */
   const steps = [];
   const bands = buildBands(state.profile);
   if (outer && ['overshirt', 'jacket', 'shirt', 'blazer'].includes(outer.subcategory)) {
     steps.push(t('step.sleeves'));
+  }
+  if (outer) {
+    steps.push(t('step.open', { piece: noun(outer) }));
+  }
+  if (top && top.subcategory === 'knit') {
+    steps.push(t('step.knitSleeve'));
   }
   if (bands.waistBand === 'defined' && top && (COLLARED.includes(top.subcategory) || by.top.length > 1)) {
     steps.push(t('step.tuck'));
@@ -2709,9 +2877,15 @@ function explain(outfit, result, ctx) {
   if (shoes && bottom && bottom.colour && shoes.colour && shoes.colour.L > bottom.colour.L + 25) {
     steps.push(t('step.shoe'));
   }
-  while (steps.length < 2) {
-    steps.push(steps.length === 0 ? t('step.collar') : t('step.clean'));
+  if (accessory && accessory.subcategory === 'belt') {
+    steps.push(t('step.belt'));
   }
+  if (accessory && (accessory.subcategory === 'watch' || accessory.subcategory === 'bracelet')) {
+    steps.push(t('step.wrist', { piece: noun(accessory) }));
+  }
+  /* A last resort that is still true of any outfit: the neck and the ankle are
+     where it reads first. */
+  while (steps.length < 3) steps.push(t('step.finish'));
 
   /* ---- tip, from the runner-up */
   let tip = '';
@@ -2825,6 +2999,8 @@ async function buildToday(extra) {
     weather: { tempC: ctx.tempC, condition: ctx.condition, confirmed: weatherForToday().confirmed },
     warmthGap: result.warmthGap || null,
     seed: ctx.today,
+    count: result.count || 0,
+    tested: result.tested || 0,
     rejected: (extra && extra.exclude) || [],
     builtAt: new Date().toISOString()
   };
@@ -2937,7 +3113,14 @@ const WARMTH_BY_SUB = {
   watch: 0, bracelet: 0, belt: 0, bag: 0, cap: 0
 };
 
-const AI_DEFAULTS = { key: '', model: 'gemini-flash-latest', provider: 'gemini', callsDate: '', callsToday: 0, lastError: null };
+/* The one model verified against a real key. Google retires model names
+   regularly, so this is a starting point, not a promise: the settings screen
+   lists what the key can actually reach. */
+const AI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+/* The free tier allows 20 generate-content calls per day per model. The app's
+   own cap has to sit at that number, or it can never fire before Google's. */
+const AI_DAILY_CAP = 20;
+const AI_DEFAULTS = { key: '', model: AI_DEFAULT_MODEL, provider: 'gemini', callsDate: '', callsToday: 0, lastError: null };
 function aiSettings() {
   return Object.assign({}, AI_DEFAULTS, state.settings.ai || {});
 }
@@ -2946,6 +3129,19 @@ async function aiSave(patch) {
   await dbPutSettings(state.settings);
 }
 const aiHasKey = () => Boolean((state.settings.ai && state.settings.ai.key || '').trim());
+
+/* Model names rot: Google retires them and the old default stops answering.
+   Anything still pointing at a retired name moves to the verified default. */
+async function normaliseAiModel() {
+  const cfg = state.settings.ai;
+  if (!cfg) return;
+  const retired = ['', 'gemini-flash-latest', 'gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-2.0-flash-exp', 'gemini-1.5-flash'];
+  const current = String(cfg.model || '').trim();
+  if (retired.includes(current)) {
+    state.settings.ai = Object.assign({}, cfg, { model: AI_DEFAULT_MODEL });
+    await dbPutSettings(state.settings);
+  }
+}
 
 /* The fixed instruction. Temperature 0, JSON only. */
 const AI_PROMPT = [
@@ -2995,7 +3191,10 @@ const PROVIDERS = {
     label: 'Google AI Studio',
     endpoint(model) {
       return 'https://generativelanguage.googleapis.com/v1beta/models/' +
-        encodeURIComponent(model || 'gemini-flash-latest') + ':generateContent';
+        encodeURIComponent(model || AI_DEFAULT_MODEL) + ':generateContent';
+    },
+    listUrl(key) {
+      return 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' + encodeURIComponent(key);
     },
     body(base64) {
       return {
@@ -3091,6 +3290,7 @@ function aiErrorText(err) {
     case 'badkey': base = t('ai.errBadKey'); break;
     case 'nomodel': base = t('ai.errNoModel', { model: aiSettings().model || '' }); break;
     case 'quota': base = t('ai.errQuota'); break;
+    case 'budget': base = t('ai.errBudget', { cap: AI_DAILY_CAP }); break;
     case 'server': base = t('ai.errServer'); break;
     default: base = t('ai.errRequest'); break;
   }
@@ -3106,19 +3306,83 @@ function aiErrorText(err) {
 function aiStatusLine() {
   const cfg = aiSettings();
   if (cfg.lastError) return aiErrorText(cfg.lastError);
-  return cfg.key ? tn('ai.calls', cfg.callsToday || 0) + ' · ' + t('ai.stored') : t('ai.noKey');
+  if (!cfg.key) return t('ai.noKey');
+  const used = cfg.callsDate === localDateKey() ? (cfg.callsToday || 0) : 0;
+  const left = Math.max(0, AI_DAILY_CAP - used);
+  return left ? t('ai.callsLeft', { left, cap: AI_DAILY_CAP }) : t('ai.errBudget', { cap: AI_DAILY_CAP });
+}
+
+/* The models this key can actually reach, straight from Google. Nobody should
+   have to type a model name that rots. */
+async function listAiModels() {
+  const cfg = aiSettings();
+  if (!cfg.key) return { ok: false, error: { reason: 'nokey' } };
+  const provider = currentProvider();
+  const posted = await aiPost(provider.listUrl(cfg.key), { method: 'GET' }, AI_TIMEOUT_TEST);
+  if (posted.failure) {
+    await aiSave({ lastError: posted.failure });
+    return { ok: false, error: posted.failure };
+  }
+  const res = posted.response;
+  if (!res.ok) {
+    const error = await aiError(res);
+    await aiSave({ lastError: error });
+    return { ok: false, error };
+  }
+  let json = null;
+  try { json = await res.json(); } catch (e) { json = null; }
+  const all = (json && Array.isArray(json.models)) ? json.models : [];
+  const models = all
+    .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+    .map(m => String(m.name || '').replace(/^models\//, ''))
+    .filter(Boolean);
+  return { ok: true, models };
+}
+
+/* A picker filled from that list. The default is always offered, so a broken
+   list never leaves him without a choice. */
+async function pickAiModel() {
+  toast(t('ai.modelLoading'));
+  const res = await listAiModels();
+  const current = aiSettings().model;
+  const models = res.ok ? res.models.slice() : [];
+  if (!models.includes(AI_DEFAULT_MODEL)) models.unshift(AI_DEFAULT_MODEL);
+  if (current && !models.includes(current)) models.unshift(current);
+  const rows = models.map(m =>
+    '<button class="sheet__opt" type="button" data-pick-model="' + esc(m) + '" aria-pressed="' + (m === current) + '">' +
+      '<span>' + esc(m) + (m === AI_DEFAULT_MODEL ? ' · ' + esc(t('ai.modelDefault')) : '') + '</span>' +
+      (m === current ? '<span class="tick">' + ICONS.check + '</span>' : '') +
+    '</button>').join('');
+  openSheet({
+    title: t('ai.modelLabel'),
+    body: esc(res.ok ? t('ai.modelHint') : aiErrorText(res.error)),
+    content: rows,
+    actions: [
+      { label: t('ai.modelRefresh'), kind: 'ghost', onClick: () => { closeSheet(); pickAiModel(); return true; } },
+      { label: t('common.cancel'), kind: 'ghost' }
+    ],
+    mount(sheet) {
+      sheet.addEventListener('click', e => {
+        const btn = e.target.closest('[data-pick-model]');
+        if (!btn) return;
+        closeSheet();
+        aiSave({ model: btn.dataset.pickModel, lastError: null }).then(() => {
+          toast(t('ai.modelSet', { model: btn.dataset.pickModel }));
+          render();
+        });
+      });
+    }
+  });
 }
 
 /* Test what he can see. The field used to be ignored, so a key he had just
    pasted was never tried: Test read whatever was saved before it. */
 async function aiKeyFromField() {
   const keyInput = $('#aiKey');
-  const modelInput = $('#aiModel');
   const typed = keyInput ? String(keyInput.value || '').trim() : '';
   const masked = !typed || /^•+$/.test(typed);
-  const model = (modelInput && String(modelInput.value || '').trim()) || aiSettings().model;
+  const model = aiSettings().model || AI_DEFAULT_MODEL;
   if (!masked && typed !== aiSettings().key) await aiSave({ key: typed, model, lastError: null });
-  else if (model !== aiSettings().model) await aiSave({ model });
   return { key: masked ? aiSettings().key : typed, model };
 }
 
@@ -3130,10 +3394,16 @@ async function aiTestFromField() {
 
 /* One classification. Never throws: the caller gets a reason instead. */
 async function classifyGarment(blob) {
+  /* Every call to this one is something he started; the inspo queue waits. */
+  state.aiManualAt = Date.now();
   const cfg = aiSettings();
   if (!cfg.key) return { ok: false, reason: 'nokey' };
   if (navigator.onLine === false) return { ok: false, reason: 'offline' };
-  if (cfg.callsDate === localDateKey() && cfg.callsToday >= 40) return { ok: false, reason: 'budget' };
+  if (cfg.callsDate === localDateKey() && cfg.callsToday >= AI_DAILY_CAP) {
+    const error = { reason: 'budget' };
+    await aiSave({ lastError: error });
+    return { ok: false, reason: 'budget', error };
+  }
 
   const provider = currentProvider();
   let base64;
@@ -3496,7 +3766,11 @@ async function parseInspo(blob) {
   const cfg = aiSettings();
   if (!cfg.key) return { ok: false, reason: 'nokey' };
   if (navigator.onLine === false) return { ok: false, reason: 'offline' };
-  if (cfg.callsDate === localDateKey() && cfg.callsToday >= 40) return { ok: false, reason: 'budget' };
+  if (cfg.callsDate === localDateKey() && cfg.callsToday >= AI_DAILY_CAP) {
+    const error = { reason: 'budget' };
+    await aiSave({ lastError: error });
+    return { ok: false, reason: 'budget', error };
+  }
 
   const provider = currentProvider();
   let base64;
@@ -3796,8 +4070,11 @@ function buildFromInspo(inspo) {
     kept,
     broken,
     ctx,
+    fromInspo: true,
     scores: scored.scores,
     total: Math.round(scored.total * 10) / 10,
+    count: result.count || 0,
+    tested: result.tested || 0,
     runnerUp: result.runnerUp
   };
 }
@@ -3949,12 +4226,15 @@ function moveAffinity(current, up) {
 
 /* 4.7, applied. Returns a small report so the app (and the tests) can see
    exactly what moved. */
-function learnFromWear(outfit, rating, reasonId) {
+function learnFromWear(outfit, rating, reasonId, opts) {
   const learn = learningState();
   const today = localDateKey();
   const report = { applied: false, reason: null, items: [], features: 0, nudges: {}, paused: false };
+  /* A rating is an opinion, not a rejection: it moves the affinities but never
+     counts towards taking a piece out of rotation. */
+  const soft = Boolean(opts && opts.soft);
 
-  if (rating === 'down') {
+  if (rating === 'down' && !soft) {
     learn.dayRejections = (learn.dayRejections || 0) + 1;
     if (learn.dayRejections > DAY_REJECTION_LIMIT) {
       learn.pausedDay = today;
@@ -3985,7 +4265,7 @@ function learnFromWear(outfit, rating, reasonId) {
       report.features++;
     });
 
-    if (rating === 'down') {
+    if (rating === 'down' && !soft) {
       item.rejectCount = (item.rejectCount || 0) + 1;
       if (item.rejectCount >= 3 && !item.avoid) {
         item.avoid = true;
@@ -4480,7 +4760,11 @@ function cardHTML(item) {
   return '<div class="card-wrap' + (dirty ? ' card-wrap--laundry' : '') + '">' +
     '<button class="card" type="button" data-id="' + esc(item.id) + '" aria-label="' + esc(item.name) + '">' +
       '<span class="card__media">' +
-        (url ? '<img src="' + url + '" alt="" loading="lazy" decoding="async">' : '<span class="card__ph">' + ICONS.shirt + '</span>') +
+        (url
+          ? '<img src="' + url + '" alt="" loading="lazy" decoding="async">'
+          : '<span class="card__ph card__ph--sil">' +
+              silhouette(item.category, (item.colour && item.colour.hex) || '#8A8A88', item.subcategory) +
+            '</span>') +
       '</span>' +
       '<span class="card__name">' + esc(item.name) + '</span>' +
       '<span class="card__colour"><i style="background:' + esc((item.colour && item.colour.hex) || '#cccccc') + '"></i><span>' + esc(colourLabel((item.colour && item.colour.name) || '')) + '</span></span>' +
@@ -4744,6 +5028,11 @@ VIEWS.item = function (route) {
           '<button class="btn btn--primary" type="button" data-worn>' + esc(t('item.wornToday')) + '</button>' +
           '<button class="btn btn--ghost" type="button" data-laundry>' + esc(isDirty ? t('item.markClean') : t('item.markDirty')) + '</button>' +
         '</div>' +
+        (item.image
+          ? '<div class="btn-row" style="margin-block-start:10px">' +
+              '<button class="btn btn--ghost btn--sm" type="button" data-reread>' + esc(t('ai.reread')) + '</button>' +
+            '</div>'
+          : '') +
 
         (item.aiSuggestion
           ? '<div class="suggest"><span class="suggest__label">' + esc(t('ai.suggestion')) + '</span>' +
@@ -4793,6 +5082,24 @@ VIEWS.item = function (route) {
         }
         await persistItem(item);
         toast(t('item.wornToast', { n: item.wearCount }));
+        render();
+        return;
+      }
+      if (e.target.closest('[data-reread]')) {
+        /* Same photo, same classification, same check-and-confirm card as a new
+           item: he should not have to delete and re-add a piece to re-tag it. */
+        if (!aiHasKey()) { toast(aiErrorText({ reason: 'nokey' }), { plain: true, ms: 6000 }); return; }
+        if (!item.image) { toast(t('ai.noPhoto'), { plain: true }); return; }
+        toast(t('ai.reading'));
+        const result = await classifyGarment(item.image);
+        if (result.ok) {
+          item.aiSuggestion = result.guess;
+          item.needsReview = true;
+          await persistItem(item);
+          toast(t('ai.readOk'), { plain: true, ms: 5000 });
+        } else {
+          toast(aiErrorText(result.error || { reason: result.reason }), { plain: true, ms: 8000 });
+        }
         render();
         return;
       }
@@ -5651,7 +5958,9 @@ VIEWS.settings = function () {
             '<span class="row__label">' +
               '<span style="display:block;font-size:13px;color:var(--muted);line-height:1.5">' + esc(t('ai.intro')) + '</span>' +
               '<input class="textin" id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="' + esc(t('ai.keyPlaceholder')) + '" value="' + esc(aiSettings().key ? '••••••••••••' : '') + '" style="margin-block-start:10px;font-size:14px">' +
-              '<input class="textin" id="aiModel" type="text" autocomplete="off" spellcheck="false" placeholder="gemini-flash-latest" value="' + esc(aiSettings().model) + '" style="margin-block-start:8px;font-size:14px;direction:ltr">' +
+              '<button class="btn btn--sm btn--ghost" type="button" data-ai-model style="margin-block-start:8px">' +
+                esc(t('ai.modelLabel') + ': ' + (aiSettings().model || AI_DEFAULT_MODEL)) +
+              '</button>' +
               '<span style="display:flex;gap:8px;margin-block-start:10px">' +
                 '<button class="btn btn--sm btn--primary" type="button" data-ai-save>' + esc(t('ai.save')) + '</button>' +
                 '<button class="btn btn--sm btn--ghost" type="button" data-ai-test>' + esc(t('ai.test')) + '</button>' +
@@ -5703,7 +6012,7 @@ VIEWS.settings = function () {
       if (e.target.closest('[data-ai-save]')) {
         const input = $('#aiKey');
         const value = (input.value || '').trim();
-        const model = ($('#aiModel').value || '').trim() || 'gemini-flash-latest';
+        const model = aiSettings().model || AI_DEFAULT_MODEL;
         const patch = { model, lastError: null };
         // The masked placeholder must never be saved as the key.
         if (value && !/^•+$/.test(value)) patch.key = value;
@@ -5711,6 +6020,7 @@ VIEWS.settings = function () {
         aiSave(patch).then(() => { toast(t('ai.keySaved')); render(); });
         return;
       }
+      if (e.target.closest('[data-ai-model]')) { pickAiModel(); return; }
       if (e.target.closest('[data-ai-remove]')) {
         aiSave({ key: '', lastError: null }).then(() => { toast(t('ai.keyRemoved')); render(); });
         return;
@@ -5956,10 +6266,20 @@ const SILHOUETTE = {
   bottom: 'M22 6 h36 l4 30 -6 46 h-13 l-3 -40 -3 40 H14 l-6 -46 z',
   dress: 'M28 6 h24 l4 16 12 54 H12 l12 -54 z',
   shoes: 'M10 54 q0 -12 8 -16 l10 -6 6 8 12 2 q14 3 18 10 q2 6 -4 6 H14 q-4 0 -4 -4 z',
-  accessory: 'M32 6 a10 10 0 1 0 0.1 0 M22 30 h20 v26 a10 10 0 0 1 -20 0 z'
+  boots: 'M24 10 h14 v34 l8 10 q10 6 10 16 v6 H22 q-2 0 -2 -3 z',
+  sneakers: 'M10 54 q0 -12 8 -16 l10 -6 6 8 12 2 q14 3 18 10 q2 6 -4 6 H14 q-4 0 -4 -4 z',
+  loafers: 'M12 52 q0 -8 8 -11 l12 -5 8 7 12 3 q12 3 14 8 q1 4 -4 4 H16 q-4 0 -4 -4 z',
+  accessory: 'M32 6 a10 10 0 1 0 0.1 0 M22 30 h20 v26 a10 10 0 0 1 -20 0 z',
+  /* One shape per accessory, so two accessories never look like the same
+     piece and a belt is not drawn as a watch. */
+  watch: 'M26 34 h16 a6 6 0 0 1 6 6 v14 a6 6 0 0 1 -6 6 h-16 a6 6 0 0 1 -6 -6 v-14 a6 6 0 0 1 6 -6 z M27 16 h14 v16 h-14 z M27 62 h14 v16 h-14 z',
+  bracelet: 'M34 30 a18 18 0 1 0 0.1 0 M34 42 a6 6 0 1 0 0.1 0',
+  belt: 'M6 44 h46 v11 h-46 z M44 39 h18 v21 h-18 z M50 44 h7 v11 h-7 z',
+  bag: 'M16 42 h36 l4 34 H12 z M26 42 a8 8 0 0 1 16 0 v-2 a8 8 0 0 0 -16 0 z',
+  cap: 'M12 54 a22 22 0 0 1 44 0 z M50 50 h10 a5 5 0 0 1 0 10 H50 z'
 };
-function silhouette(category, colour) {
-  const path = SILHOUETTE[category] || SILHOUETTE.top;
+function silhouette(category, colour, subcategory) {
+  const path = (subcategory && SILHOUETTE[subcategory]) || SILHOUETTE[category] || SILHOUETTE.top;
   return '<svg viewBox="0 0 68 100" aria-hidden="true"><path d="' + path + '" fill="' + esc(colour) + '" opacity=".92"/></svg>';
 }
 
@@ -6030,41 +6350,50 @@ VIEWS.today = function () {
   // The approved mockup shows the silhouettes with no captions: the colour and
   // the shape are the label, and tapping one opens the piece.
   const fit = slots.map(item =>
-    '<button class="fitrow__slot" type="button" data-item="' + esc(item.id) + '" aria-label="' + esc(item.name) + '">' +
-      silhouette(item.category, (item.colour && item.colour.hex) || '#8A8A88') +
+    '<button class="fitrow__slot" type="button" data-item="' + esc(item.id) + '" data-cat="' + esc(item.category) + '" aria-label="' + esc(item.name) + '">' +
+      silhouette(item.category, (item.colour && item.colour.hex) || '#8A8A88', item.subcategory) +
     '</button>').join('');
 
   const steps = (outfit.steps || []).map((s, i) =>
     '<li><b>' + (i + 1) + '</b><span>' + esc(s) + '</span></li>').join('');
 
-  const worn = Boolean(outfit.wornAt && outfit.rating === 'up');
+  const worn = Boolean(outfit.wornAt);
   const closeToWash = slots.filter(i => wearsLeft(i) === 1 && i.wearsBeforeWash > 1)[0];
 
-  /* The look this outfit was built from, shown as the picture it is. A
-     description of an inspo is not the inspo. */
+  /* The look this outfit was built from: a small strip under the pieces, so
+     the outfit itself is the first thing on the screen. */
   const inspo = outfit.inspoId ? inspoById(outfit.inspoId) : null;
   const inspoImg = inspo ? inspoUrl(inspo) : '';
   const gap = outfit.warmthGap || null;
+  const inspoLine = inspoProgressLine();
 
   const html =
     '<section class="screen"><div class="wrap">' +
       todayHeaderHTML(ctx, outfit) +
       (today.afterWear ? '<div class="note note--warn">' + esc(t('today.wornAnother')) + '</div>' : '') +
-      (today.noNext ? '<div class="note note--warn">' + esc(t('today.noNext')) + '</div>' : '') +
+      (today.noNext ? '<div class="note note--warn">' + esc(noNextText(today.noNext)) + '</div>' : '') +
       (gap
         ? '<div class="note note--warn">' + esc(t('today.coldGap', { temp: gap.tempC, have: gap.have, need: gap.need })) + '</div>'
         : '') +
       (!ctx.tempKnown ? '<div class="note">' + esc(t('today.noWeather')) + '</div>' : '') +
+      (inspoLine ? '<div class="note">' + esc(inspoLine) + '</div>' : '') +
+      '<div class="fitrow">' + fit + '</div>' +
       (inspoImg
-        ? '<button class="today-inspo" type="button" data-inspo-open="' + esc(inspo.id) + '" aria-label="' + esc(t('today.fromInspoOpen')) + '">' +
-            '<span class="today-inspo__media"><img src="' + inspoImg + '" alt=""></span>' +
-            '<span class="today-inspo__label">' + esc(t('today.fromInspo')) + ' · ' + esc(inspoTitle(inspo)) + ' →</span>' +
+        ? '<button class="inspo-chip" type="button" data-inspo-open="' + esc(inspo.id) + '" aria-label="' + esc(t('today.fromInspoOpen')) + '">' +
+            '<span class="inspo-chip__thumb"><img src="' + inspoImg + '" alt=""></span>' +
+            '<span class="inspo-chip__text"><span class="inspo-chip__label">' + esc(t('today.fromInspo')) + '</span>' +
+              '<span class="inspo-chip__name">' + esc(inspoTitle(inspo)) + '</span></span>' +
+            '<span class="inspo-chip__chev">' + ICONS.chev + '</span>' +
           '</button>'
         : '') +
-      '<div class="fitrow">' + fit + '</div>' +
       (steps ? '<div class="section-label">' + esc(t('today.howToWear')) + '</div><ol class="steps">' + steps + '</ol>' : '') +
       '<div class="reason"><span class="reason__label">' + esc(t('today.why')) + '</span>' + esc(outfit.reason) + '</div>' +
       (outfit.tip ? '<div class="tip">' + esc(outfit.tip) + '</div>' : '') +
+      '<div class="rate">' +
+        '<span class="rate__label">' + esc(t('today.rate')) + '</span>' +
+        '<button class="rate__btn" type="button" data-rate="up" aria-pressed="' + (outfit.verdict === 'up') + '">' + esc(t('today.rateUp')) + '</button>' +
+        '<button class="rate__btn" type="button" data-rate="down" aria-pressed="' + (outfit.verdict === 'down') + '">' + esc(t('today.rateDown')) + '</button>' +
+      '</div>' +
       (closeToWash ? '<p class="note">' + esc(t('wear.goesToLaundry', { name: closeToWash.name })) + '</p>' : '') +
       '<div class="today-actions">' +
         (worn
@@ -6072,7 +6401,7 @@ VIEWS.today = function () {
           : '<button class="btn btn--primary" type="button" data-wore>' + esc(t('today.woreIt')) + '</button>') +
         '<button class="btn btn--ghost" type="button" data-reject>' + esc(t('today.notForMe')) + '</button>' +
       '</div>' +
-      (worn ? '<p class="note">' + esc(t('today.worn')) + ' ' + esc(t('today.tomorrow')) + '</p>' : '') +
+      (worn && !today.noNext ? '<p class="note">' + esc(t('today.worn')) + ' ' + esc(t('today.tomorrow')) + '</p>' : '') +
       (today.rebuilt ? '<p class="note">' + esc(t('today.rebuilt')) + '</p>' : '') +
     '</div></section>';
 
@@ -6082,27 +6411,42 @@ VIEWS.today = function () {
       if (e.target.closest('[data-occasion]')) { pickOccasion(); return; }
       if (e.target.closest('[data-weather]')) { editWeather(); return; }
       const slot = e.target.closest('[data-item]');
-      if (slot) { go('#/item/' + encodeURIComponent(slot.dataset.item)); return; }
-
-      if (e.target.closest('[data-wore]')) {
-        await logWear(outfit, 'up', null);
-        toast(t('wear.logged'));
-        /* He expects the next suggestion, not a dead button. Log the wear,
-           then build another one from what is still clean. If the closet
-           cannot make a second one, the worn outfit stays and the screen
-           says why instead of going blank. */
-        const next = await refreshToday({ exclude: [outfit.itemIds] });
-        if (next) {
-          state.today.afterWear = true;
-        } else {
-          const why = state.today && state.today.error;
-          state.today = { outfit: outfit, error: null, rebuilt: false, noNext: why || 'none' };
-        }
+      if (slot) { openTodaySwap(outfit, slot.dataset.cat, slot.dataset.item); return; }
+      const rate = e.target.closest('[data-rate]');
+      if (rate) {
+        await rateOutfit(outfit, rate.dataset.rate);
         render();
         return;
       }
       const inspoOpen = e.target.closest('[data-inspo-open]');
       if (inspoOpen) { go('#/inspo/' + encodeURIComponent(inspoOpen.dataset.inspoOpen)); return; }
+
+      if (e.target.closest('[data-wore]')) {
+        await logWear(outfit, 'up', null);
+        toast(t('wear.logged'));
+        /* He expects the next suggestion, not a dead button. Log the wear, then
+           build another one from what is still clean. If the repeat window is
+           what is blocking it, relax the window before giving up: only the
+           outfit he just put on has to stay out. */
+        let next = await refreshToday({ exclude: [outfit.itemIds] });
+        if (!next) {
+          const loose = Object.assign({}, todayContext({}), { window: 0, shoeWindow: 0, exclude: [outfit.itemIds] });
+          const built = await buildToday(loose);
+          if (!built.error) {
+            await saveOutfit(built.outfit);
+            state.today = { outfit: built.outfit, error: null, rebuilt: false };
+            next = built.outfit;
+          }
+        }
+        if (next) {
+          state.today.afterWear = true;
+        } else {
+          const why = state.today && state.today.error;
+          state.today = { outfit: outfit, error: null, rebuilt: false, noNext: why || 'noCandidate' };
+        }
+        render();
+        return;
+      }
       if (e.target.closest('[data-reject]')) {
         // One tap on the reason, or skip it. The reason is the only thing that
         // moves a weight; a rejection without one still teaches the affinities.
@@ -6129,6 +6473,78 @@ VIEWS.today = function () {
 
   return { html, mount };
 };
+
+/* Swap one piece straight from Today, the same way the Week screen does it. */
+function openTodaySwap(outfit, category, currentId) {
+  const options = swapCandidates(localDateKey(), outfit, category);
+  const current = state.items.find(i => i.id === currentId);
+  if (!options.length) { toast(t('today.noSwap'), { plain: true }); return; }
+  openSheet({
+    title: t('week.swapTitle', { piece: t('catOne.' + category) }),
+    body: esc(t('today.swapHint')),
+    content: options.map((o, i) =>
+      '<button class="sheet__opt" type="button" data-pick="' + i + '">' +
+        '<i class="swatch" style="background:' + esc((o.item.colour && o.item.colour.hex) || '#ccc') + '"></i>' +
+        '<span>' + esc(o.item.name) + '</span>' +
+        '<span class="tick" style="color:var(--muted);font-size:12px">' + (isFinite(o.total) ? Math.round(o.total) : '') + '</span>' +
+      '</button>').join('') +
+      (current
+        ? '<button class="sheet__opt" type="button" data-open-piece="' + esc(current.id) + '"><span>' + esc(t('today.openPiece')) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>'
+        : ''),
+    mount(sheet) {
+      sheet.addEventListener('click', async ev => {
+        const open = ev.target.closest('[data-open-piece]');
+        if (open) { closeSheet(); go('#/item/' + encodeURIComponent(open.dataset.openPiece)); return; }
+        const pick = ev.target.closest('[data-pick]');
+        if (!pick) return;
+        const chosen = options[Number(pick.dataset.pick)].item;
+        const ids = (outfit.itemIds || []).filter(id => {
+          const it = state.items.find(x => x.id === id);
+          return it && it.category !== category;
+        });
+        outfit.itemIds = ids.concat([chosen.id]);
+        reexplainOutfit(outfit);
+        await saveOutfit(outfit);
+        closeSheet();
+        render();
+      });
+    }
+  });
+}
+
+/* After a swap, the reason, the steps and the score have to be about the outfit
+   that is now on the screen. */
+function reexplainOutfit(outfit) {
+  const items = outfit.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean);
+  const inspo = outfit.inspoId ? inspoById(outfit.inspoId) : null;
+  const ctx = inspo ? inspoContext(inspo) : todayContext({});
+  const scored = scoreOutfit(items, ctx, state.profile || {});
+  const copy = explain(items, { scores: scored.scores, total: scored.total, count: outfit.count, tested: outfit.tested }, ctx);
+  outfit.reason = copy.reason;
+  outfit.steps = copy.steps;
+  outfit.tip = copy.tip;
+  outfit.scores = scored.scores;
+  outfit.total = Math.round(scored.total * 10) / 10;
+  outfit.builtAt = new Date().toISOString();
+  return outfit;
+}
+
+/* A verdict on the outfit that is not a rejection: it moves what the app learns
+   without taking the outfit off the screen. */
+async function rateOutfit(outfit, verdict) {
+  outfit.verdict = verdict;
+  outfit.ratedAt = new Date().toISOString();
+  await saveOutfit(outfit);
+  const learned = learnFromWear(outfit, verdict, null, { soft: true });
+  if (learned.applied) await saveLearning();
+  toast(t(verdict === 'up' ? 'today.ratedUp' : 'today.ratedDown'));
+}
+
+/* Why there is no second outfit, in the words that match the actual gap. */
+function noNextText(why) {
+  const map = { noTop: 'today.noNextTop', noBottom: 'today.noNextBottom', noShoes: 'today.noNextShoes', noCandidate: 'today.noNextCandidate' };
+  return t(map[why] || 'today.noNext');
+}
 
 async function rejectOutfit(outfit, reasonId) {
   await logWear(outfit, 'down', reasonId);
@@ -6601,7 +7017,7 @@ function swapCandidates(date, outfit, category) {
     const set = others.concat([cand]);
     const s = scoreOutfit(set, ctx, state.profile);
     return { item: cand, total: s.total, scores: s.scores };
-  }).sort((a, b) => {
+  }).filter(o => isFinite(o.total)).sort((a, b) => {
     const af = (preferenceScore([b.item]) - preferenceScore([a.item]));
     return (b.total - a.total) || af;
   });
@@ -6680,7 +7096,7 @@ function openDay(date) {
   const items = outfit ? (outfit.itemIds || []).map(id => state.items.find(i => i.id === id)).filter(Boolean) : [];
   const content = items.length
     ? '<div class="fitrow" style="margin-block:4px 10px">' + items.map(i =>
-        '<div class="fitrow__slot">' + silhouette(i.category, (i.colour && i.colour.hex) || '#8A8A88') + '</div>').join('') + '</div>' +
+        '<div class="fitrow__slot">' + silhouette(i.category, (i.colour && i.colour.hex) || '#8A8A88', i.subcategory) + '</div>').join('') + '</div>' +
       items.map(i => '<button class="sheet__opt" type="button" data-swap="' + esc(i.category) + '">' +
         '<span>' + esc(i.name) + '</span><span class="tick" style="color:var(--muted);font-size:12px">' + esc(t('week.swap', { piece: noun(i) })) + '</span></button>').join('')
     : '<p class="sheet__body">' + esc(t('week.noFit')) + '</p>';
@@ -6850,19 +7266,23 @@ async function addInspoFromFile(file, source) {
     parseState: 'unparsed'
   });
   await saveInspo(inspo);
+  state.inspos = await dbAll('inspos');
+  await syncInspoQueue();
   go('#/inspo/' + encodeURIComponent(inspo.id));
   // Reading it is a bonus, never a prerequisite.
   if (aiHasKey()) {
     const res = await analyseInspo(inspo);
     if (res.ok) {
       await saveInspo(inspo);
+      state.inspos = await dbAll('inspos');
       toast(t('inspo.saved'));
       render();
     } else {
-      toast(t('inspo.readFailed'), { plain: true });
+      toast(aiErrorText(res.error || { reason: res.reason }), { plain: true, ms: 7000 });
       render();
     }
   }
+  syncInspoQueue().then(() => scheduleInspoDrain(600)).catch(() => {});
 }
 
 function linkInspoSheet() {
@@ -6926,7 +7346,7 @@ VIEWS.inspoDetail = function (route) {
 
   const whatISee = pieces.length
     ? '<div class="fitrow inspo-see">' + pieces.map((p, i) =>
-        '<div class="fitrow__slot" data-piece="' + i + '">' + silhouette(p.category, p.colour) + '</div>').join('') + '</div>' +
+        '<div class="fitrow__slot" data-piece="' + i + '">' + silhouette(p.category, p.colour, p.subcategory) + '</div>').join('') + '</div>' +
       '<div class="inspo-see__list">' + pieces.map((p, i) =>
         '<div class="piece-row">' +
           '<span class="swatch" style="background:' + esc(p.colour.hex) + '"></span>' +
@@ -7068,7 +7488,7 @@ function buildInspoSheet(inspo) {
   }
   const copy = explain(built.items, built, built.ctx);
   const row = outfitSlots({ itemIds: built.items.map(i => i.id) }).map(i =>
-    '<div class="fitrow__slot" data-item="' + esc(i.id) + '">' + silhouette(i.category, i.colour) + '</div>').join('');
+    '<div class="fitrow__slot" data-item="' + esc(i.id) + '">' + silhouette(i.category, i.colour, i.subcategory) + '</div>').join('');
 
   let accessoryBlock = '';
   if (built.accessoryState === 'owned') {
@@ -7194,34 +7614,282 @@ async function useInspoOutfit(inspo, built, copy) {
 }
 
 /* ---- Must buy --------------------------------------------------- */
+/* ------------------------------------------------------------------
+   MUST BUY - what his inspos keep asking for, and what it unlocks.
+   Every read is cached on the inspo itself, so the aggregate never
+   spends a second read on a look that has already been read.
+   ------------------------------------------------------------------ */
+function inspoHasPieces(inspo) { return Boolean(inspo && (inspo.pieces || []).length); }
+
+/* One identity per piece, coarse enough that three mustard watches in three
+   looks count as three of the same thing, not three things. */
+function colourKeyOf(colour) {
+  const L = Number(colour && colour.L);
+  const value = !isFinite(L) ? 'mid' : L < 35 ? 'dark' : L < 65 ? 'mid' : 'light';
+  if (!colour || colour.neutral) return 'neutral-' + value;
+  const h = Number(colour.h);
+  const hue = !isFinite(h) ? 'any'
+    : (h < 20 || h >= 340) ? 'red'
+    : h < 50 ? 'orange'
+    : h < 75 ? 'yellow'
+    : h < 160 ? 'green'
+    : h < 260 ? 'blue'
+    : 'purple';
+  return (colour.family || 'other') + '-' + hue + '-' + value;
+}
+function pieceKeyOf(piece) {
+  return [piece.category, piece.subcategory, colourKeyOf(piece.colour)].join('|');
+}
+
+/* Every piece across every stored look, counted, with the ones he already owns
+   taken out by category and colour (never by name). */
+function inspoWants() {
+  const map = new Map();
+  (state.inspos || []).forEach(inspo => {
+    (inspo.pieces || []).forEach(piece => {
+      const key = pieceKeyOf(piece);
+      const row = map.get(key) || { key, piece, count: 0, inspoIds: [] };
+      row.count++;
+      if (!row.inspoIds.includes(inspo.id)) row.inspoIds.push(inspo.id);
+      if ((piece.confidence || 0) > (row.piece.confidence || 0)) row.piece = piece;
+      map.set(key, row);
+    });
+  });
+  const out = [];
+  map.forEach(row => {
+    if (ownsPiece(row.piece)) return;
+    out.push(row);
+  });
+  return out;
+}
+
+/* Owned means the same kind of thing in the same colour, by category and
+   colour rather than by name. A navy coat is not the brown coat his looks keep
+   asking for. */
+function ownsPiece(piece) {
+  const key = colourKeyOf(piece.colour);
+  return state.items.some(item => {
+    if (item.status === 'archived') return false;
+    if (item.category !== piece.category) return false;
+    if (piece.category === 'accessory') {
+      const mine = ACCESSORY_FAMILY[item.subcategory];
+      if (!mine || mine !== ACCESSORY_FAMILY[piece.subcategory]) return false;
+    } else if (item.subcategory !== piece.subcategory) return false;
+    return colourKeyOf(item.colour) === key;
+  });
+}
+
+function syntheticItemFor(piece) {
+  const now = new Date().toISOString();
+  const sub = WARMTH_BY_SUB[piece.subcategory];
+  const table = WARMTH_BY_BUCKET[piece.category] || [0, 1.5, 3, 4];
+  return {
+    id: 'want_' + Math.random().toString(36).slice(2, 8),
+    name: colourLabel(piece.colour.name) + ' ' + pieceNoun(piece),
+    category: piece.category,
+    subcategory: piece.subcategory,
+    warmth: typeof sub === 'number' ? sub : table[2],
+    formality: 3.0,
+    layer: 'both', fit: 'regular', fabric: 'other', pattern: 'solid',
+    colour: piece.colour,
+    status: 'clean', wearsBeforeWash: 2, wearsSinceWash: 0, lastWornAt: null,
+    affinity: 0, avoid: false, wearCount: 0, createdAt: now, updatedAt: now
+  };
+}
+
+/* The real engine, run on his closet plus the imagined piece, asked over and
+   over for the next outfit that uses it. That is the "if you buy X it opens
+   these outfits" line, and it is not an estimate. */
+function outfitsWithPiece(item, ctx, limit) {
+  /* The imagined piece has to be the only thing he could reach for in that
+     slot, or the engine keeps using the one he already owns and the count is
+     about a piece he has. */
+  const closet = state.items.filter(i => i.category !== item.category).concat([item]);
+  const out = [];
+  let exclude = [];
+  for (let i = 0; i < (limit || 4); i++) {
+    const res = assemble(closet, Object.assign({}, ctx, { exclude }), state.profile);
+    if (res.error) break;
+    if (!res.items.some(x => x.id === item.id)) break;
+    out.push(res.items);
+    exclude = exclude.concat([res.items.map(x => x.id)]);
+  }
+  return out;
+}
+
+/* Does the closet already hold something that can fill this piece's slot?
+   A different question from "does buying it finish a look": an accessory is
+   optional by nature, so it never opens an outfit the engine could not build,
+   but it can complete a saved look like any other piece. */
+function slotCovered(piece) {
+  if (piece.category === 'accessory') return true;
+  return state.items.some(i => i.status !== 'archived' && i.category === piece.category);
+}
+
+/* Would this saved look be fully owned if he bought that one piece? Every
+   piece in it has to be either already in his closet or the piece itself. A
+   look with nothing read yet is not complete, it is unknown. */
+function lookCompleteWith(look, piece) {
+  const pieces = (look && look.pieces) || [];
+  if (!pieces.length) return false;
+  const key = pieceKeyOf(piece);
+  return pieces.every(p => pieceKeyOf(p) === key || ownsPiece(p));
+}
+
+function mustBuyList() {
+  const looks = (state.inspos || []).filter(i => i.image);
+  return inspoWants().map(row => {
+    const finishes = row.inspoIds
+      .map(id => looks.find(i => i.id === id))
+      .filter(l => l && lookCompleteWith(l, row.piece))
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    return Object.assign({}, row, {
+      totalLooks: looks.length,
+      completeCount: finishes.length,
+      latest: finishes.length ? inspoTitle(finishes[0]) : '',
+      covered: slotCovered(row.piece)
+    });
+  }).sort((a, b) =>
+    (b.count - a.count) || (b.completeCount - a.completeCount) || String(a.key).localeCompare(String(b.key)));
+}
+
+/* Reading looks runs by itself, one at a time, until the day's allowance is
+   gone. It stops there, keeps the rest queued, and picks up on the next open.
+   Nothing is ever read twice: the queue only ever holds looks with no pieces. */
+let inspoDraining = false;
+let inspoDrainTimer = null;
+const AI_MANUAL_QUIET_MS = 15000;
+
+function aiReadsLeft() {
+  const cfg = aiSettings();
+  const used = cfg.callsDate === localDateKey() ? (cfg.callsToday || 0) : 0;
+  return Math.max(0, AI_DAILY_CAP - used);
+}
+
+function inspoProgress() {
+  const all = (state.inspos || []).filter(i => i.image);
+  const read = all.filter(inspoHasPieces).length;
+  return { total: all.length, read, pending: all.length - read };
+}
+
+/* Why nothing is listed yet, told the way the queue actually works. */
+function emptyNoReadBody(n) {
+  if (!aiHasKey()) return t('inspo.emptyNoReadKey', { n: n });
+  return aiReadsLeft() > 0
+    ? t('inspo.emptyNoReadNow')
+    : t('inspo.emptyNoReadQueued', { n: n });
+}
+
+async function syncInspoQueue() {
+  const ids = (state.inspos || []).filter(i => i.image && !inspoHasPieces(i)).map(i => i.id);
+  state.settings.inspoQueue = ids;
+  await dbPutSettings(state.settings);
+  return ids;
+}
+
+function scheduleInspoDrain(ms) {
+  if (inspoDrainTimer) clearTimeout(inspoDrainTimer);
+  inspoDrainTimer = setTimeout(() => { inspoDrainTimer = null; drainInspoQueue().catch(() => {}); }, ms || 1200);
+}
+
+/* The line on Today. No dialog, no button: it says where the reading is and
+   when the rest happens. */
+function inspoProgressLine() {
+  const p = inspoProgress();
+  if (!p.pending) return '';
+  if (!aiHasKey()) return t(p.pending === 1 ? 'inspo.progressNoKeyOne' : 'inspo.progressNoKey', { n: p.pending });
+  return aiReadsLeft() > 0
+    ? t('inspo.progress', { read: p.read, total: p.total })
+    : t('inspo.progressWait', { read: p.read, total: p.total });
+}
+
+async function drainInspoQueue() {
+  if (inspoDraining || !aiHasKey()) return;
+  inspoDraining = true;
+  try {
+    for (;;) {
+      // A photo read he started himself always wins.
+      if (state.aiManualAt && Date.now() - state.aiManualAt < AI_MANUAL_QUIET_MS) { scheduleInspoDrain(AI_MANUAL_QUIET_MS); return; }
+      if (aiReadsLeft() <= 0) { await syncInspoQueue(); refreshAfterInspoRead(); return; }
+      const next = (state.inspos || []).find(i => i.image && !inspoHasPieces(i));
+      if (!next) { await syncInspoQueue(); refreshAfterInspoRead(); return; }
+      const res = await analyseInspo(next);
+      if (!res.ok) {
+        if (res.reason === 'budget' || res.reason === 'badkey' || res.reason === 'nomodel') {
+          await syncInspoQueue();
+          refreshAfterInspoRead();
+          return;
+        }
+        scheduleInspoDrain(120000);          // offline or a slow network: try later
+        return;
+      }
+      await saveInspo(next);
+      state.inspos = await dbAll('inspos');
+      await syncInspoQueue();
+      refreshAfterInspoRead();
+      await new Promise(r => setTimeout(r, 500));
+    }
+  } finally {
+    inspoDraining = false;
+  }
+}
+
+/* Must buy is built from whatever has been read so far, so it fills in as the
+   queue drains. Only the screens that show it are redrawn. */
+function refreshAfterInspoRead() {
+  const route = parseRoute().name;
+  if (route === 'today' || route === 'mustbuy' || route === 'profile') render();
+}
+
 VIEWS.mustbuy = function () {
-  const gaps = inspoGaps();
+  const list = mustBuyList();
   const inspos = state.inspos || [];
-  const tagged = inspos.filter(i => (i.pieces || []).length);
-  /* The list is built from the pieces tagged on his saved looks. Without an
-     AI key he tags them by hand, so "nothing here" can mean three different
-     things and the screen has to say which one it is. */
+  const read = inspos.filter(inspoHasPieces).length;
+  const unread = inspos.filter(i => i.image && !inspoHasPieces(i)).length;
+  /* Three different "nothing here" cases, each with its own sentence. */
   const emptyBody = !inspos.length
     ? t('inspo.mustBuyBody')
-    : (!tagged.length ? t('inspo.mustBuyUntagged', { n: inspos.length }) : t('inspo.mustBuyAllMatched'));
-  const rows = gaps.map(g => {
+    : (!read ? emptyNoReadBody(unread || inspos.length)
+      : t('inspo.emptyAllOwned'));
+  const rows = list.map(g => {
     const p = g.piece;
+    /* Two different questions, answered separately and both from his own data:
+       how many saved looks this one purchase finishes, and whether his closet
+       can already fill the slot. */
+    const completeLine = g.completeCount
+      ? t(g.completeCount === 1 ? 'inspo.completesOne' : 'inspo.completes', { n: g.completeCount, total: g.totalLooks }) +
+        (g.latest ? t('inspo.completesLatest', { name: g.latest }) : '')
+      : t('inspo.completesNone');
+    const slotLine = g.covered
+      ? (g.piece.category === 'accessory' ? t('inspo.gapAccessory') : t('inspo.gapCovered'))
+      : t('inspo.gapFills');
     return '<button class="row" type="button" data-gap="' + esc(g.key) + '">' +
       '<span class="row__label">' +
         '<span class="swatch" style="background:' + esc(p.colour.hex) + '"></span>' +
         esc(colourLabel(p.colour.name) + ' ' + pieceNoun(p)) +
-        '<br><span class="hint" style="margin:0">' + esc((g.count === 1 ? t('inspo.gapCountOne') : t('inspo.gapCount', { n: g.count })) + ' · ' + t('inspo.gapTap')) + '</span>' +
+        '<br><span class="hint" style="margin:0">' +
+          esc((g.count === 1 ? t('inspo.wantedInOne') : t('inspo.wantedIn', { n: g.count }))) +
+        '</span>' +
+        '<span class="hint" style="margin:0;display:block">' + esc(completeLine) + '</span>' +
+        '<span class="hint" style="margin:0;display:block">' + esc(slotLine) + '</span>' +
       '</span>' +
       '<span class="row__chev">' + ICONS.chev + '</span>' +
     '</button>';
   }).join('');
+
+  /* No button: the queue drains by itself. This only reports where it is. */
+  const progress = inspoProgressLine();
+  const analyseBar = progress
+    ? '<div class="note note--warn" style="margin-block-end:12px">' + esc(progress) + '</div>'
+    : '';
 
   const html = '<section class="screen screen--sub"><div class="wrap">' +
     '<div class="subbar">' +
       '<button class="iconbtn" type="button" data-back aria-label="' + esc(t('common.back')) + '">' + ICONS.back + '</button>' +
       '<div class="subbar__title">' + esc(t('inspo.mustBuy')) + '</div>' +
     '</div>' +
-    (gaps.length
+    analyseBar +
+    (list.length
       ? '<div class="hint" style="margin-block-end:12px">' + esc(t('inspo.gapIntro')) + '</div><div class="row-card">' + rows + '</div>'
       : '<div class="empty">' +
           '<div class="empty__art">' + ICONS.plus + '</div>' +
@@ -7242,14 +7910,15 @@ VIEWS.mustbuy = function () {
         if (e.target.closest('[data-open-inspos]')) { go('#/inspo'); return; }
         const row = e.target.closest('[data-gap]');
         if (!row) return;
-        const gap = gaps.find(g => g.key === row.dataset.gap);
-        if (!gap) return;
-        prefillDraftFromGap(gap.piece);
+        const want = list.find(g => g.key === row.dataset.gap);
+        if (!want) return;
+        prefillDraftFromGap(want.piece);
         go('#/add');
       });
     }
   };
 };
+
 
 /* Add item, already filled in with what the gap asks for. */
 /* Straight to the key field, so "add a key" is one tap and not a hunt. */
@@ -7574,6 +8243,7 @@ async function boot() {
   try {
     const saved = await dbGetSettings();
     if (saved) state.settings = Object.assign({}, DEFAULT_SETTINGS, saved);
+    await normaliseAiModel();
     state.profile = await dbGetOne('profile', 'profile');
     state.items = await dbAllItems();
     state.items.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
@@ -7596,6 +8266,8 @@ async function boot() {
   // both are back.
   ensureForecast().catch(() => {});
   processQueue(2).catch(() => {});
+  syncInspoQueue().catch(() => {});
+  if (aiHasKey()) scheduleInspoDrain(1500);
   window.addEventListener('online', () => { processQueue(5).catch(() => {}); });
   if (!location.hash) {
     history.replaceState(null, '', state.profile ? '#/today' : '#/setup');
