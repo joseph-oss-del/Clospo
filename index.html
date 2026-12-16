@@ -462,18 +462,21 @@ html[data-theme="dark"] .fitrow__slot{background:#2B2822}
    ================================================================ */
 .wk{margin-block-start:16px;display:flex;flex-direction:column;gap:8px}
 .wk__row{
-  display:flex;align-items:center;gap:12px;background:var(--surface);
+  display:grid;grid-template-columns:84px 1fr auto;align-items:center;column-gap:12px;row-gap:6px;
+  background:var(--surface);
   border-radius:var(--r-lg);box-shadow:var(--shadow);padding:12px 14px;min-height:66px;width:100%;
 }
 .wk__row:active{transform:scale(.99)}
-.wk__date{display:flex;flex-direction:column;flex:0 0 84px;min-width:0}
+.wk__date{display:flex;flex-direction:column;min-width:0}
 .wk__date b{font-size:13.5px;font-weight:650;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk__date span{font-size:11.5px;color:var(--muted)}
-.wk__mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.wk__mid{min-width:0;display:flex;flex-direction:column;gap:5px}
 .wk__pieces{display:flex;gap:5px;align-items:center}
 .wk__piece{width:13px;height:21px;border-radius:4px;display:block;box-shadow:inset 0 0 0 1px var(--piece-edge)}
 .wk__empty{font-size:12.5px;color:var(--muted)}
-.wk__warn{font-size:11.5px;color:var(--dirty)}
+/* A sentence about the day gets the full width under the clothes, so it never
+   squeezes into three lines and never pushes the date off the row. */
+.wk__warn{grid-column:2 / 4;font-size:11.5px;color:var(--dirty);line-height:1.35}
 .wk__chev{color:var(--line-strong);flex:0 0 auto}
 
 /* ================================================================
@@ -716,8 +719,14 @@ const STRINGS_EN = {
     laundryLabel: 'Laundry',
     washCountdown: 'Wears left',
     markDirty: 'Mark dirty',
+    dupWarn: 'Looks like another piece you have: {name}, {d} apart in colour.',
+    photoWarnDark: 'That photo is very dark. Retake it in daylight if the reading looks wrong.',
+    photoWarnBright: 'That photo is washed out. Retake it against a plainer background if the reading looks wrong.',
+    photoWarnSoft: 'That photo looks soft. A sharper one gives a better reading.',
     markClean: 'Mark clean',
     wornToday: 'Worn today',
+    buildAround: 'Build around this',
+    buildingAround: 'Built around {name}.',
     delete: 'Delete item',
     deleteTitle: 'Delete this item?',
     deleteBody: '“{name}” will be removed from your closet. You can undo for a few seconds.',
@@ -792,6 +801,19 @@ const STRINGS_EN = {
     light: 'Light', dark: 'Dark', system: 'System',
     language: 'Language',
     languageValue: 'English',
+    weekStartOn: 'Week starts on',
+    weekStartRolling: 'Today (rolling seven days)',
+    weekStartToday: 'Today',
+    weekSection: 'Week',
+    weekStartHintRolling: 'Seven days from today',
+    weekStartHint: '{from} to {to}',
+    weekStartMon: 'Monday',
+    weekStartTue: 'Tuesday',
+    weekStartWed: 'Wednesday',
+    weekStartThu: 'Thursday',
+    weekStartFri: 'Friday',
+    weekStartSat: 'Saturday',
+    weekStartSun: 'Sunday',
     english: 'English',
     arabicSoon: 'Arabic',
     backup: 'Backup',
@@ -829,7 +851,7 @@ const STRINGS_EN = {
     leavingHourSub: 'Warmth is read at this hour',
     repeatWindow: 'Repeat window',
     repeatWindowSub: '{n} days before a piece can come back',
-    about: 'Clospo v6.1'
+    about: 'Clospo v6.5'
   },
   soon: {
     todayTag: 'Stage 2',
@@ -894,6 +916,8 @@ const STRINGS_EN = {
     aiModeRestyle: 'Your saved look, done in your own colours.',
     aiModeStyle: 'The style of your saved looks, built from what you own.',
     aiFailed: 'The AI could not put this together, so I chose it with the rules.',
+    locked: 'Locked: {pieces}',
+    unlock: 'Unlock',
     aiFailedOffline: 'No connection, so I chose with the rules.',
     aiFailedBudget: "Today's AI reads are used up, so I chose with the rules.",
     aiFailedSmall: 'Not enough photographed pieces to send, so I chose with the rules.',
@@ -1044,14 +1068,14 @@ const STRINGS_EN = {
     testing: 'Testing…',
     testOk: 'The key works.',
     testBad: 'That did not work.',
-    errTimeout: 'Google did not answer within 30 seconds. That is a slow connection, not a bad key. Try again.',
+    errTimeout: 'The provider did not answer within 20 seconds. That is a slow connection, not a bad key. Try again.',
     errOffline: 'The phone is offline, so nothing was sent.',
-    errUnreachable: 'The request never reached Google. Check the connection and try again.',
-    errBadKey: 'Google refused this key.',
+    errUnreachable: 'The request never reached the provider. Check the connection and try again.',
+    errBadKey: 'The provider refused this key.',
     errNoModel: 'Google has no model called “{model}” for this key.',
     errQuota: 'This key has used up its quota for now.',
     errServer: 'Google’s side failed.',
-    errRequest: 'Google refused the request.',
+    errRequest: 'The provider refused the request.',
     errBudget: 'That is all {cap} photo reads for today. The free tier resets at midnight.',
     callsLeft: '{left} of {cap} photo reads left today',
     modelHint: 'These are the models this key can reach right now.',
@@ -1101,8 +1125,55 @@ const STRINGS_EN = {
     forecastOn: 'Forecast from Open-Meteo',
     forecastOff: 'No forecast. The weather you type is what the app uses.'
   },
+  sw: {
+    title: 'Switches',
+    laundryReturn: 'Laundry comes back by itself',
+    weatherLayers: 'Wind and rain add a layer',
+    duplicates: 'Warn me about a duplicate',
+    photoQuality: 'Warn me about a poor photo',
+    weekStart: 'Start the week on my day',
+    lockPiece: 'Lock a piece for today',
+    buildAround: 'Build around one piece',
+    tasteMemory: 'Remember what I accept and reject',
+    measurements: 'Use my measurements',
+    mustBuyActions: 'Bought and Dismiss on Must buy'
+  },
+  know: {
+    title: 'What the app knows',
+    perceptual: 'Colour, the way it is seen',
+    perceptualHint: 'Compares two colours by how far apart they look, not by how far apart their numbers are',
+    signatures: 'Structure of each photo',
+    signaturesHint: 'Reads the structure of each garment photo once: plain, striped, checked, matte, shiny',
+    on: 'On',
+    off: 'Off'
+  },
+  prov: {
+    title: 'Providers',
+    intro: 'The app asks these in order and stops at the first one that answers. A provider with no key is skipped. Keys stay on this device and go only to the provider they belong to.',
+    noKey: 'No key',
+    cooling: 'Cooling down for {mins} more minutes after saying no',
+    lastFailed: 'The last answer failed. It will be tried again.',
+    working: 'Working',
+    ready: 'Ready',
+    counts: '{ok} answered, {fail} failed, last one {ms} ms',
+    usedToday: '{used} of {cap} used today',
+    testOk: 'The key works.',
+    answered: 'Today\'s outfit was chosen by {provider}.',
+    notAnswered: 'No AI has answered today, so the rules chose the outfit.',
+    placeholder: 'Paste the key',
+    replace: 'Replace the saved key',
+    empty: 'Paste a key first.',
+    photos: 'Photos sent',
+    photosHint: 'One numbered sheet of the whole closet, or each photo on its own',
+    photosAuto: 'Auto',
+    photosAlways: 'Sheet',
+    photosNever: 'Photos',
+  },
   week: {
     title: 'Week',
+    aiPlanned: 'Planned by the AI: {days} days, from the photos of your closet.',
+    aiPlannedRepaired: 'Planned by the AI, and {n} of the seven days were rebuilt because those clothes were in the wash. The other {days} are the AI\'s.',
+    aiTokens: 'One call for the week, {tokens} tokens.',
     plan: 'Plan the week',
     replan: 'Re-plan the week',
     short: 'Your closet can make {have} different outfits this week, not {want}. Add a top or two, or plan again and I will repeat the least worn.',
@@ -1115,11 +1186,15 @@ const STRINGS_EN = {
     pick: 'Pick a replacement',
     laundrySoon: '{n} pieces will be in the laundry by then',
     laundrySoonOne: '1 piece will be in the laundry by then',
-    repeats: 'repeats a piece',
+    rebuiltRepeat: 'Rebuilt: its clothes were used or in the wash · repeats {piece}.',
+    rebuiltClean: 'Rebuilt: its clothes were used or in the wash.',
+    repeatsPiece: 'Nothing clean was left, so it repeats {piece}.',
+    repeatsPieceAny: 'Nothing clean was left, so it repeats a piece.',
     planned: '{n} days planned',
     today: 'Today',
     tomorrow: 'Tomorrow',
     noFit: 'No combination fits this day',
+    pastDay: 'Already gone',
     occasionLabel: 'Occasion'
   },
   inspo: {
@@ -1159,6 +1234,14 @@ const STRINGS_EN = {
     mustBuyBody: 'Pieces your inspos call for that your closet does not have. They appear here once you save a look.',
     mustBuyUntagged: 'You have {n} saved looks, but no pieces tagged on them yet. Open a look, tap the pieces you can see, and anything you do not own lands here.',
     mustBuyAllMatched: 'Every piece in your saved looks is already in your closet, so there is nothing to buy.',
+    bought: 'Bought it',
+    dismiss: 'Dismiss',
+    pin: 'Move to top',
+    unpin: 'Remove from top',
+    pinnedTag: 'Pinned to the top',
+    boughtTag: 'Bought {date}',
+    restore: 'Put it back',
+    hiddenCount: '{n} hidden',
     openInspos: 'Open your inspos',
     analyse: 'Read my inspos',
     analyseCount: 'Read {n} looks',
@@ -1353,6 +1436,7 @@ const STRINGS_AR = {
   laundry: { clean: 'نضيف', dirty: 'في الغسيل' },
   item: {
     title: 'القطعة',
+    noWashNeeded: 'مش بيتغسل خالص',
     wearCount: '{n} مرة لبس',
     wearCountOne: 'لبستها مرة',
     wearCount_One: 'لبسة واحدة',
@@ -1373,9 +1457,15 @@ const STRINGS_AR = {
     changePhoto: 'غيّر الصورة',
     laundryLabel: 'الغسيل',
     washCountdown: 'لبسات قبل الغسيل',
+    dupWarn: 'شكلها زي قطعة تانية عندك: {name}، الفرق في اللون {d}.',
+    photoWarnDark: 'الصورة دي ضلمة أوي. صوّرها تاني في النور لو القراية طلعت غلط.',
+    photoWarnBright: 'الصورة دي فاتحة أوي. صوّرها تاني على خلفية أهدى لو القراية طلعت غلط.',
+    photoWarnSoft: 'الصورة دي مش واضحة. صورة أوضح بتدي قراية أحسن.',
     markDirty: 'علّمها للغسيل',
     markClean: 'علّمها نضيفة',
     wornToday: 'لبستها النهارده',
+    buildAround: 'ابني حوالين القطعة دي',
+    buildingAround: 'اتبني حوالين {name}.',
     delete: 'احذف القطعة',
     deleteTitle: 'تحذف القطعة دي؟',
     deleteBody: '«{name}» هتتشال من الدولاب. تقدر ترجعها في أول كام ثانية.',
@@ -1433,6 +1523,19 @@ const STRINGS_AR = {
     light: 'نهاري', dark: 'ليلي', system: 'زي النظام',
     language: 'اللغة',
     languageValue: 'العربية',
+    weekStartOn: 'الأسبوع يبدأ يوم',
+    weekStartRolling: 'النهارده (سبعة أيام متحركة)',
+    weekStartToday: 'النهارده',
+    weekSection: 'الأسبوع',
+    weekStartHintRolling: 'سبعة أيام من النهارده',
+    weekStartHint: 'من {from} إلى {to}',
+    weekStartMon: 'الاثنين',
+    weekStartTue: 'الثلاثاء',
+    weekStartWed: 'الأربعاء',
+    weekStartThu: 'الخميس',
+    weekStartFri: 'الجمعة',
+    weekStartSat: 'السبت',
+    weekStartSun: 'الأحد',
     english: 'English',
     arabicSoon: 'العربية',
     backup: 'النسخ الاحتياطي',
@@ -1470,7 +1573,7 @@ const STRINGS_AR = {
     leavingHourSub: 'الدفء بيتقرا في الساعة دي',
     repeatWindow: 'مدة التكرار',
     repeatWindowSub: '{n} يوم قبل ما القطعة ترجع تاني',
-    about: 'كلوسبو v6.1'
+    about: 'كلوسبو v6.5'
   },
   soon: {
     todayTag: 'المرحلة 2',
@@ -1494,6 +1597,24 @@ const STRINGS_AR = {
   },
   today: {
     title: 'اليوم',
+    relaxRepeat: 'مفيش حاجة نضيفة في مدة التكرار المعتادة، فالتنسيق ده بيكرر قطعة لبستها قريب.',
+    relaxFormal: 'مفيش حاجة مناسبة للمناسبة بالظبط، فالتنسيق ده بعيد شوية عن اللبس المطلوب.',
+    relaxWarmth: 'مفيش حاجة مطابقة للجو بالظبط، فده تنازل في الدفء. بص على الملاحظة اللي فوق.',
+    fromStyle: 'نفس ستايل التنسيق اللي حفظته، مش التنسيق نفسه',
+    aiLine: 'اختاره الذكاء الاصطناعي من {n} صور · {tokens} توكن.',
+    aiModeLook: 'ده التنسيق اللي حفظته.',
+    aiModeRestyle: 'التنسيق اللي حفظته، بألوانك إنت.',
+    aiModeStyle: 'ستايل التنسيقات اللي حفظتها، مبني من اللي عندك.',
+    aiFailed: 'الذكاء الاصطناعي معرفش يجمّعها، فاخترتها بالقواعد.',
+    locked: 'مقفول: {pieces}',
+    unlock: 'افتح',
+    aiFailedOffline: 'مفيش نت، فاخترتها بالقواعد.',
+    aiFailedBudget: 'قراءات النهارده خلصت، فاخترتها بالقواعد.',
+    aiFailedSmall: 'مفيش قطع مصوّرة كفاية أبعتها، فاخترتها بالقواعد.',
+    aiFailedKey: 'المفتاح مرفوض، فاخترتها بالقواعد. شوفه في الإعدادات.',
+    tasteNote: 'ده مايل للقصّات {shapes} والألوان {colours} اللي التنسيقات اللي حفظتها بتطلبها. دي أفضليّة مش قاعدة: الجو والمناسبة لسه هما اللي بيقرروا.',
+    tasteAny: 'المعتادة',
+    tasteTie: 'اختار {have} بدل {instead}: الاتنين بنفس النتيجة النهارده، والتنسيقات اللي بتحفظها مايلة لـ{shape}.',
     occasionLabel: 'المناسبة',
     weatherEdit: 'الجو',
     setWeather: 'دوس تحدد',
@@ -1627,6 +1748,12 @@ const STRINGS_AR = {
   },
   step: {
     sleeves: 'لف الكمّين لحد تحت الكوع بشوية.',
+    cuff: 'لف الكمّين لفة واحدة فوق عشان الساعد يبان.',
+    break: 'سيب طرف البنطلون واقف على الجزمة مش متكسر عليها.',
+    hip: 'خلّي القطعة العلوية تنتهي عند عظمة الحوض عشان الرجل تحافظ على طولها.',
+    quiet: 'سيب الباقي هادي عشان {piece} يبقى هو اللي بيتكلم.',
+    shoulder: 'بص على خياطة الكتف: المفروض تبقى على العظمة مش بعديها.',
+    pocket: 'فضّي جيوبك قبل ما تخرج؛ أي حاجة فيها بتكسر الخط.',
     tuck: 'حط القدام جوه وسيب الضهر مرتاح.',
     collar: 'سيب القبة مفتوحة زرار واحد.',
     layers: 'خلّي الطبقة التحتانية سادة وخلي الفوقانية هي اللي شايلة الشكل.',
@@ -1663,14 +1790,14 @@ const STRINGS_AR = {
     testing: 'بنجرّب…',
     testOk: 'المفتاح شغال.',
     testBad: 'دي ما اشتغلتش.',
-    errTimeout: 'جوجل ما ردّتش في 30 ثانية. دي شبكة بطيئة، مش مفتاح غلط. جرّب تاني.',
+    errTimeout: 'المزوّد ما ردّش في 20 ثانية. دي شبكة بطيئة، مش مفتاح غلط. جرّب تاني.',
     errOffline: 'الموبايل أوفلاين، فمفيش حاجة اتبعتت.',
-    errUnreachable: 'الطلب ما وصلش لجوجل خالص. اتأكد من الشبكة وجرّب تاني.',
+    errUnreachable: 'الطلب ما وصلش للمزوّد خالص. اتأكد من الشبكة وجرّب تاني.',
     errBadKey: 'جوجل رفضت المفتاح ده.',
     errNoModel: 'جوجل ماعندهاش موديل اسمه «{model}» للمفتاح ده.',
     errQuota: 'المفتاح ده خلّص حصته دلوقتي.',
     errServer: 'المشكلة من ناحية جوجل.',
-    errRequest: 'جوجل رفضت الطلب.',
+    errRequest: 'المزوّد رفض الطلب.',
     errBudget: 'دي كل قراءات النهارده ({cap}). الحصة المجانية بترجع بعد نص الليل.',
     callsLeft: 'فاضل {left} من {cap} قراءة صور النهارده',
     modelHint: 'دي الموديلات اللي المفتاح ده بيوصلها دلوقتي.',
@@ -1728,8 +1855,55 @@ const STRINGS_AR = {
     forecastOn: 'التوقعات من Open-Meteo',
     forecastOff: 'مفيش توقعات. الجو اللي بتكتبه هو اللي التطبيق بيستخدمه.'
   },
+  sw: {
+    title: 'المفاتيح',
+    laundryReturn: 'الغسيل يرجع لوحده',
+    weatherLayers: 'الهوا والمطر يضيفوا طبقة',
+    duplicates: 'نبّهني لو القطعة مكررة',
+    photoQuality: 'نبّهني لو الصورة وحشة',
+    weekStart: 'ابدأ الأسبوع من يومي',
+    lockPiece: 'اقفل قطعة النهارده',
+    buildAround: 'ابني حوالين قطعة',
+    tasteMemory: 'افتكر اللي بقبله واللي برفضه',
+    measurements: 'استخدم مقاساتي',
+    mustBuyActions: 'اشتريتها وارفضها في لازم تشتري'
+  },
+  know: {
+    title: 'التطبيق بيعرف إيه',
+    perceptual: 'اللون زي ما العين شايفاه',
+    perceptualHint: 'بيقارن لونين بالفرق اللي العين شايفاه، مش بفرق الأرقام',
+    signatures: 'شكل كل صورة',
+    signaturesHint: 'بيقرا شكل كل صورة مرة واحدة: سادة، مخطّطة، كاروهات، مطفي، لامع',
+    on: 'شغال',
+    off: 'مقفول'
+  },
+  prov: {
+    title: 'المزوّدون',
+    intro: 'التطبيق بيسألهم بالترتيب ويقف عند أول واحد يرد. المزوّد اللي مالوش مفتاح بيتخطّى. المفاتيح بتفضل على الجهاز ده وبتتبعت بس للمزوّد اللي بتاعته.',
+    noKey: 'مفيش مفتاح',
+    cooling: 'مستني {mins} دقيقة كمان بعد ما قال لأ',
+    lastFailed: 'آخر رد فشل. هنجربه تاني.',
+    working: 'شغال',
+    ready: 'جاهز',
+    counts: '{ok} رد · {fail} فشل · آخر واحد {ms} م.ث',
+    usedToday: '{used} من {cap} النهارده',
+    testOk: 'المفتاح شغال.',
+    answered: 'تنسيق النهارده اختاره {provider}.',
+    notAnswered: 'مفيش ذكاء اصطناعي رد النهارده، فالقواعد هي اللي اختارت.',
+    placeholder: 'الصق المفتاح',
+    replace: 'غيّر المفتاح المحفوظ',
+    empty: 'الصق مفتاح الأول.',
+    photos: 'الصور اللي بتتبعت',
+    photosHint: 'شيت واحد مرقّم للدولاب كله، ولا كل صورة لوحدها',
+    photosAuto: 'تلقائي',
+    photosAlways: 'شيت',
+    photosNever: 'صور',
+  },
   week: {
     title: 'الأسبوع',
+    aiPlanned: 'خطّطها الذكاء الاصطناعي: {days} أيام، من صور دولابك.',
+    aiPlannedRepaired: 'خطّطها الذكاء الاصطناعي، و{n} من السبعة أيام اتبنوا من جديد لأن الهدوم دي كانت في الغسيل. الباقي {days} من الذكاء الاصطناعي.',
+    aiTokens: 'طلب واحد للأسبوع، {tokens} توكن.',
     plan: 'خطّط الأسبوع',
     replan: 'خطّط الأسبوع من جديد',
     short: 'دولابك يقدر يعمل {have} تنسيقات مختلفة الأسبوع ده، مش {want}. ضيف قطعة علوية أو اتنين، أو خطّط تاني وأنا أكرر الأقل لبساً.',
@@ -1742,7 +1916,10 @@ const STRINGS_AR = {
     pick: 'اختار بديل',
     laundrySoon: '{n} قطعة هتبقى في الغسيل قبل كده',
     laundrySoonOne: 'قطعة واحدة هتبقى في الغسيل قبل كده',
-    repeats: 'بيكرر قطعة',
+    rebuiltRepeat: 'اتبنى من جديد: هدومه كانت مستعملة أو في الغسيل · بيكرر {piece}.',
+    rebuiltClean: 'اتبنى من جديد: هدومه كانت مستعملة أو في الغسيل.',
+    repeatsPiece: 'مفيش حاجة نضيفة فضلت، فبيكرر {piece}.',
+    repeatsPieceAny: 'مفيش حاجة نضيفة فضلت، فبيكرر قطعة.',
     planned: '{n} يوم متخطط',
     planned_One: 'يوم واحد متخطط',
     planned_Two: 'يومين متخططين',
@@ -1751,10 +1928,17 @@ const STRINGS_AR = {
     today: 'النهارده',
     tomorrow: 'بكرة',
     noFit: 'مفيش تنسيقة تناسب اليوم ده',
+    pastDay: 'اليوم عدّى',
     occasionLabel: 'المناسبة'
   },
   inspo: {
     title: 'إلهام',
+    swapped: 'معندكش {want}، فده {have} بداله.',
+    unfilled: 'معندكش {want} ومفيش حاجة عندك قريبة كفاية تقوم مقامه، فالتنسيق ده لسه مش جاهز. هيفضل في لازم تشتري.',
+    readsOnce: 'كلوسبو بيقرا الصورة دي مرة واحدة عشان القطع اللي فيها. مش بيتعلم من صور الإلهام ومفيش حاجة بتتدرب عليها.',
+    fallbackTitle: 'مش التنسيق. نفس الستايل، مبني من اللي عندك.',
+    fallbackWhy: 'ده بيتبع {look} في الستايل والمناسبة، بس دي مش قطعه. القطعة الناقصة هتفضل في لازم تشتري.',
+    fallbackAction: 'البس ده بداله',
     empty: 'مفيش حاجة متحفظة لسه',
     emptyBody: 'شارك سكرين شوت للوك عاجبك، أو الصق لينك. التطبيق بيقرا القطع ويقولك عندك إيه.',
     add: 'ضيف إلهام',
@@ -1790,6 +1974,14 @@ const STRINGS_AR = {
     mustBuyBody: 'قطع الإلهام بتطلبها ومش عندك. بتظهر هنا أول ما تحفظ لوك.',
     mustBuyUntagged: 'عندك {n} لوك محفوظين، بس مفيش قطع متعلّمة عليهم. افتح لوك، دوس على القطع اللي شايفها، وأي حاجة مش عندك هتظهر هنا.',
     mustBuyAllMatched: 'كل قطعة في اللوكات اللي حفظتها عندك في الدولاب، فمفيش حاجة تشتريها.',
+    bought: 'اشتريتها',
+    dismiss: 'ارفضها',
+    pin: 'خلّيها فوق',
+    unpin: 'شيلها من فوق',
+    pinnedTag: 'مثبّتة فوق',
+    boughtTag: 'اشتريتها {date}',
+    restore: 'رجّعها',
+    hiddenCount: '{n} مخفية',
     openInspos: 'افتح الإلهام',
     analyse: 'اقرا الإلهام بتاعي',
     analyseCount: 'اقرا {n} لوك',
@@ -2120,7 +2312,7 @@ darkQuery.addEventListener('change', () => {
    4. State and database
    ------------------------------------------------------------------ */
 const DB_NAME = 'clospo';      // stable id: never rename, even if the app name changes
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 const CATEGORIES = ['top', 'bottom', 'dress', 'outer', 'shoes', 'accessory'];
 const STATUSES = ['clean', 'laundry'];
 
@@ -2181,7 +2373,25 @@ const DEFAULT_SETTINGS = {
   shoeRepeatWindowDays: 3,
   place: 'Suez',
   currency: 'EGP',
-  weather: null          // {date, tempC, condition, confirmed}
+  weather: null,         // {date, tempC, condition, confirmed}
+  knowledge: { perceptualColour: true, signatures: true },
+  switches: {
+    laundryReturn: true,
+    weatherLayers: true,
+    duplicates: true,
+    photoQuality: true,
+    weekStart: true,
+    lockPiece: true,
+    buildAround: true,
+    tasteMemory: true,
+    measurements: true,
+    mustBuyActions: true
+  },
+  /* Null is the rolling seven days that start today, which is what the app
+     did before the setting existed. A number is the weekday his week starts
+     on, 0 Sunday to 6 Saturday. */
+  weekStartDay: null
+
 };
 
 const state = {
@@ -2250,6 +2460,7 @@ function migrate(db, oldVersion, transaction) {
       inspos.createIndex('by_savedAt', 'savedAt', { unique: false });
     }
     if (!db.objectStoreNames.contains('queue')) db.createObjectStore('queue', { autoIncrement: true });
+    if (!db.objectStoreNames.contains('aiprov')) db.createObjectStore('aiprov', { keyPath: 'id' });
 
     // Rewrite every item onto the rules engine's scales.
     const items = transaction.objectStore('items');
@@ -2501,7 +2712,7 @@ function paletteScore(items, ctx) {
   for (let i = 0; i < chromatic.length; i++) {
     for (let j = i + 1; j < chromatic.length; j++) {
       const d = hueDistance(chromatic[i].colour.h, chromatic[j].colour.h);
-      if (d >= 30 && d <= 150) penalty += 0.25;
+      if (d >= 30 && d <= 150 && (!knowOn('perceptualColour') || deltaE00(chromatic[i].colour, chromatic[j].colour) > KNOW.sameColour)) penalty += 0.25;
     }
   }
   const accents = items.filter(i => i.colour && i.colour.C >= 25 && i.colour.L >= 20 && i.colour.L <= 85);
@@ -2515,7 +2726,9 @@ function paletteScore(items, ctx) {
   SLOTS.forEach(([a, b]) => {
     if (b === 'shoes') return;
     (bySlot[a] || []).forEach(x => (bySlot[b] || []).forEach(y => {
-      if (x.colour && y.colour && Math.abs(x.colour.L - y.colour.L) < 12) muddy++;
+      if (!x.colour || !y.colour) return;
+      const apart = knowOn('perceptualColour') ? deltaE00(x.colour, y.colour) : Math.abs(x.colour.L - y.colour.L) * 2;
+      if (apart < (knowOn('perceptualColour') ? 8 : 24)) muddy++;
     }));
   });
   penalty += 0.08 * muddy;
@@ -2543,13 +2756,18 @@ function undertoneScore(items, undertone) {
 }
 
 /* 4.2 proportion */
+/* A profile with a field missing used to divide by undefined and produce a
+   band that matched nothing, so a half-filled profile read as an unusual body
+   instead of as a gap. Each ratio now falls back on its own. */
 function ratios(profile) {
-  if (!profile) return { shoulderToHip: 1.05, legToHeight: 0.455, waistToHip: 0.81 };
-  return {
-    shoulderToHip: profile.shoulderWidthCm / profile.hipWidthCm,
-    legToHeight: profile.inseamCm / profile.heightCm,
-    waistToHip: profile.waistCm / profile.hipCm
-  };
+  const p = profile || {};
+  const num = (v, d) => (isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
+  const height = num(p.heightCm, 175);
+  const shoulder = num(p.shoulderWidthCm, 45);
+  const hip = num(p.hipWidthCm, 43);
+  const waist = num(p.waistCm, 82);
+  const inseam = num(p.inseamCm, 79);
+  return { shoulderToHip: shoulder / hip, legToHeight: inseam / height, waistToHip: waist / hip };
 }
 function buildBands(profile) {
   const r = ratios(profile);
@@ -2565,6 +2783,9 @@ const COLLARED = ['shirt', 'polo'];
 const NECKED = ['shirt', 'polo', 'tee', 'knit'];
 
 function proportionScore(items, profile) {
+  /* The switch is his: off means the app has no opinion about his body, and
+     every outfit takes the same neutral proportion score rather than a guess. */
+  if (typeof sw === 'function' && !sw('measurements')) return 0.5;
   const bands = buildBands(profile);
   const by = {};
   items.forEach(i => { (by[i.category] = by[i.category] || []).push(i); });
@@ -2635,8 +2856,13 @@ function outfitWarmth(items) {
 }
 function requiredWarmth(ctx) {
   let R = Math.max(0, Math.min(11, (26 - ctx.tempC) * 0.62));
-  if (ctx.windKph >= 25) R += 0.6;
-  if (ctx.rain) R += 1.0;
+  const layers = (typeof sw === 'function') ? sw('weatherLayers') : true;
+  if (layers && ctx.windKph >= 25) R += 0.6;
+  if (layers && ctx.rain) R += 1.0;
+  /* Rain and a real wind make a shell expected, not just more warmth: an
+     outfit with no outer layer is scored down rather than refused, so a warm
+     dry afternoon still has somewhere to go. */
+  if (layers && ctx.rain && ctx.tempC <= 26) R += 0.4;
   if (ctx.humidity > 75 && ctx.tempC > 27) R -= 0.6;
   return Math.max(0, R);
 }
@@ -2813,6 +3039,33 @@ function recentlyWorn(item, ctx) {
   return daysSince(item.lastWornAt, ctx.today) < window;
 }
 
+/* A garment sent to the laundry comes back on its own. Before this, wearing a
+   piece to its limit put it in the wash and nothing ever took it out: the two
+   days only existed inside the week simulation, not in his closet. */
+const WASH_DAYS = 2;
+function sendToLaundry(item, fromDate) {
+  item.status = 'laundry';
+  item.wearsSinceWash = 0;
+  item.laundryUntil = addDays(fromDate || localDateKey(), WASH_DAYS);
+  return item;
+}
+async function autoReturnLaundry() {
+  if (!sw('laundryReturn')) return 0;
+  const today = localDateKey();
+  let back = 0;
+  for (const item of state.items) {
+    if (item.status !== 'laundry') continue;
+    if (!item.laundryUntil || item.laundryUntil > today) continue;
+    item.status = 'clean';
+    item.wearsSinceWash = 0;
+    delete item.laundryUntil;
+    item.returnedAt = today;
+    await dbPutItem(item);
+    back++;
+  }
+  return back;
+}
+
 /* A watch, a belt, a chain: worn every day without ever being used up, so the
    repeat window does not apply and they never sit in the laundry. */
 function isAccessory(item) { return Boolean(item && item.category === 'accessory'); }
@@ -2837,6 +3090,96 @@ function expireAvoids() {
     dbPutItem(item).catch(() => {});
   });
   return changed;
+}
+
+/* Two pieces that would be worn the same way: same category, a colour the eye
+   cannot separate, and a name that says the same thing. */
+function nameTokens(name) {
+  return String(name || '').toLowerCase().replace(/[^a-z\u0600-\u06ff ]/g, ' ').split(/\s+/).filter(w => w.length > 2);
+}
+function nameSim(a, b) {
+  const A = nameTokens(a), B = nameTokens(b);
+  if (!A.length || !B.length) return 0;
+  const hits = A.filter(w => B.indexOf(w) >= 0).length;
+  return hits / Math.max(A.length, B.length);
+}
+function findDuplicate(item) {
+  if (!sw('duplicates') || !item) return null;
+  let best = null;
+  state.items.forEach(other => {
+    if (other.id === item.id) return;
+    if (other.category !== item.category) return;
+    if (other.subcategory !== item.subcategory) return;
+    const apart = (item.colour && other.colour) ? deltaE00(item.colour, other.colour) : 100;
+    if (apart > KNOW.sameColour) return;
+    const names = nameSim(item.name, other.name);
+    const score = (1 - apart / KNOW.sameColour) * 0.6 + names * 0.4;
+    if (score < 0.45) return;
+    if (!best || score > best.score) best = { item: other, score: Math.round(score * 100) / 100, apart: Math.round(apart * 10) / 10 };
+  });
+  return best;
+}
+
+/* A photo that cannot carry a reading: too dark, too washed out, or too soft. */
+function photoQualityOf(canvas) {
+  if (!canvas) return null;
+  const ctx = canvas.getContext('2d');
+  let data;
+  try { data = ctx.getImageData(0, 0, canvas.width, canvas.height); } catch (e) { return null; }
+  const px = data.data, w = canvas.width, h = canvas.height;
+  let n = 0, L = 0;
+  for (let y = 0; y < h; y += 2) {
+    for (let x = 0; x < w; x += 2) {
+      const i = (y * w + x) * 4;
+      L += 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      n++;
+    }
+  }
+  if (!n) return null;
+  const mean = L / n;
+  let sharp = 0, c = 0;
+  for (let y = 1; y < h - 1; y += 2) {
+    for (let x = 1; x < w - 1; x += 2) {
+      const i = (y * w + x) * 4;
+      const gx = px[i + 4] - px[i - 4];
+      const gy = px[i + w * 4] - px[i - w * 4];
+      sharp += Math.sqrt(gx * gx + gy * gy);
+      c++;
+    }
+  }
+  const edge = sharp / (c || 1);
+  let issue = null;
+  if (mean < 42) issue = 'dark';
+  else if (mean > 232) issue = 'bright';
+  else if (edge < 9) issue = 'soft';
+  return { mean: Math.round(mean), edge: Math.round(edge * 10) / 10, issue, ok: !issue };
+}
+
+/* A locked piece is in the outfit or the outfit is not offered. Lock and Build
+   around this are the same rule through one code path. */
+function lockedIdsFor(date) {
+  if (!sw('lockPiece') && !sw('buildAround')) return [];
+  const lock = state.settings && state.settings.pieceLock;
+  if (!lock || lock.date !== date) return [];
+  return (lock.ids || []).filter(Boolean);
+}
+async function lockPiece(id, date) {
+  const day = date || localDateKey();
+  const lock = (state.settings.pieceLock && state.settings.pieceLock.date === day)
+    ? Object.assign({}, state.settings.pieceLock) : { date: day, ids: [] };
+  if (lock.ids.indexOf(id) < 0) lock.ids.push(id);
+  state.settings.pieceLock = lock;
+  await dbPutSettings(state.settings);
+  return lock;
+}
+async function unlockPiece(id, date) {
+  const day = date || localDateKey();
+  const lock = state.settings.pieceLock;
+  if (!lock || lock.date !== day) return null;
+  lock.ids = (lock.ids || []).filter(x => x !== id);
+  state.settings.pieceLock = { date: day, ids: lock.ids };
+  await dbPutSettings(state.settings);
+  return state.settings.pieceLock;
 }
 
 function availableFor(items, ctx) {
@@ -2940,7 +3283,10 @@ function assemble(closet, ctx, profile) {
   if (!candidates.length) return { error: 'noCandidate' };
 
   candidates.sort((a, b) => b.total - a.total);
-  const finalists = candidates.slice(0, 120);
+  const locked = (ctx.locked || []).filter(Boolean);
+  const keep = locked.length ? candidates.filter(c => locked.every(id => c.items.some(i => i.id === id))) : candidates;
+  if (locked.length && !keep.length) return { error: 'lockedUnavailable', locked };
+  const finalists = (keep.length ? keep : candidates).slice(0, 120);
 
   // Accessories are an add-on: only the strongest bases get re-scored with them.
   const finished = [];
@@ -3291,6 +3637,7 @@ function todayContext(extra) {
     rain: Boolean(weather.rain) || weather.condition === 'rain',
     humidity: weather.humidity != null ? weather.humidity : 60,
     undertone: (state.profile && state.profile.undertone) || 'warm',
+    locked: lockedIdsFor(today),
     window: state.settings.repeatWindowDays || 6,
     shoeWindow: state.settings.shoeRepeatWindowDays || 3,
     recentOutfits: state.recentOutfits || []
@@ -3449,7 +3796,7 @@ const WARMTH_BY_SUB = {
 const AI_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 /* The free tier allows 20 generate-content calls per day per model. The app's
    own cap has to sit at that number, or it can never fire before Google's. */
-const AI_DAILY_CAP = 20;
+const AI_DAILY_CAP = 20;   // kept for old records; the live cap is per provider
 const AI_DEFAULTS = { key: '', model: AI_DEFAULT_MODEL, provider: 'gemini', callsDate: '', callsToday: 0, lastError: null };
 function aiSettings() {
   return Object.assign({}, AI_DEFAULTS, state.settings.ai || {});
@@ -3517,6 +3864,359 @@ async function shrinkForAI(blob) {
   return small || blob;
 }
 
+/* ---- the knowledge layer ------------------------------------------
+   What the app knows about clothes without asking anyone: a taxonomy it owns,
+   perceptual colour maths, and a cheap visual signature per garment.
+
+   Why there is no model here. A CLIP or MobileNet embedding is 20 to 90 MB,
+   needs WASM or WebGL to run at a usable speed, and would be fetched on his
+   phone to answer a question a few kilobytes of hand-built signature already
+   answer. The substitute reads the photo on a canvas: the dominant colours in
+   Lab, an edge-orientation histogram (which is what separates a stripe from a
+   check from a plain weave), a pattern-energy figure, and the fraction of the
+   garment that is a bright highlight (leather and satin against wool and
+   cotton). A few milliseconds a photo, no network, no key.
+   ------------------------------------------------------------------ */
+const SWITCH_LIST = ['laundryReturn', 'weatherLayers', 'duplicates', 'photoQuality', 'weekStart', 'lockPiece', 'buildAround', 'tasteMemory', 'measurements', 'mustBuyActions'];
+
+const KNOW_VERSION = 1;
+
+const KNOW = {
+  /* Category, the subcategories it may hold, and what each one is for. The
+     numbers are the app's own: formality is a band on the 1 to 5 scale,
+     warmth is a starting point on the 0 to 10 scale before the fabric moves
+     it, and the layer is where the piece sits in the order of dress. */
+  taxonomy: {
+    top: {
+      slots: ['inner', 'mid'],
+      subcategories: {
+        shirt: { formality: [2.2, 3.4], warmth: 2.0, layer: 'inner', season: 'all' },
+        tee: { formality: [1.6, 2.6], warmth: 1.2, layer: 'inner', season: 'warm' },
+        polo: { formality: [2.0, 3.0], warmth: 1.6, layer: 'inner', season: 'warm' },
+        knit: { formality: [2.0, 3.2], warmth: 3.0, layer: 'mid', season: 'cold' },
+        overshirt: { formality: [2.0, 3.2], warmth: 2.8, layer: 'outer', season: 'cool' }
+      }
+    },
+    bottom: {
+      slots: ['lower'],
+      subcategories: {
+        trousers: { formality: [2.4, 3.6], warmth: 2.6, layer: 'lower', season: 'all' },
+        chinos: { formality: [2.0, 3.0], warmth: 2.2, layer: 'lower', season: 'all' },
+        jeans: { formality: [1.6, 2.6], warmth: 2.6, layer: 'lower', season: 'cool' },
+        shorts: { formality: [1.2, 2.0], warmth: 0.8, layer: 'lower', season: 'hot' }
+      }
+    },
+    outer: {
+      slots: ['outer'],
+      subcategories: {
+        overshirt: { formality: [2.0, 3.0], warmth: 3.0, layer: 'outer', season: 'cool' },
+        jacket: { formality: [2.2, 3.2], warmth: 3.4, layer: 'outer', season: 'cool' },
+        blazer: { formality: [3.2, 4.2], warmth: 3.0, layer: 'outer', season: 'all' },
+        coat: { formality: [2.6, 3.8], warmth: 6.5, layer: 'outer', season: 'cold' }
+      }
+    },
+    shoes: {
+      slots: ['lower'],
+      subcategories: {
+        loafers: { formality: [2.8, 3.8], warmth: 1.5, layer: 'lower', season: 'all' },
+        sneakers: { formality: [1.4, 2.4], warmth: 1.4, layer: 'lower', season: 'all' },
+        boots: { formality: [2.2, 3.2], warmth: 2.6, layer: 'lower', season: 'cold' }
+      }
+    },
+    accessory: {
+      slots: ['add'],
+      subcategories: {
+        watch: { formality: [2.0, 3.6], warmth: 0, layer: 'add', season: 'all' },
+        bracelet: { formality: [1.8, 3.0], warmth: 0, layer: 'add', season: 'all' },
+        belt: { formality: [2.0, 3.6], warmth: 0, layer: 'add', season: 'all' },
+        bag: { formality: [2.0, 3.4], warmth: 0, layer: 'add', season: 'all' },
+        cap: { formality: [1.2, 2.2], warmth: 0.4, layer: 'add', season: 'warm' }
+      }
+    },
+    dress: {
+      slots: ['lower'],
+      subcategories: { dress: { formality: [2.6, 4.0], warmth: 1.6, layer: 'lower', season: 'all' } }
+    }
+  },
+
+  /* Fabric moves warmth more than any label does. 1.0 is the middle. */
+  fabrics: {
+    wool: { warmth: 1.25, sheen: 0.2 },
+    cashmere: { warmth: 1.35, sheen: 0.25 },
+    cotton: { warmth: 0.85, sheen: 0.25 },
+    linen: { warmth: 0.6, sheen: 0.2 },
+    denim: { warmth: 1.05, sheen: 0.15 },
+    leather: { warmth: 1.1, sheen: 0.85 },
+    silk: { warmth: 0.8, sheen: 0.9 },
+    satin: { warmth: 0.85, sheen: 0.95 },
+    polyester: { warmth: 0.95, sheen: 0.55 },
+    nylon: { warmth: 1.0, sheen: 0.6 },
+    fleece: { warmth: 1.3, sheen: 0.1 },
+    corduroy: { warmth: 1.2, sheen: 0.2 },
+    suede: { warmth: 1.15, sheen: 0.35 },
+    other: { warmth: 1.0, sheen: 0.3 }
+  },
+
+  /* A pattern is louder than it is formal: a fine stripe reads smarter, a
+     print reads louder and less formal, a check sits between. */
+  patterns: {
+    solid: { formality: 0, loudness: 0 },
+    stripe: { formality: 0.15, loudness: 0.35 },
+    check: { formality: -0.1, loudness: 0.45 },
+    print: { formality: -0.35, loudness: 0.8 },
+    texture: { formality: 0.05, loudness: 0.2 }
+  },
+
+  /* ΔE00 at or below this reads as the same colour to a person; above the
+     second one it reads as a different colour, not a near one. */
+  sameColour: 6,
+  nearColour: 14,
+  farColour: 32
+};
+
+/* CIE2000: the colour difference people actually see. The old maths was a
+   straight line through Lab, which calls a dark navy and a black "close"
+   because their coordinates are close, while the eye does not. */
+/* A stored colour keeps L, C and h; a Lab triple keeps L, a and b. Both are
+   accepted here so nothing has to be converted at every call site. */
+function labOf(c) {
+  if (!c) return null;
+  if (typeof c.a === 'number' && typeof c.b === 'number') return { L: Number(c.L) || 0, a: c.a, b: c.b };
+  const C = Number(c.C) || 0;
+  const h = (Number(c.h) || 0) * Math.PI / 180;
+  return { L: Number(c.L) || 0, a: C * Math.cos(h), b: C * Math.sin(h) };
+}
+function deltaE00(a, b) {
+  if (!a || !b) return 100;
+  a = labOf(a); b = labOf(b);
+  const rad = Math.PI / 180, deg = 180 / Math.PI;
+  const L1 = a.L, a1 = a.a, b1 = a.b, L2 = b.L, a2 = b.a, b2 = b.b;
+  const C1 = Math.sqrt(a1 * a1 + b1 * b1), C2 = Math.sqrt(a2 * a2 + b2 * b2);
+  const Cbar = (C1 + C2) / 2;
+  const G = 0.5 * (1 - Math.sqrt(Math.pow(Cbar, 7) / (Math.pow(Cbar, 7) + Math.pow(25, 7))));
+  const ap1 = (1 + G) * a1, ap2 = (1 + G) * a2;
+  const Cp1 = Math.sqrt(ap1 * ap1 + b1 * b1), Cp2 = Math.sqrt(ap2 * ap2 + b2 * b2);
+  let hp1 = Cp1 === 0 ? 0 : Math.atan2(b1, ap1) * deg;
+  if (hp1 < 0) hp1 += 360;
+  let hp2 = Cp2 === 0 ? 0 : Math.atan2(b2, ap2) * deg;
+  if (hp2 < 0) hp2 += 360;
+  const dLp = L2 - L1;
+  const dCp = Cp2 - Cp1;
+  let dhp = 0;
+  if (Cp1 * Cp2 !== 0) {
+    dhp = hp2 - hp1;
+    if (dhp > 180) dhp -= 360;
+    else if (dhp < -180) dhp += 360;
+  }
+  const dHp = 2 * Math.sqrt(Cp1 * Cp2) * Math.sin((dhp / 2) * rad);
+  const Lbar = (L1 + L2) / 2;
+  const Cpbar = (Cp1 + Cp2) / 2;
+  let hpbar = hp1 + hp2;
+  if (Cp1 * Cp2 !== 0) {
+    if (Math.abs(hp1 - hp2) > 180) hpbar = (hp1 + hp2 + 360) / 2;
+    else hpbar = (hp1 + hp2) / 2;
+  }
+  const T = 1 - 0.17 * Math.cos((hpbar - 30) * rad) + 0.24 * Math.cos((2 * hpbar) * rad) +
+    0.32 * Math.cos((3 * hpbar + 6) * rad) - 0.20 * Math.cos((4 * hpbar - 63) * rad);
+  const dTheta = 30 * Math.exp(-Math.pow((hpbar - 275) / 25, 2));
+  const RC = 2 * Math.sqrt(Math.pow(Cpbar, 7) / (Math.pow(Cpbar, 7) + Math.pow(25, 7)));
+  const SL = 1 + (0.015 * Math.pow(Lbar - 50, 2)) / Math.sqrt(20 + Math.pow(Lbar - 50, 2));
+  const SC = 1 + 0.045 * Cpbar;
+  const SH = 1 + 0.015 * Cpbar * T;
+  const RT = -Math.sin(2 * dTheta * rad) * RC;
+  const x = dLp / SL, y = dCp / SC, z = dHp / SH;
+  return Math.sqrt(Math.max(0, x * x + y * y + z * z + RT * y * z));
+}
+
+/* What the difference means in words, which is what the copy needs. */
+function colourRelation(a, b) {
+  if (!a || !b) return 'unknown';
+  const d = deltaE00(a, b);
+  if (d <= KNOW.sameColour) return 'same';
+  if (d <= KNOW.nearColour) return 'near';
+  if (d <= KNOW.farColour) return 'different';
+  return 'opposed';
+}
+
+/* 1 for the same colour, 0 for two colours nobody would pair. The knee sits
+   where ΔE00 stops reading as "the same colour", so the number tracks what a
+   person would say rather than the distance between two coordinates. */
+function colourSimPerceptual(a, b) {
+  if (!a || !b) return 0.3;
+  const d = deltaE00(a, b);
+  if (d <= KNOW.sameColour) return clamp01(1 - (d / KNOW.sameColour) * 0.1);
+  if (d <= KNOW.nearColour) return clamp01(0.9 - 0.4 * (d - KNOW.sameColour) / (KNOW.nearColour - KNOW.sameColour));
+  if (d <= KNOW.farColour) return clamp01(0.5 - 0.4 * (d - KNOW.nearColour) / (KNOW.farColour - KNOW.nearColour));
+  return 0.1;
+}
+
+/* The switch. Anything the knowledge layer offers can be turned off on its
+   own, so a wrong piece can be taken out without losing the build. */
+function sw(name) {
+  const st = state.settings && state.settings.switches;
+  if (!st) return true;
+  return st[name] !== false;
+}
+function knowOn(piece) {
+  const k = state.settings && state.settings.knowledge;
+  if (!k) return true;
+  return k[piece] !== false;
+}
+
+/* The taxonomy in use: what a piece is worth before anyone has said. */
+function knowSub(category, subcategory) {
+  const cat = KNOW.taxonomy[category];
+  if (!cat) return null;
+  return cat.subcategories[subcategory] || null;
+}
+function knowFormalityOf(item) {
+  const sub = item && knowSub(item.category, item.subcategory);
+  if (!sub) return null;
+  const mid = (sub.formality[0] + sub.formality[1]) / 2;
+  const pattern = KNOW.patterns[item.pattern] || KNOW.patterns.solid;
+  return Math.max(1, Math.min(5, Math.round((mid + pattern.formality) * 2) / 2));
+}
+function knowWarmthOf(item) {
+  const sub = item && knowSub(item.category, item.subcategory);
+  if (!sub) return null;
+  const fabric = KNOW.fabrics[item.fabric] || KNOW.fabrics.other;
+  return Math.max(0, Math.min(10, Math.round(sub.warmth * fabric.warmth * 10) / 10));
+}
+/* A piece whose formality or warmth was never set gets the taxonomy's figure
+   instead of a flat 2. */
+function knowFillMissing(item) {
+  if (!item) return item;
+  const out = Object.assign({}, item);
+  if (!Number(out.formality)) out.formality = knowFormalityOf(out) || 2;
+  if (!Number(out.warmth) && out.warmth !== 0) out.warmth = knowWarmthOf(out) || 2;
+  return out;
+}
+
+/* ---- the visual signature ------------------------------------------
+   One garment, read off its own photo: its colour in Lab, an edge-orientation
+   histogram (what tells a stripe from a check from a plain weave), pattern
+   energy, and the highlight fraction (leather and satin against wool and
+   cotton). Stored on the item, so it is computed once and reused offline. */
+const SIG_BINS = 8;
+function signatureFromCanvas(canvas) {
+  const ctx = canvas.getContext('2d');
+  let data;
+  try { data = ctx.getImageData(0, 0, canvas.width, canvas.height); } catch (e) { return null; }
+  const w = canvas.width, h = canvas.height;
+  const px = data.data;
+  let n = 0, L = 0, A = 0, B = 0, bright = 0;
+  for (let y = 0; y < h; y += 3) {
+    for (let x = 0; x < w; x += 3) {
+      const i = (y * w + x) * 4;
+      const r = px[i], g = px[i + 1], b = px[i + 2];
+      if (r > 245 && g > 245 && b > 245) continue;
+      const lab = srgbToLab(r, g, b);
+      L += lab.L; A += lab.a; B += lab.b; n++;
+      if (lab.L > 82) bright++;
+    }
+  }
+  if (!n) return null;
+  const bins = new Array(SIG_BINS).fill(0);
+  let energy = 0, edges = 0;
+  const lum = (x, y) => {
+    const i = (y * w + x) * 4;
+    return 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+  };
+  for (let y = 1; y < h - 1; y += 3) {
+    for (let x = 1; x < w - 1; x += 3) {
+      const gx = lum(x + 1, y) - lum(x - 1, y);
+      const gy = lum(x, y + 1) - lum(x, y - 1);
+      const mag = Math.sqrt(gx * gx + gy * gy);
+      energy += mag;
+      if (mag > 26) {
+        edges++;
+        let ang = Math.atan2(gy, gx) * 180 / Math.PI;
+        if (ang < 0) ang += 180;
+        bins[Math.min(SIG_BINS - 1, Math.floor(ang / (180 / SIG_BINS)))]++;
+      }
+    }
+  }
+  const total = bins.reduce((s, v) => s + v, 0) || 1;
+  return {
+    v: KNOW_VERSION,
+    L: Math.round((L / n) * 10) / 10,
+    a: Math.round((A / n) * 10) / 10,
+    b: Math.round((B / n) * 10) / 10,
+    edge: Math.round((edges / n) * 1000) / 1000,
+    energy: Math.round((energy / n) * 10) / 10,
+    sheen: Math.round((bright / n) * 100) / 100,
+    orient: bins.map(v => Math.round((v / total) * 1000) / 1000)
+  };
+}
+
+/* How alike two garments look: colour first, then the structure the photo
+   shows. Not a model, and not a guess about style. */
+function sigSim(a, b) {
+  if (!a || !b) return null;
+  const colour = colourSimPerceptual({ L: a.L, a: a.a, b: a.b }, { L: b.L, a: b.a, b: b.b });
+  let dot = 0, na = 0, nb = 0;
+  for (let i = 0; i < SIG_BINS; i++) {
+    const x = a.orient[i] || 0, y = b.orient[i] || 0;
+    dot += x * y; na += x * x; nb += y * y;
+  }
+  const orient = (na && nb) ? dot / Math.sqrt(na * nb) : (na === 0 && nb === 0 ? 1 : 0.5);
+  const energy = 1 - Math.min(1, Math.abs((a.energy || 0) - (b.energy || 0)) / 30);
+  const sheen = 1 - Math.min(1, Math.abs((a.sheen || 0) - (b.sheen || 0)) / 0.6);
+  return clamp01(0.5 * colour + 0.25 * orient + 0.15 * energy + 0.10 * sheen);
+}
+
+/* The signature is computed when a photo is saved, and lazily for pieces that
+   were saved before this existed. */
+async function ensureSignature(item) {
+  if (!item || !item.image || item.sig) return item && item.sig || null;
+  try {
+    const bmp = await loadBitmap(item.image);
+    const w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
+    const size = fitWithin(w, h, 96);
+    const canvas = document.createElement('canvas');
+    canvas.width = size.w; canvas.height = size.h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, size.w, size.h);
+    ctx.drawImage(bmp, 0, 0, size.w, size.h);
+    if (bmp.close) bmp.close();
+    const sig = signatureFromCanvas(canvas);
+    if (sig) {
+      item.sig = sig;
+      dbPutItem(item).catch(() => {});
+    }
+    return sig;
+  } catch (e) { return null; }
+}
+
+/* Pieces saved before signatures existed get one in the background, a few at
+   a time, so the first screen is never held up by it. */
+let sigBackfilling = false;
+async function signatureBackfill(limit) {
+  if (sigBackfilling || !knowOn('signatures')) return 0;
+  sigBackfilling = true;
+  let done = 0;
+  try {
+    const pending = state.items.filter(i => i.image && !i.sig).slice(0, limit || 6);
+    for (const item of pending) {
+      const sig = await ensureSignature(item);
+      if (sig) done++;
+    }
+  } catch (e) { /* a photo that will not read simply has no signature */ }
+  sigBackfilling = false;
+  return done;
+}
+
+/* A garment against a saved look: the closest of its pieces, and the mean, so
+   one odd piece does not decide it. */
+function lookSigSim(item, look) {
+  const pieces = (look && look.pieces) || [];
+  if (!item || !pieces.length) return null;
+  const sims = pieces.map(p => pieceSim(p, item)).filter(v => v != null);
+  if (!sims.length) return null;
+  return Math.max.apply(null, sims) * 0.6 + (sims.reduce((s, v) => s + v, 0) / sims.length) * 0.4;
+}
+
 /* ---- the provider seam ------------------------------------------- */
 const PROVIDERS = {
   gemini: {
@@ -3551,6 +4251,434 @@ const PROVIDERS = {
 function currentProvider() {
   const id = aiSettings().provider || 'gemini';
   return PROVIDERS[id] || PROVIDERS.gemini;
+}
+
+/* ---- the provider layer -------------------------------------------
+   Gemini-only was the brain's only connection. This replaces it with a chain.
+
+   The order is measured, not guessed. From a page served at
+   https://joseph-oss-del.github.io a CORS preflight passes (the response
+   carries access-control-allow-origin) for OpenRouter, Groq, Mistral,
+   Together and Gemini, and fails for NVIDIA (integrate.api.nvidia.com) and
+   Cloudflare Workers AI, which send no such header. A browser cannot call
+   either of those two at all, so they are deliberately absent. Do not add
+   them back without re-measuring the header.
+
+   One function shape: send(request) -> {ok, text, provider, model, tokens,
+   ms} or {ok:false, reason}. Four of the five speak OpenAI-compatible chat
+   completions, so one adapter with a per-provider base URL, headers and model
+   list covers them; Gemini keeps its own.
+   ------------------------------------------------------------------ */
+const AI_CHAIN = ['openrouter', 'groq', 'mistral', 'together', 'gemini'];
+const AI_COOLDOWN_MIN = 15;             // a provider that said no stays quiet this long
+const AI_PROVIDERS = {
+  openrouter: {
+    id: 'openrouter', label: 'OpenRouter', kind: 'openai', base: 'https://openrouter.ai/api/v1',
+    imageLimit: null, cap: 200,
+    models: {
+      stylist: ['google/gemini-2.5-flash', 'anthropic/claude-3.5-sonnet', 'openai/gpt-4o-mini'],
+      garment: ['google/gemini-2.5-flash', 'openai/gpt-4o-mini']
+    }
+  },
+  groq: {
+    id: 'groq', label: 'Groq', kind: 'openai', base: 'https://api.groq.com/openai/v1',
+    imageLimit: 1, cap: 1000,
+    models: {
+      stylist: ['meta-llama/llama-4-scout-17b-16e-instruct'],
+      garment: ['meta-llama/llama-4-scout-17b-16e-instruct']
+    }
+  },
+  mistral: {
+    id: 'mistral', label: 'Mistral', kind: 'openai', base: 'https://api.mistral.ai/v1',
+    imageLimit: 1, cap: 200,
+    models: {
+      stylist: ['pixtral-large-latest', 'mistral-small-latest'],
+      garment: ['pixtral-large-latest']
+    }
+  },
+  together: {
+    id: 'together', label: 'Together', kind: 'openai', base: 'https://api.together.xyz/v1',
+    imageLimit: 1, cap: 200,
+    models: {
+      stylist: ['meta-llama/Llama-4-Scout-17B-16E-Instruct'],
+      garment: ['meta-llama/Llama-4-Scout-17B-16E-Instruct']
+    }
+  },
+  gemini: {
+    id: 'gemini', label: 'Google AI Studio', kind: 'gemini',
+    base: 'https://generativelanguage.googleapis.com/v1beta',
+    imageLimit: null, cap: 20,
+    models: { stylist: [AI_DEFAULT_MODEL, 'gemini-2.5-flash'], garment: [AI_DEFAULT_MODEL, 'gemini-2.5-flash'] }
+  }
+};
+
+/* Keys live on this device in IndexedDB, one per provider, and are sent only
+   to the provider they belong to. The old single Gemini key migrates in. */
+function aiKeys() {
+  const ai = aiSettings();
+  const keys = Object.assign({}, ai.keys || {});
+  if (!keys.gemini && ai.key) keys.gemini = ai.key;
+  return keys;
+}
+function aiKeyFor(id) { return String(aiKeys()[id] || '').trim(); }
+function aiAnyKey() { return AI_CHAIN.some(id => Boolean(aiKeyFor(id))); }
+function aiKeyedProviders() { return AI_CHAIN.filter(id => Boolean(aiKeyFor(id))); }
+
+/* Per provider, on this device: lastError, cooldownUntil, ok, fail, lastMs,
+   lastUsed. Written after every attempt, so the Providers screen never has to
+   guess. */
+function aiProvState(id) { return (state.aiProv && state.aiProv[id]) || null; }
+async function aiProvLoad() {
+  state.aiProv = state.aiProv || {};
+  try {
+    const all = await dbAll('aiprov');
+    (all || []).forEach(rec => { if (rec && rec.id) state.aiProv[rec.id] = rec; });
+  } catch (e) { /* an empty table is not a failure */ }
+  return state.aiProv;
+}
+async function aiProvNote(id, result, model) {
+  const prev = aiProvState(id) || { id };
+  const next = Object.assign({}, prev, {
+    id,
+    model: model || prev.model || '',
+    lastUsed: new Date().toISOString(),
+    lastMs: result && result.ms ? result.ms : prev.lastMs || null
+  });
+  const today = localDateKey();
+  next.callsDate = today;
+  next.callsToday = (prev.callsDate === today ? (prev.callsToday || 0) : 0) + 1;
+  if (result && result.ok) {
+    next.ok = (prev.ok || 0) + 1;
+    next.lastError = null;
+  } else {
+    next.fail = (prev.fail || 0) + 1;
+    next.lastError = { reason: (result && result.reason) || 'error', at: new Date().toISOString(), message: (result && result.message) || '' };
+  }
+  state.aiProv[id] = next;
+  try { await dbPutRecord('aiprov', next); } catch (e) { /* keep the in-memory copy */ }
+  return next;
+}
+async function aiProvCool(id, retryAfterSec) {
+  const prev = aiProvState(id) || { id };
+  const mins = retryAfterSec > 0 ? Math.max(1, Math.round(retryAfterSec / 60)) : AI_COOLDOWN_MIN;
+  const until = new Date(Date.now() + mins * 60000).toISOString();
+  const next = Object.assign({}, prev, { id, cooldownUntil: until });
+  state.aiProv[id] = next;
+  try { await dbPutRecord('aiprov', next); } catch (e) { }
+  return next;
+}
+function aiProvCooling(rec) {
+  return Boolean(rec && rec.cooldownUntil && new Date(rec.cooldownUntil).getTime() > Date.now());
+}
+/* Every provider carries its own daily ceiling. Gemini's is its free tier;
+   the others are the app's own guard rails, not the vendor's exact limit, so
+   one provider running out never switches the whole brain off. */
+function aiProvCap(id) { return (AI_PROVIDERS[id] && AI_PROVIDERS[id].cap) || 0; }
+function aiProvSpentToday(id) {
+  const rec = aiProvState(id);
+  return Boolean(rec && rec.callsDate === localDateKey() && (rec.callsToday || 0) >= aiProvCap(id));
+}
+function aiProvUsedToday(id) {
+  const rec = aiProvState(id);
+  return rec && rec.callsDate === localDateKey() ? (rec.callsToday || 0) : 0;
+}
+/* The biggest allowance still open today, for the one-line status in Settings. */
+function aiAnyCap() {
+  const keyed = aiKeyedProviders();
+  if (!keyed.length) return AI_PROVIDERS.gemini.cap;
+  return Math.max.apply(null, keyed.map(id => aiProvCap(id)));
+}
+function aiAllSpent() {
+  const keyed = aiKeyedProviders();
+  if (!keyed.length) return false;
+  return keyed.every(id => aiProvSpentToday(id));
+}
+function midnightISO() {
+  const d = new Date();
+  d.setHours(24, 0, 0, 0);
+  return d.toISOString();
+}
+async function aiProvCoolUntil(id, iso) {
+  const prev = aiProvState(id) || { id };
+  const next = Object.assign({}, prev, { id, cooldownUntil: iso });
+  state.aiProv[id] = next;
+  try { await dbPutRecord('aiprov', next); } catch (e) { }
+  return next;
+}
+function aiProvCoolingFor(rec) {
+  if (!aiProvCooling(rec)) return '';
+  const mins = Math.max(1, Math.round((new Date(rec.cooldownUntil).getTime() - Date.now()) / 60000));
+  return String(mins);
+}
+
+/* The contact sheet: one image, five columns, a number badge per tile, and a
+   text map from number to id. Providers that take one image per request get
+   this every time; the rest get it once the closet is over the threshold. */
+const AI_SHEET = { cols: 5, tileW: 320, tileH: 400, quality: 0.8, longEdge: 1600 };
+const AI_SHEET_MODE = 'auto';           // auto | always | never, so quality can be compared later
+const AI_SHEET_THRESHOLD = 12;
+
+async function aiContactSheet(items) {
+  const list = (items || []).slice();
+  if (!list.length) return null;
+  const cols = AI_SHEET.cols, tw = AI_SHEET.tileW, th = AI_SHEET.tileH;
+  const rows = Math.max(1, Math.ceil(list.length / cols));
+  const canvas = document.createElement('canvas');
+  canvas.width = cols * tw;
+  canvas.height = rows * th;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const map = {};
+  const lines = [];
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i];
+    const n = i + 1;
+    map[String(n)] = it.id;
+    const cx = (i % cols) * tw, cy = Math.floor(i / cols) * th;
+    ctx.strokeStyle = '#E2E0DA';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx + 1, cy + 1, tw - 2, th - 2);
+    try {
+      const bmp = await loadBitmap(it.image);
+      const w = bmp.width || bmp.naturalWidth;
+      const h = bmp.height || bmp.naturalHeight;
+      const k = Math.min((tw - 48) / w, (th - 48) / h);
+      const dw = Math.round(w * k), dh = Math.round(h * k);
+      ctx.drawImage(bmp, cx + Math.round((tw - dw) / 2), cy + Math.round((th - dh) / 2), dw, dh);
+      if (bmp.close) bmp.close();
+    } catch (e) { /* a tile that will not draw stays blank; the map still names it */ }
+    ctx.fillStyle = '#111111';
+    ctx.beginPath();
+    ctx.arc(cx + 36, cy + 36, 27, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 30px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(n), cx + 36, cy + 36);
+    lines.push(n + ' = ' + it.id + ', ' + it.category + '/' + it.subcategory + ', ' +
+      ((it.colour && it.colour.name) || 'colour unknown') + ', warmth ' + (Number(it.warmth) || 0) +
+      ', formality ' + (Number(it.formality) || 2) + ', layer ' + (it.layer || 'both'));
+  }
+  let out = canvas;
+  const edge = Math.max(canvas.width, canvas.height);
+  if (edge > AI_SHEET.longEdge) {
+    const scale = AI_SHEET.longEdge / edge;
+    const small = document.createElement('canvas');
+    small.width = Math.round(canvas.width * scale);
+    small.height = Math.round(canvas.height * scale);
+    small.getContext('2d').drawImage(canvas, 0, 0, small.width, small.height);
+    out = small;
+  }
+  const blob = await new Promise(res => out.toBlob(res, 'image/jpeg', AI_SHEET.quality));
+  if (!blob) return null;
+  return { base64: await blobToBase64(blob), mime: 'image/jpeg', map, text: lines.join('\n') };
+}
+
+/* A provider that takes one image per request always gets the sheet; the rest
+   get it only past the threshold, so their photo quality can be judged. */
+function aiUseSheet(prov, imageCount) {
+  const mode = aiSettings().sheetMode || AI_SHEET_MODE;
+  if (mode === 'always') return true;
+  if (mode === 'never') return false;
+  return Boolean(prov && prov.imageLimit) || imageCount > AI_SHEET_THRESHOLD;
+}
+function aiSheetModeLabel() {
+  const mode = aiSettings().sheetMode || AI_SHEET_MODE;
+  return t(mode === 'always' ? 'prov.photosAlways' : mode === 'never' ? 'prov.photosNever' : 'prov.photosAuto');
+}
+
+function stripFence(text) {
+  return String(text || '').replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '').trim();
+}
+function openAiText(json) {
+  const ch = json && json.choices && json.choices[0];
+  const msg = ch && (ch.message || ch.delta);
+  if (!msg) return '';
+  if (typeof msg.content === 'string') return msg.content;
+  if (Array.isArray(msg.content)) return msg.content.map(p => (typeof p === 'string' ? p : (p && p.text) || '')).join('');
+  return '';
+}
+function openAiTokens(json) {
+  const u = json && json.usage;
+  if (!u) return null;
+  return u.total_tokens || u.totalTokens || null;
+}
+
+/* Numbers or ids are both allowed back from the model; a number is mapped to
+   its id here, before validation, and an unknown number stays unknown so it is
+   rejected exactly like an unknown id. */
+function aiMapNumbers(raw, map) {
+  if (!raw || !map) return raw;
+  const fix = node => {
+    if (Array.isArray(node)) return node.map(fix);
+    if (node && typeof node === 'object') {
+      const out = {};
+      Object.keys(node).forEach(k => { out[k] = fix(node[k]); });
+      if (out.id != null && map[String(out.id)]) out.id = map[String(out.id)];
+      else if (out.id == null && out.n != null && map[String(out.n)]) out.id = map[String(out.n)];
+      return out;
+    }
+    return node;
+  };
+  return fix(raw);
+}
+
+function aiRequestBody(prov, model, key, req, payload, extra) {
+  const text = [req.prompt, req.factsShared || '', payload ? payload.text : (req.factsImages || ''), extra || '']
+    .filter(Boolean).join('\n\n');
+  const images = payload ? [{ base64: payload.base64, mime: payload.mime }] : (req.images || []);
+  const temperature = req.temperature == null ? 0.6 : req.temperature;
+  if (prov.kind === 'gemini') {
+    const parts = [{ text }].concat(images.map(im => ({ inlineData: { mimeType: im.mime || 'image/jpeg', data: im.base64 } })));
+    return {
+      url: prov.base + '/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key),
+      init: {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts }],
+          generationConfig: { temperature, responseMimeType: req.json === false ? 'text/plain' : 'application/json' }
+        })
+      }
+    };
+  }
+  const content = [{ type: 'text', text }].concat(images.map(im => ({
+    type: 'image_url',
+    image_url: { url: 'data:' + (im.mime || 'image/jpeg') + ';base64,' + im.base64 }
+  })));
+  const headers = { 'content-type': 'application/json', authorization: 'Bearer ' + key };
+  if (prov.id === 'openrouter') {
+    headers['HTTP-Referer'] = 'https://joseph-oss-del.github.io';
+    headers['X-Title'] = 'Clospo';
+  }
+  return {
+    url: prov.base + '/chat/completions',
+    init: {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ model, temperature, messages: [{ role: 'user', content }] })
+    }
+  };
+}
+
+/* One request to one provider and one model. No internal retry: the chain is
+   the retry, and a provider that is slow must not hold the others up. */
+async function aiCall(prov, model, key, req, payload, extra) {
+  const started = Date.now();
+  const built = aiRequestBody(prov, model, key, req, payload, extra);
+  let res = null;
+  try {
+    res = await aiFetch(built.url, built.init, req.timeout || AI_TIMEOUT_READ);
+  } catch (e) {
+    const aborted = e && (e.name === 'AbortError' || /abort/i.test(String(e.message || '')));
+    return { ok: false, reason: aborted ? 'timeout' : 'unreachable', ms: Date.now() - started };
+  }
+  if (!res.ok) {
+    const err = await aiError(res);
+    const retryAfter = Number(res.headers.get('retry-after')) || 0;
+    const reason = err.reason === 'quota' ? 'quota'
+      : err.reason === 'badkey' ? 'badkey'
+        : err.reason === 'nomodel' ? 'nomodel' : 'server';
+    return { ok: false, reason, status: res.status, message: err.message, retryAfter, ms: Date.now() - started };
+  }
+  let json = null;
+  try { json = await res.json(); } catch (e) { return { ok: false, reason: 'badresponse', ms: Date.now() - started }; }
+  const body = prov.kind === 'gemini' ? providerTextOf(json) : openAiText(json);
+  const tokens = prov.kind === 'gemini' ? geminiTokens(json) : openAiTokens(json);
+  if (!body) return { ok: false, reason: 'badresponse', tokens, ms: Date.now() - started };
+  if (req.json === false) return { ok: true, text: String(body), json: null, tokens, ms: Date.now() - started };
+  let parsed = null;
+  try { parsed = JSON.parse(stripFence(body)); } catch (e) { parsed = null; }
+  if (!parsed) return { ok: false, reason: 'badresponse', tokens, ms: Date.now() - started, text: String(body) };
+  return { ok: true, text: String(body), json: parsed, tokens, ms: Date.now() - started };
+}
+function providerTextOf(json) {
+  const cand = json && json.candidates && json.candidates[0];
+  const part = cand && cand.content && cand.content.parts && cand.content.parts[0];
+  return part && part.text ? part.text : '';
+}
+function geminiTokens(json) {
+  return json && json.usageMetadata ? (json.usageMetadata.totalTokenCount || null) : null;
+}
+
+/* One attempt at a provider: call it, and on a rejected answer retry once with
+   the rule number before giving up on it. */
+async function aiAttempt(prov, model, key, req, payload, errors) {
+  const first = await aiCall(prov, model, key, req, payload, null);
+  await aiProvNote(prov.id, first, model);
+  if (aiProvSpentToday(prov.id)) await aiProvCoolUntil(prov.id, midnightISO());
+  if (!first.ok) {
+    errors.push({ provider: prov.id, model, reason: first.reason });
+    if (first.reason === 'quota') await aiProvCool(prov.id, first.retryAfter);
+    return first;
+  }
+  if (req.json === false || !req.validate) return Object.assign({}, first, { provider: prov.id, model });
+  const checked = req.validate(aiMapNumbers(first.json, (payload && payload.map) || req.numberMap));
+  if (checked.ok) return Object.assign({}, first, { value: checked, provider: prov.id, model });
+  const second = await aiCall(prov, model, key, req, payload,
+    'Your last answer was rejected: rule ' + checked.rule + ', ' + checked.why + '. Answer again, respecting that.');
+  await aiProvNote(prov.id, second, model);
+  if (!second.ok) {
+    errors.push({ provider: prov.id, model, reason: second.reason });
+    if (second.reason === 'quota') await aiProvCool(prov.id, second.retryAfter);
+    return second;
+  }
+  const rechecked = req.validate(aiMapNumbers(second.json, (payload && payload.map) || req.numberMap));
+  if (rechecked.ok) {
+    return Object.assign({}, second, { value: rechecked, retried: true, firstFailure: checked, provider: prov.id, model });
+  }
+  errors.push({ provider: prov.id, model, reason: 'rejected', rule: rechecked.rule });
+  return { ok: false, reason: 'rejected', rule: rechecked.rule, why: rechecked.why, ms: second.ms };
+}
+
+/* The router: task first (stylist or single-garment reading), then the chain.
+   Timeout, 429, 5xx, non-JSON and a rejected answer all move on to the next
+   provider immediately. A provider that reported quota is marked cooling and
+   skipped until its cooldown expires. */
+async function aiSend(req) {
+  const errors = [];
+  if (navigator.onLine === false) return { ok: false, reason: 'offline', errors };
+  if (!aiAnyKey()) return { ok: false, reason: 'nokey', errors };
+  let sheet = null;
+  for (const id of (req.only ? [req.only] : AI_CHAIN)) {
+    const prov = AI_PROVIDERS[id];
+    if (!prov) continue;
+    const key = aiKeyFor(id);
+    if (!key) { errors.push({ provider: id, reason: 'nokey' }); continue; }
+    const rec = aiProvState(id);
+    if (aiProvSpentToday(id)) { errors.push({ provider: id, reason: 'cap' }); continue; }
+    if (aiProvCooling(rec)) { errors.push({ provider: id, reason: 'cooling' }); continue; }
+    const wantsSheet = req.sheet && aiUseSheet(prov, (req.images || []).length);
+    if (wantsSheet && !sheet) {
+      try { sheet = await req.sheet(); } catch (e) { sheet = null; }
+    }
+    const payload = wantsSheet ? sheet : null;
+    if (wantsSheet && !payload) { errors.push({ provider: id, reason: 'nosheet' }); continue; }
+    const models = ((prov.models && (prov.models[req.task] || prov.models.stylist)) || []).slice();
+    let nextProvider = false;
+    for (const model of models) {
+      if (nextProvider) break;
+      const sent = await aiAttempt(prov, model, key, req, payload, errors);
+      if (sent.ok) return Object.assign({}, sent, { sheet: Boolean(payload) });
+      if (sent.reason !== 'nomodel') nextProvider = true;
+    }
+  }
+  return { ok: false, reason: 'chain', errors };
+}
+
+/* Why the chain gave up, in his words. */
+function aiChainReason(sent) {
+  const errors = (sent && sent.errors) || [];
+  if (!errors.length) return 'nokey';
+  if (errors.some(e => e.reason === 'timeout')) return 'timeout';
+  if (errors.some(e => e.reason === 'quota')) return 'quota';
+  if (errors.some(e => e.reason === 'unreachable')) return 'unreachable';
+  if (errors.some(e => e.reason === 'badkey')) return 'badkey';
+  if (errors.some(e => e.reason === 'offline')) return 'offline';
+  if (errors.some(e => e.reason === 'rejected')) return 'invalid';
+  return 'network';
 }
 
 async function aiFetch(url, init, timeoutMs) {
@@ -3622,7 +4750,7 @@ function aiErrorText(err) {
     case 'badkey': base = t('ai.errBadKey'); break;
     case 'nomodel': base = t('ai.errNoModel', { model: aiSettings().model || '' }); break;
     case 'quota': base = t('ai.errQuota'); break;
-    case 'budget': base = t('ai.errBudget', { cap: AI_DAILY_CAP }); break;
+    case 'budget': base = t('ai.errBudget', { cap: aiAnyCap() }); break;
     case 'server': base = t('ai.errServer'); break;
     default: base = t('ai.errRequest'); break;
   }
@@ -3638,10 +4766,10 @@ function aiErrorText(err) {
 function aiStatusLine() {
   const cfg = aiSettings();
   if (cfg.lastError) return aiErrorText(cfg.lastError);
-  if (!cfg.key) return t('ai.noKey');
+  if (!aiAnyKey()) return t('ai.noKey');
   const used = cfg.callsDate === localDateKey() ? (cfg.callsToday || 0) : 0;
-  const left = Math.max(0, AI_DAILY_CAP - used);
-  return left ? t('ai.callsLeft', { left, cap: AI_DAILY_CAP }) : t('ai.errBudget', { cap: AI_DAILY_CAP });
+  const left = Math.max(0, aiAnyCap() - used);
+  return left ? t('ai.callsLeft', { left, cap: aiAnyCap() }) : t('ai.errBudget', { cap: aiAnyCap() });
 }
 
 /* The models this key can actually reach, straight from Google. Nobody should
@@ -3729,61 +4857,42 @@ async function classifyGarment(blob) {
   /* Every call to this one is something he started; the inspo queue waits. */
   state.aiManualAt = Date.now();
   const cfg = aiSettings();
-  if (!cfg.key) return { ok: false, reason: 'nokey' };
+  if (!aiAnyKey()) return { ok: false, reason: 'nokey' };
   if (navigator.onLine === false) return { ok: false, reason: 'offline' };
-  if (cfg.callsDate === localDateKey() && cfg.callsToday >= AI_DAILY_CAP) {
+  if (aiAllSpent()) {
     const error = { reason: 'budget' };
     await aiSave({ lastError: error });
     return { ok: false, reason: 'budget', error };
   }
 
-  const provider = currentProvider();
   let base64;
   try { base64 = await blobToBase64(await shrinkForAI(blob)); }
   catch (e) { return { ok: false, reason: 'badimage' }; }
 
-  const url = provider.endpoint(cfg.model) + '?key=' + encodeURIComponent(cfg.key);
-  const init = {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(provider.body(base64))
-  };
-
-  let response = null;
-  const posted = await aiPost(url, init, AI_TIMEOUT_READ);
-  if (posted.failure) {
-    await aiSave({ lastError: posted.failure });
-    return { ok: false, reason: posted.failure.reason, error: posted.failure };
+  /* A single-garment reading, through the same chain as the rest. */
+  const sent = await aiSend({
+    task: 'garment',
+    prompt: AI_PROMPT,
+    images: [{ base64, mime: 'image/jpeg' }],
+    temperature: 0,
+    validate: raw => {
+      const guess = validateGuess(raw);
+      if (!guess) return { ok: false, rule: 1, why: 'category is required and must be one of the six' };
+      return { ok: true, guess };
+    }
+  });
+  if (!sent.ok) {
+    const reason = aiChainReason(sent);
+    const mapped = reason === 'quota' ? 'budget' : reason;
+    await aiSave({ lastError: { reason: mapped, errors: sent.errors } });
+    return { ok: false, reason: mapped, error: { reason: mapped, errors: sent.errors } };
   }
-  response = posted.response;
-
-  if (!response.ok) {
-    const error = await aiError(response);
-    await aiSave({ lastError: error });
-    return { ok: false, reason: error.reason === 'badkey' ? 'badkey' : (error.reason === 'quota' ? 'budget' : 'network'), error };
-  }
-
-  let json;
-  try { json = await response.json(); } catch (e) { return { ok: false, reason: 'badresponse' }; }
-
-  const text = provider.text(json);
-  if (!text) return { ok: false, reason: 'badresponse' };
-
-  let raw;
-  try {
-    const cleaned = String(text).replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
-    raw = JSON.parse(cleaned);
-  } catch (e) {
-    return { ok: false, reason: 'badresponse' };
-  }
-
-  const guess = validateGuess(raw);
-  if (!guess) return { ok: false, reason: 'badresponse' };
+  const guess = sent.value.guess;
 
   const today = localDateKey();
   const calls = cfg.callsDate === today ? cfg.callsToday + 1 : 1;
   await aiSave({ callsDate: today, callsToday: calls, lastError: null });
-  return { ok: true, guess };
+  return { ok: true, guess, provider: sent.provider, model: sent.model };
 }
 
 /* 5.3: every enum checked, formality clamped to 1-5 in half steps, warmth to
@@ -3798,10 +4907,11 @@ function validateGuess(raw) {
   const pattern = PATTERNS.includes(raw.pattern) ? raw.pattern : 'solid';
 
   let formality = Number(raw.formality);
-  if (!isFinite(formality)) formality = FORMALITY_BY_BUCKET.casual;
+  if (!isFinite(formality)) formality = knowFormalityOf({ category, subcategory, pattern }) || FORMALITY_BY_BUCKET.casual;
   formality = Math.max(1, Math.min(5, Math.round(formality * 2) / 2));
 
-  const defaultWarmth = WARMTH_BY_SUB[subcategory] != null ? WARMTH_BY_SUB[subcategory] : 2;
+  const knownWarmth = knowWarmthOf({ category, subcategory, fabric: raw.fabric || 'other' });
+  const defaultWarmth = knownWarmth != null ? knownWarmth : (WARMTH_BY_SUB[subcategory] != null ? WARMTH_BY_SUB[subcategory] : 2);
   let warmth = Number(raw.warmth);
   if (!isFinite(warmth) || Math.abs(warmth - defaultWarmth) > 1.5) warmth = defaultWarmth;
   warmth = Math.max(0, Math.min(10, warmth));
@@ -3880,6 +4990,21 @@ async function processQueue(limit) {
 }
 
 /* A one-line request that proves the key works without spending a photo read. */
+/* One provider, one tiny request: proof the key works without spending a photo
+   read. Used by the Test button on each provider row. */
+async function testProviderKey(id) {
+  const key = aiKeyFor(id);
+  if (!key) return { ok: false, error: { reason: 'nokey' } };
+  const sent = await aiSend({
+    only: id, task: 'stylist', prompt: 'Reply with the single word: ok',
+    images: [], json: false, timeout: AI_TIMEOUT_TEST
+  });
+  if (sent.ok) { await aiSave({ lastError: null }); return { ok: true }; }
+  const error = { reason: aiChainReason(sent), errors: sent.errors };
+  await aiSave({ lastError: error });
+  return { ok: false, error };
+}
+
 async function testAiKey() {
   const cfg = aiSettings();
   if (!cfg.key) return { ok: false, error: { reason: 'nokey' } };
@@ -4237,36 +5362,60 @@ const AI_OUTFIT_PROMPT = [
 
 /* The pool: what the rules already allow, most usable first, capped. */
 function aiOutfitPool(ctx) {
-  const usable = availableFor(state.items, ctx).filter(i => i.category !== 'dress' && i.image);
+  const usable = availableFor(state.items, ctx).filter(i => i.category !== 'dress' && i.image).map(knowFillMissing);
   const target = ctx.formalityTarget;
   const scored = usable.map(i => ({ item: i, score: -Math.abs((Number(i.formality) || 2) - target) }));
   scored.sort((a, b) => b.score - a.score || String(a.item.id).localeCompare(String(b.item.id)));
   return scored.slice(0, AI_OUTFIT_MAX_ITEMS).map(r => r.item);
 }
 
-/* Text carries only what a photo cannot show. */
+/* Text carries only what a photo cannot show. Split in two: the facts that do
+   not depend on how the photos are sent, and the map from image number to id,
+   which does. A contact sheet replaces the second half with its own numbering. */
+/* His own verdicts, with the reason he gave, in the words he would use. This
+   goes out with every request so the model reads what he keeps and what he
+   sets aside rather than the app's description of his taste. */
+function tasteExamples(limit) {
+  const n = limit || 6;
+  if (typeof sw === 'function' && !sw('tasteMemory')) return [];
+  const nameOf = id => { const it = state.items.find(i => i.id === id); return it ? displayName(it.name) : ''; };
+  const reasonWord = r => { const f = REASONS.find(x => x.id === r); return f ? t(f.label).toLowerCase() : ''; };
+  const wears = (state.wears || []).filter(w => w && w.date).slice()
+    .sort((a, b) => String(b.at || b.date).localeCompare(String(a.at || a.date)));
+  const line = w => {
+    const names = (w.itemIds || []).map(nameOf).filter(Boolean);
+    if (!names.length) return null;
+    const why = w.rating === 'down' ? (w.reason ? ' - reason: ' + reasonWord(w.reason) : ' - no reason given') : '';
+    return (w.rating === 'down' ? 'set aside' : 'wore it') + ' ' + w.date + ': ' + names.join(', ') + why;
+  };
+  const ups = wears.filter(w => w.rating === 'up').slice(0, n).map(line).filter(Boolean);
+  const downs = wears.filter(w => w.rating === 'down').slice(0, n).map(line).filter(Boolean);
+  return ups.concat(downs);
+}
+
 function aiFactLines(ctx, pool, looks) {
-  const lines = [];
-  lines.push('Today: ' + ctx.today + ', ' + (ctx.tempKnown ? Math.round(ctx.tempC) + ' degrees' : 'temperature unknown') +
+  const shared = [];
+  shared.push('Today: ' + ctx.today + ', ' + (ctx.tempKnown ? Math.round(ctx.tempC) + ' degrees' : 'temperature unknown') +
     ', ' + (ctx.condition || 'sky unknown') + ', occasion ' + ctx.occasion +
     ', formality ' + (ctx.formalityTarget >= 3.5 ? 'formal' : ctx.formalityTarget >= 2.5 ? 'semi-formal' : 'casual'));
-  lines.push('Their measurements: ' + [(state.profile || {}).heightCm, (state.profile || {}).shoulderWidthCm, (state.profile || {}).waistCm, (state.profile || {}).hipCm, (state.profile || {}).inseamCm].filter(Boolean).join(' / ') + ' cm' +
+  const taste = tasteExamples(6);
+  if (taste.length) shared.push('What they kept and what they set aside:\n' + taste.join('\n'));
+  shared.push('Their measurements: ' + [(state.profile || {}).heightCm, (state.profile || {}).shoulderWidthCm, (state.profile || {}).waistCm, (state.profile || {}).hipCm, (state.profile || {}).inseamCm].filter(Boolean).join(' / ') + ' cm' +
     ((state.profile || {}).undertone ? ', colouring ' + state.profile.undertone + ' ' + (state.profile.depth || '') : ''));
-  lines.push('');
+  const images = [];
   let idx = 1;
   looks.forEach(l => {
-    lines.push('image ' + idx + ' = saved look ' + l.id + ' (' + (l.pieces || []).length + ' pieces read)');
+    images.push('image ' + idx + ' = saved look ' + l.id + ' (' + (l.pieces || []).length + ' pieces read)');
     idx++;
   });
-  lines.push('');
   pool.forEach(it => {
-    lines.push('image ' + idx + ' = id ' + it.id + ': ' + it.category + '/' + it.subcategory +
+    images.push('image ' + idx + ' = id ' + it.id + ': ' + it.category + '/' + it.subcategory +
       ', warmth ' + (Number(it.warmth) || 0) + ', formality ' + (Number(it.formality) || 2) +
       ', layer ' + (it.layer || 'both') +
       ', worn ' + (it.lastWornAt ? daysSince(it.lastWornAt, ctx.today) + ' days ago' : 'never'));
     idx++;
   });
-  return lines.join('\n');
+  return { shared: shared.join('\n'), images: images.join('\n') };
 }
 
 async function aiImagePart(blob) {
@@ -4335,64 +5484,61 @@ function validateAiOutfit(raw, pool, ctx) {
   return { ok: true, outfits: out, rejected };
 }
 
-/* One call, one retry carrying the failed rule back. */
+/* One call through the provider chain, with the one retry that carries the
+   failed rule back. Numbers from a contact sheet are mapped to ids before
+   validation, so a number is never a second kind of answer. */
 async function aiCompose(ctx, pool, looks) {
-  const cfg = aiSettings();
-  const provider = currentProvider();
-  const url = provider.endpoint(cfg.model) + '?key=' + encodeURIComponent(cfg.key);
   const lookList = (looks || []).slice(0, 3).filter(l => l && l.image);
-  const factLines = aiFactLines(ctx, pool, lookList);
-  const imageParts = [];
+  const facts = aiFactLines(ctx, pool, lookList);
+  const images = [];
   for (const l of lookList) {
     const part = await aiImagePart(l.image);
-    if (part) imageParts.push(part);
+    if (part) images.push({ base64: part.inlineData.data, mime: 'image/jpeg' });
   }
   for (const it of pool) {
     const part = await aiImagePart(it.image);
-    if (part) imageParts.push(part);
+    if (part) images.push({ base64: part.inlineData.data, mime: 'image/jpeg' });
   }
-  if (!imageParts.length) return { ok: false, reason: 'noimages' };
-  const ask = async (extra) => {
-    const text = AI_OUTFIT_PROMPT + '\n\n' + factLines + (extra ? '\n\nYour last answer was rejected: ' + extra + '. Answer again, respecting that.' : '');
-    const posted = await aiPost(url, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text }].concat(imageParts) }],
-        generationConfig: { temperature: 0.6, responseMimeType: 'application/json' }
-      })
-    }, AI_TIMEOUT_READ);
-    if (posted.failure) return { ok: false, reason: posted.failure.reason };
-    if (!posted.response.ok) {
-      const error = await aiError(posted.response);
-      return { ok: false, reason: error.reason === 'badkey' ? 'badkey' : (error.reason === 'quota' ? 'budget' : 'network') };
-    }
-    let json;
-    try { json = await posted.response.json(); } catch (e) { return { ok: false, reason: 'badresponse' }; }
-    const tokens = json && json.usageMetadata ? (json.usageMetadata.totalTokenCount || null) : null;
-    const body = provider.text(json);
-    if (!body) return { ok: false, reason: 'badresponse', tokens };
-    let raw;
-    try { raw = JSON.parse(String(body).replace(/^```(?:json)?/i, '').replace(/```$/, '').trim()); }
-    catch (e) { return { ok: false, reason: 'badresponse', tokens }; }
-    return { ok: true, raw, body: String(body), tokens };
+  if (!images.length) return { ok: false, reason: 'noimages' };
+  const sent = await aiSend({
+    task: 'stylist',
+    prompt: AI_OUTFIT_PROMPT,
+    factsShared: facts.shared,
+    factsImages: facts.images,
+    images,
+    temperature: 0.6,
+    sheet: async () => {
+      const built = await aiContactSheet(pool);
+      if (!built) return null;
+      return {
+        base64: built.base64, mime: built.mime, map: built.map,
+        text: 'The sheet below is their closet. Every tile carries a number, and these lines map each number to its id. ' +
+          'No saved looks are attached with this request, so compose from the closet sheet.\n' + built.text
+      };
+    },
+    validate: raw => validateAiOutfit(raw, pool, ctx)
+  });
+  if (!sent.ok) {
+    return {
+      ok: false, reason: aiChainReason(sent), errors: sent.errors,
+      firstFailure: sent.rule ? { rule: sent.rule, why: sent.why } : null,
+      tokens: sent.tokens || null, images: images.length, facts: facts.images
+    };
+  }
+  const value = sent.value;
+  return {
+    ok: true, outfits: value.outfits, tokens: sent.tokens,
+    retried: Boolean(sent.retried), firstFailure: sent.firstFailure || null,
+    images: images.length, facts: facts.images, rejected: value.rejected,
+    provider: sent.provider, model: sent.model, sheet: Boolean(sent.sheet)
   };
-  const first = await ask(null);
-  let checked = first.ok ? validateAiOutfit(first.raw, pool, ctx) : { ok: false, rule: 1, why: 'not JSON', rejected: [] };
-  const tokens = first.tokens || null;
-  if (checked.ok) return { ok: true, outfits: checked.outfits, tokens, images: imageParts.length, facts: factLines, rejected: checked.rejected };
-  const second = await ask('rule ' + checked.rule + ', ' + checked.why);
-  if (!second.ok) return { ok: false, reason: second.reason, firstFailure: checked, tokens: second.tokens || tokens, images: imageParts.length, facts: factLines };
-  const rechecked = validateAiOutfit(second.raw, pool, ctx);
-  if (rechecked.ok) return { ok: true, outfits: rechecked.outfits, retried: true, firstFailure: checked, tokens: second.tokens || tokens, images: imageParts.length, facts: factLines, rejected: rechecked.rejected };
-  return { ok: false, reason: 'invalid', firstFailure: checked, secondFailure: rechecked, tokens: second.tokens || tokens, images: imageParts.length, facts: factLines };
 }
 
 async function aiPickOutfit(ctx) {
   const cfg = aiSettings();
-  if (!cfg.key) return { ok: false, reason: 'nokey', fallback: true };
+  if (!aiAnyKey()) return { ok: false, reason: 'nokey', fallback: true };
   if (navigator.onLine === false) return { ok: false, reason: 'offline', fallback: true };
-  if (cfg.callsDate === localDateKey() && cfg.callsToday >= AI_DAILY_CAP) return { ok: false, reason: 'budget', fallback: true };
+  if (aiAllSpent()) return { ok: false, reason: 'budget', fallback: true };
   const pool = aiOutfitPool(ctx);
   if (pool.length < 4) return { ok: false, reason: 'toosmall', fallback: true };
   const looks = (state.inspos || []).filter(l => l.image);
@@ -4403,6 +5549,154 @@ async function aiPickOutfit(ctx) {
   await aiSave({ callsDate: today, callsToday: calls, lastError: res.ok ? null : { reason: res.reason || 'invalid' } });
   if (res.tokens) await aiSave({ lastTokens: res.tokens, lastTokensAt: today });
   return res.ok ? res : Object.assign({}, res, { fallback: true });
+}
+
+/* ---- the week: one call, seven days, repaired by the app ---------
+   The images go once. The text carries the seven days and, for each, what the
+   app's own simulation says is clean that day. Anything the model returns that
+   breaks that is rebuilt by the engine, and the week says how many. */
+const AI_WEEK_PROMPT = [
+  'You are planning seven days of outfits for the person in the brief, from the garments photographed below.',
+  'Every image after this message is a garment from their closet, in the order listed in the text. The images at the start are looks they saved and like.',
+  'Compose from the garment ids only. Never invent a garment and never name one that is not listed.',
+  'Respect each day\'s occasion and temperature, and keep to the wear count given for each garment: a piece used up needs two days in the wash before it can be worn again.',
+  'Say for each day which of three things you are doing: "look" when reproducing a saved look they own, "restyle" when doing a saved look in colours they own, "style" when following the style of their looks.',
+  'Return one JSON object and nothing else, with exactly this key:',
+  'days: an array of seven objects in date order, each with',
+  '  date: the date given for that day',
+  '  items: an array in the order they go on, each with id (from the list) and position (inner, mid, outer or lower)',
+  '  mode: one of look, restyle, style',
+  '  reason: one sentence under 300 characters on why it works that day',
+  '  styling: one sentence under 300 characters on how to wear it',
+  'Do not use an id twice in one day.',
+  'A garment can be worn at most its wears-before-wash count across the seven days. After that it needs two days in the wash, so do not plan it again inside those two days.'
+].join('\n');
+
+/* The app's own forward simulation, stated plainly, including the pieces whose
+   wear count was never set. */
+function aiWeekAvailability(dates, sim) {
+  /* The old version printed the same "available on <date>" list for all seven
+     days, which claimed a forward state it had not simulated: a piece used on
+     Monday was still offered as available on Friday. What the model actually
+     needs is the wear budget, which is on each garment line, so this says only
+     what is true: everything listed is clean today. */
+  const pool = simulateWeek();
+  const unset = pool.filter(i => i.status === 'clean' && !i.avoid && !Number(i.wearsBeforeWash)).map(i => i.id);
+  return ['Every piece below is clean today. A piece can be worn as many times as its wear count says; ' +
+    'after that it needs two days in the wash, so do not plan it again inside those two days.' +
+    (unset.length ? ' (no wear count set for: ' + unset.join(', ') + ', treat as available all week)' : '')];
+}
+
+async function aiComposeWeek(ctx, pool, looks, dates) {
+  const cfg = aiSettings();
+  const provider = currentProvider();
+  const url = provider.endpoint(cfg.model) + '?key=' + encodeURIComponent(cfg.key);
+  const lookList = (looks || []).slice(0, 3).filter(l => l && l.image);
+  const dayLines = [];
+  const sim = simulateWeek();
+  const availability = aiWeekAvailability(dates, sim);
+  dates.forEach(d => {
+    const c = contextForDay(d);
+    dayLines.push('Day ' + d + ': ' + (c.tempKnown ? Math.round(c.tempC) + ' degrees' : 'temperature unknown') + ', ' +
+      (c.condition || 'sky unknown') + ', occasion ' + c.occasion + ', formality ' +
+      (c.formalityTarget >= 3.5 ? 'formal' : c.formalityTarget >= 2.5 ? 'semi-formal' : 'casual'));
+  });
+  let idx = 1;
+  const mapLines = [];
+  lookList.forEach(l => { mapLines.push('image ' + idx + ' = saved look ' + l.id); idx++; });
+  pool.forEach(it => {
+    mapLines.push('image ' + idx + ' = id ' + it.id + ': ' + it.category + '/' + it.subcategory +
+      ', warmth ' + (Number(it.warmth) || 0) + ', formality ' + (Number(it.formality) || 2) +
+      ', layer ' + (it.layer || 'both') + '; ' + (Number(it.wearsBeforeWash)
+        ? 'can be worn ' + Number(it.wearsBeforeWash) + ' time' + (Number(it.wearsBeforeWash) === 1 ? '' : 's') + ' this week, then two days in the wash'
+        : 'no wear count set, so it can be worn any day'));
+    idx++;
+  });
+  const shared = dayLines.join('\n') + '\n\n' + availability.join('\n');
+  const images = [];
+  for (const l of lookList) {
+    const part = await aiImagePart(l.image);
+    if (part) images.push({ base64: part.inlineData.data, mime: 'image/jpeg' });
+  }
+  for (const it of pool) {
+    const part = await aiImagePart(it.image);
+    if (part) images.push({ base64: part.inlineData.data, mime: 'image/jpeg' });
+  }
+  if (!images.length) return { ok: false, reason: 'noimages' };
+  const sent = await aiSend({
+    task: 'stylist',
+    prompt: AI_WEEK_PROMPT,
+    factsShared: shared,
+    factsImages: mapLines.join('\n'),
+    images,
+    temperature: 0.6,
+    sheet: async () => {
+      const built = await aiContactSheet(pool);
+      if (!built) return null;
+      return {
+        base64: built.base64, mime: built.mime, map: built.map,
+        text: 'The sheet below is their closet. Every tile carries a number, and these lines map each number to its id. ' +
+          'No saved looks are attached with this request, so plan from the closet sheet.\n' + built.text
+      };
+    },
+    validate: raw => {
+      const days = raw && Array.isArray(raw.days) ? raw.days : null;
+      if (!days || !days.length) return { ok: false, rule: 1, why: 'days must be an array' };
+      return { ok: true, raw };
+    }
+  });
+  if (!sent.ok) {
+    return { ok: false, reason: aiChainReason(sent), errors: sent.errors, tokens: sent.tokens || null, images: images.length, facts: shared };
+  }
+  return {
+    ok: true, raw: sent.value.raw, tokens: sent.tokens, images: images.length, facts: shared,
+    provider: sent.provider, model: sent.model, sheet: Boolean(sent.sheet), retried: Boolean(sent.retried)
+  };
+}
+
+/* Validate each day, then re-simulate the week and pull out any day that uses
+   something the week has already used up. Pulled days are left to the engine. */
+function aiWeekRepair(raw, pool, dates) {
+  const out = {};
+  const repaired = [];
+  if (!raw || !Array.isArray(raw.days)) return { days: out, repaired: dates.slice(), rule: 1, why: 'no days array' };
+  const sim = simulateWeek();
+  dates.forEach(date => {
+    const day = raw.days.find(d => d && d.date === date);
+    if (!day) { repaired.push(date); return; }
+    const ctx = contextForDay(date);
+    const checked = validateAiOutfit({ outfits: [day] }, pool, ctx);
+    if (!checked.ok) { repaired.push(date); return; }
+    restoreFromLaundry(sim, date);
+    const outfit = checked.outfits[0];
+    const usedUp = outfit.items.some(it => {
+      const live = sim.find(x => x.id === it.id);
+      return !live || live.status !== 'clean' || live.avoid;
+    });
+    if (usedUp) { repaired.push(date); return; }
+    out[date] = outfit;
+    consumeDay(sim, { itemIds: outfit.items.map(i => i.id) }, date);
+  });
+  return { days: out, repaired };
+}
+
+async function aiPlanWeek(dates) {
+  const cfg = aiSettings();
+  if (!aiAnyKey()) return { ok: false, reason: 'nokey' };
+  if (navigator.onLine === false) return { ok: false, reason: 'offline' };
+  if (aiAllSpent()) return { ok: false, reason: 'budget' };
+  const pool = aiOutfitPool(todayContext({}));
+  if (pool.length < 4) return { ok: false, reason: 'toosmall' };
+  const looks = (state.inspos || []).filter(l => l.image);
+  const res = await aiComposeWeek(todayContext({}), pool, looks, dates);
+  const today = localDateKey();
+  const now = aiSettings();
+  const calls = now.callsDate === today ? now.callsToday + 1 : 1;
+  await aiSave({ callsDate: today, callsToday: calls, lastError: res.ok ? null : { reason: res.reason || 'invalid' } });
+  if (res.tokens) await aiSave({ lastTokens: res.tokens, lastTokensAt: today });
+  if (!res.ok) return { ok: false, reason: res.reason };
+  const fixed = aiWeekRepair(res.raw, pool, dates);
+  return { ok: true, days: fixed.days, repaired: fixed.repaired, tokens: res.tokens, images: res.images };
 }
 
 /* An outfit record the rest of the app already knows how to draw. */
@@ -4429,62 +5723,45 @@ function aiOutfitRecord(aiOutfit, ctx, idx, tokens, mode) {
 /* ---- 5.1 the second call ---------------------------------------- */
 async function parseInspo(blob) {
   const cfg = aiSettings();
-  if (!cfg.key) return { ok: false, reason: 'nokey' };
+  if (!aiAnyKey()) return { ok: false, reason: 'nokey' };
   if (navigator.onLine === false) return { ok: false, reason: 'offline' };
-  if (cfg.callsDate === localDateKey() && cfg.callsToday >= AI_DAILY_CAP) {
+  if (aiAllSpent()) {
     const error = { reason: 'budget' };
     await aiSave({ lastError: error });
     return { ok: false, reason: 'budget', error };
   }
 
-  const provider = currentProvider();
   let base64;
   try {
     const small = await shrinkInspo(blob, 1024);
     base64 = await blobToBase64(small.blob);
   } catch (e) { return { ok: false, reason: 'badimage' }; }
 
-  const url = provider.endpoint(cfg.model) + '?key=' + encodeURIComponent(cfg.key);
-  const init = {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: INSPO_PROMPT }, { inlineData: { mimeType: 'image/jpeg', data: base64 } }] }],
-      generationConfig: { temperature: 0, responseMimeType: 'application/json' }
-    })
-  };
-
-  let response = null;
-  const posted = await aiPost(url, init, AI_TIMEOUT_READ);
-  if (posted.failure) {
-    await aiSave({ lastError: posted.failure });
-    return { ok: false, reason: posted.failure.reason, error: posted.failure };
+  /* Reading a saved look is a single-image reading, so it takes the same
+     chain as a garment photo. */
+  const sent = await aiSend({
+    task: 'garment',
+    prompt: INSPO_PROMPT,
+    images: [{ base64, mime: 'image/jpeg' }],
+    temperature: 0,
+    validate: raw => {
+      const parse = validateInspo(raw);
+      if (!parse) return { ok: false, rule: 1, why: 'vibe and pieces are required, and every piece needs a category and a hex colour' };
+      return { ok: true, parse };
+    }
+  });
+  if (!sent.ok) {
+    const reason = aiChainReason(sent);
+    const mapped = reason === 'quota' ? 'budget' : reason;
+    await aiSave({ lastError: { reason: mapped, errors: sent.errors } });
+    return { ok: false, reason: mapped, error: { reason: mapped, errors: sent.errors } };
   }
-  response = posted.response;
-
-  if (!response.ok) {
-    const error = await aiError(response);
-    await aiSave({ lastError: error });
-    return { ok: false, reason: error.reason === 'badkey' ? 'badkey' : (error.reason === 'quota' ? 'budget' : 'network'), error };
-  }
-
-  let json;
-  try { json = await response.json(); } catch (e) { return { ok: false, reason: 'badresponse' }; }
-  const text = provider.text(json);
-  if (!text) return { ok: false, reason: 'badresponse' };
-
-  let raw;
-  try {
-    raw = JSON.parse(String(text).replace(/^```(?:json)?/i, '').replace(/```$/, '').trim());
-  } catch (e) { return { ok: false, reason: 'badresponse' }; }
-
-  const parse = validateInspo(raw);
-  if (!parse) return { ok: false, reason: 'badresponse' };
+  const parse = sent.value.parse;
 
   const today = localDateKey();
   const calls = cfg.callsDate === today ? cfg.callsToday + 1 : 1;
   await aiSave({ callsDate: today, callsToday: calls, lastError: null });
-  return { ok: true, parse };
+  return { ok: true, parse, provider: sent.provider, model: sent.model };
 }
 
 /* 5.3, applied to the inspo: every enum checked, the hex re-read locally, a
@@ -4541,6 +5818,7 @@ function labDistance(a, b) {
 }
 function colourSim(a, b) {
   if (!a || !b) return 0.3;
+  if (knowOn('perceptualColour')) return colourSimPerceptual(a, b);
   if (a.neutral && b.neutral) return clamp01(1 - Math.abs(a.L - b.L) / 100);
   if (a.neutral || b.neutral) return 0.65;
   return Math.max(0.1, 1 - labDistance(a, b) / 240);
@@ -4563,8 +5841,13 @@ function pieceSim(piece, item) {
   const sub = item.subcategory === piece.subcategory ? 1
     : (SUBS_BY_CATEGORY[item.category] && item.category === piece.category ? 0.55 : 0.15);
   const fit = fitSimFor(piece, item);
-  if (fit === null) return clamp01(0.65 * colour + 0.35 * sub);
-  return clamp01(0.50 * colour + 0.27 * sub + 0.23 * fit);
+  const base = fit === null ? clamp01(0.65 * colour + 0.35 * sub)
+    : clamp01(0.50 * colour + 0.27 * sub + 0.23 * fit);
+  if (knowOn('signatures') && item.sig && piece.sig) {
+    const shape = sigSim(item.sig, piece.sig);
+    if (shape != null) return clamp01(0.75 * base + 0.25 * shape);
+  }
+  return base;
 }
 
 function matchPiece(piece, closet) {
@@ -5403,7 +6686,7 @@ function parseRoute() {
   const head = parts[0] || 'closet';
   if (head === 'item' && parts[1]) return { name: 'item', id: decodeURIComponent(parts[1]), query };
   if (head === 'inspo' && parts[1]) return { name: 'inspoDetail', id: decodeURIComponent(parts[1]), query };
-  if (['today', 'closet', 'week', 'profile', 'settings', 'add', 'setup', 'inspo', 'mustbuy', 'stats', 'aitest'].includes(head)) {
+  if (['today', 'closet', 'week', 'profile', 'settings', 'add', 'setup', 'inspo', 'mustbuy', 'stats', 'aitest', 'providers'].includes(head)) {
     return { name: head, query };
   }
   return { name: 'closet', query };
@@ -5749,6 +7032,14 @@ VIEWS.item = function (route) {
         '<div class="detail-sub">' + esc(colourLabel(colour.name)) + ' · ' + esc(t('catOne.' + item.category)) + ' · ' + esc(wearLabel) + '</div>' +
 
         '<div class="affinity">' + esc(affinityLine(item)) + '</div>' +
+        (function () {
+          const dup = findDuplicate(item);
+          return dup ? '<div class="note note--warn">' + esc(t('item.dupWarn', { name: dup.item.name, d: dup.apart })) + '</div>' : '';
+        })() +
+        (item.quality && !item.quality.ok
+          ? '<div class="note note--warn">' + esc(t('item.photoWarn' + (item.quality.issue === 'dark' ? 'Dark' : item.quality.issue === 'bright' ? 'Bright' : 'Soft'))) + '</div>'
+          : '') +
+
         (item.avoid
           ? '<div class="note note--dashed"><strong>' + esc(t('learn.avoidTitle')) + '</strong><br>' +
               esc(t('learn.avoidBody')) + '</div>' +
@@ -5756,6 +7047,7 @@ VIEWS.item = function (route) {
           : '') +
         '<div class="btn-row">' +
           '<button class="btn btn--primary" type="button" data-worn>' + esc(t('item.wornToday')) + '</button>' +
+          '<button class="btn btn--ghost" type="button" data-build-around>' + esc(t('item.buildAround')) + '</button>' +
           (laundryExempt(item)
             ? '<button class="btn btn--ghost" type="button" disabled>' + esc(t('closet.noWash')) + '</button>'
             : '<button class="btn btn--ghost" type="button" data-laundry>' + esc(isDirty ? t('item.markClean') : t('item.markDirty')) + '</button>') +
@@ -5804,16 +7096,38 @@ VIEWS.item = function (route) {
 
   function mount() {
     const section = $('#app .screen');
+    (async () => {
+      if (!sw('photoQuality') || item.quality || !item.image) return;
+      try {
+        const bmp = await loadBitmap(item.image);
+        const size = fitWithin(bmp.width || bmp.naturalWidth, bmp.height || bmp.naturalHeight, 96);
+        const c = document.createElement('canvas');
+        c.width = size.w; c.height = size.h;
+        c.getContext('2d').drawImage(bmp, 0, 0, size.w, size.h);
+        if (bmp.close) bmp.close();
+        const q = photoQualityOf(c);
+        if (q) { item.quality = q; await dbPutItem(item); render(); }
+      } catch (e) { /* a photo that will not read is not a fault worth a toast */ }
+    })();
+
     section.addEventListener('click', async e => {
       if (e.target.closest('[data-back]')) { goBack('#/closet'); return; }
 
+      if (e.target.closest('[data-build-around]')) {
+        await lockPiece(item.id, localDateKey());
+        aiTriedDate = null;
+        await refreshToday({ rebuild: true });
+        go('#/today');
+        toast(t('item.buildingAround', { name: item.name }));
+        return;
+      }
       if (e.target.closest('[data-worn]')) {
         item.wearCount = (item.wearCount || 0) + 1;
         item.lastWornAt = localDateKey();
         item.wearsSinceWash = (item.wearsSinceWash || 0) + 1;
         if (item.wearsSinceWash >= (item.wearsBeforeWash || 1)) {
-          item.status = 'laundry';
-          item.wearsSinceWash = 0;
+          if (sw('laundryReturn')) sendToLaundry(item, localDateKey());
+          else { item.status = 'laundry'; item.wearsSinceWash = 0; }
         }
         await persistItem(item);
         toast(t('item.wornToast', { n: item.wearCount }));
@@ -6695,6 +8009,108 @@ function handleImportFile(file) {
 }
 
 /* ---- Settings ---------------------------------------------------- */
+/* ---- Providers: one row per provider, its key, its state -------------
+   Keys are typed here and kept in IndexedDB on this device. Nothing in the
+   file contains one, and each key is sent only to the provider it belongs to. */
+function providerStateLine(id) {
+  const rec = aiProvState(id);
+  if (!aiKeyFor(id)) return t('prov.noKey');
+  if (aiProvCooling(rec)) return t('prov.cooling', { mins: aiProvCoolingFor(rec) });
+  if (rec && rec.lastError && rec.lastError.reason) return t('prov.lastFailed');
+  if (rec && rec.ok) return t('prov.working');
+  return t('prov.ready');
+}
+
+VIEWS.providers = function () {
+  const todayOutfit = state.outfitToday || (state.today && state.today.outfit) || null;
+  const answered = todayOutfit && todayOutfit.aiProvider ? (AI_PROVIDERS[todayOutfit.aiProvider] || {}).label || todayOutfit.aiProvider : '';
+  const cards = AI_CHAIN.map(id => {
+    const prov = AI_PROVIDERS[id];
+    const rec = aiProvState(id) || {};
+    const has = Boolean(aiKeyFor(id));
+    return '<div class="row-card" style="margin-block-end:10px">' +
+      '<div class="row" style="align-items:flex-start;padding-block:14px;flex-direction:column;gap:8px">' +
+        '<span class="row__label" style="display:block">' + esc(prov.label) +
+          '<br><span class="hint" style="margin:0">' + esc(providerStateLine(id)) + '</span>' +
+          (rec.ok || rec.fail ? '<br><span class="hint" style="margin:0">' + esc(t('prov.counts', { ok: rec.ok || 0, fail: rec.fail || 0, ms: rec.lastMs || 0 })) + '</span>' : '') +
+          (has ? '<br><span class="hint" style="margin:0">' + esc(t('prov.usedToday', { used: aiProvUsedToday(id), cap: aiProvCap(id) })) + '</span>' : '') +
+        '</span>' +
+        '<input class="textin" id="key_' + id + '" type="password" autocomplete="off" spellcheck="false" ' +
+          'placeholder="' + esc(has ? t('prov.replace') : t('prov.placeholder')) + '" style="font-size:14px">' +
+        '<span style="display:flex;gap:8px">' +
+          '<button class="btn btn--sm btn--primary" type="button" data-key-save="' + id + '">' + esc(t('common.save')) + '</button>' +
+          (has ? '<button class="btn btn--sm btn--ghost" type="button" data-key-test="' + id + '">' + esc(t('ai.test')) + '</button>' : '') +
+          (has ? '<button class="btn btn--sm btn--ghost" type="button" data-key-remove="' + id + '">' + esc(t('ai.remove')) + '</button>' : '') +
+        '</span>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  const html =
+    '<section class="screen"><div class="wrap">' +
+      '<div class="page-head"><h1 class="page-title">' + esc(t('prov.title')) + '</h1></div>' +
+      '<p class="note">' + esc(t('prov.intro')) + '</p>' +
+      '<p class="note">' + esc(answered ? t('prov.answered', { provider: answered }) : t('prov.notAnswered')) + '</p>' +
+      '<div class="row-card" style="margin-block-end:14px">' +
+        '<button class="row" type="button" data-sheet-mode><span class="row__label">' + esc(t('prov.photos')) +
+          '<br><span class="hint" style="margin:0">' + esc(t('prov.photosHint')) + '</span></span>' +
+          '<span class="row__value">' + esc(aiSheetModeLabel()) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
+      '</div>' +
+      cards +
+    '</div></section>';
+  function mount() {
+    const section = $('#app .screen');
+    section.addEventListener('click', async e => {
+      const save = e.target.closest('[data-key-save]');
+      if (save) {
+        const id = save.dataset.keySave;
+        const input = $('#key_' + id);
+        const typed = (input && input.value || '').trim();
+        if (!typed) { toast(t('prov.empty'), { plain: true }); return; }
+        const keys = Object.assign({}, aiKeys());
+        keys[id] = typed;
+        await aiSave({ keys });
+        const rec = aiProvState(id);
+        if (rec) await aiProvSaveRecord(Object.assign({}, rec, { cooldownUntil: null, lastError: null }));
+        input.value = '';
+        toast(t('common.saved'));
+        render();
+        return;
+      }
+      const testBtn = e.target.closest('[data-key-test]');
+      if (testBtn) {
+        const tid = testBtn.dataset.keyTest;
+        testBtn.setAttribute('disabled', '');
+        const tres = await testProviderKey(tid);
+        render();
+        toast(tres.ok ? t('prov.testOk') : aiErrorText(tres.error), { plain: !tres.ok, ms: 6000 });
+        return;
+      }
+      if (e.target.closest('[data-sheet-mode]')) {
+        const order = ['auto', 'always', 'never'];
+        const nowMode = aiSettings().sheetMode || AI_SHEET_MODE;
+        await aiSave({ sheetMode: order[(order.indexOf(nowMode) + 1) % order.length] });
+        render();
+        return;
+      }
+      const remove = e.target.closest('[data-key-remove]');
+      if (remove) {
+        const id = remove.dataset.keyRemove;
+        const keys = Object.assign({}, aiKeys());
+        keys[id] = '';
+        await aiSave({ keys });
+        render();
+      }
+    });
+  }
+  return { html, mount };
+};
+
+async function aiProvSaveRecord(rec) {
+  state.aiProv[rec.id] = rec;
+  try { await dbPutRecord('aiprov', rec); } catch (e) { }
+  return rec;
+}
+
 VIEWS.settings = function () {
   const theme = state.settings.theme || 'system';
   const count = state.items.length;
@@ -6726,20 +8142,31 @@ VIEWS.settings = function () {
           '<button class="row" type="button" data-hour><span class="row__label">' + esc(t('settings.leavingHour')) + '<br><span class="hint" style="margin:0">' + esc(t('settings.leavingHourSub')) + '</span></span><span class="row__value">' + esc(state.settings.leaveByHour) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
         '</div>' +
 
+        '<div class="section-label">' + esc(t('sw.title')) + '</div>' +
+        '<div class="row-card" style="margin-block-end:14px">' +
+          SWITCH_LIST.map(k => '<button class="row" type="button" data-sw="' + k + '"><span class="row__label">' + esc(t('sw.' + k)) +
+            '</span><span class="row__value">' + esc(sw(k) ? t('know.on') : t('know.off')) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>').join('') +
+        '</div>' +
+        '<div class="section-label">' + esc(t('settings.weekSection')) + '</div>' +
+        '<div class="row-card" style="margin-block-end:14px">' +
+          '<button class="row" type="button" data-weekstart><span class="row__label">' + esc(t('settings.weekStartOn')) +
+            '<br><span class="hint" style="margin:0">' + esc(weekStartHint()) + '</span>' +
+            '</span><span class="row__value">' + esc(weekStartLabel()) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
+        '</div>' +
+        '<div class="section-label">' + esc(t('know.title')) + '</div>' +
+        '<div class="row-card" style="margin-block-end:14px">' +
+          '<button class="row" type="button" data-know="perceptualColour"><span class="row__label">' + esc(t('know.perceptual')) +
+            '<br><span class="hint" style="margin:0">' + esc(t('know.perceptualHint')) + '</span></span>' +
+            '<span class="row__value">' + esc(knowOn('perceptualColour') ? t('know.on') : t('know.off')) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
+          '<button class="row" type="button" data-know="signatures"><span class="row__label">' + esc(t('know.signatures')) +
+            '<br><span class="hint" style="margin:0">' + esc(t('know.signaturesHint')) + '</span></span>' +
+            '<span class="row__value">' + esc(knowOn('signatures') ? t('know.on') : t('know.off')) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
+        '</div>' +
         '<div class="section-label">' + esc(t('ai.section')) + '</div>' +
         '<div class="row-card">' +
           '<div class="row" style="align-items:flex-start;padding-block:14px">' +
             '<span class="row__label">' +
               '<span style="display:block;font-size:13px;color:var(--muted);line-height:1.5">' + esc(t('ai.intro')) + '</span>' +
-              '<input class="textin" id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="' + esc(t('ai.keyPlaceholder')) + '" value="' + esc(aiSettings().key ? '••••••••••••' : '') + '" style="margin-block-start:10px;font-size:14px">' +
-              '<button class="btn btn--sm btn--ghost" type="button" data-ai-model style="margin-block-start:8px">' +
-                esc(t('ai.modelLabel') + ': ' + (aiSettings().model || AI_DEFAULT_MODEL)) +
-              '</button>' +
-              '<span style="display:flex;gap:8px;margin-block-start:10px">' +
-                '<button class="btn btn--sm btn--primary" type="button" data-ai-save>' + esc(t('ai.save')) + '</button>' +
-                '<button class="btn btn--sm btn--ghost" type="button" data-ai-test>' + esc(t('ai.test')) + '</button>' +
-                (aiSettings().key ? '<button class="btn btn--sm btn--ghost" type="button" data-ai-remove>' + esc(t('ai.remove')) + '</button>' : '') +
-              '</span>' +
               '<span class="hint" id="aiStatus" style="display:block;margin-block-start:8px">' +
                 esc(aiStatusLine()) +
               '</span>' +
@@ -6747,6 +8174,10 @@ VIEWS.settings = function () {
           '</div>' +
         '</div>' +
 
+        '<div class="row-card" style="margin-block-end:14px"><button class="row" type="button" data-providers><span class="row__label">' + esc(t('prov.title')) +
+          '<br><span class="hint" style="margin:0">' + esc(aiKeyedProviders().length
+            ? aiKeyedProviders().map(id => (AI_PROVIDERS[id] || {}).label || id).join(', ')
+            : t('prov.noKey')) + '</span></span><span class="row__chev">' + ICONS.chev + '</span></button></div>' +
         '<div class="section-label">' + esc(t('settings.backup')) + '</div>' +
         '<div class="row-card">' +
           '<button class="row" type="button" data-export><span class="row__label">' + esc(t('settings.export')) + '<br><span class="hint" style="margin:0">' + esc(t('settings.exportSub', { items: itemsLabel(count), size: fmtBytes(size) })) + '</span></span><span class="row__chev">' + ICONS.chev + '</span></button>' +
@@ -6784,11 +8215,43 @@ VIEWS.settings = function () {
       try { await dbPutSettings(state.settings); } catch (err) { /* theme still applies for this session */ }
     });
 
-    section.addEventListener('click', e => {
+    section.addEventListener('click', async e => {
       if (e.target.closest('[data-back]')) { goBack('#/profile'); return; }
 
       if (e.target.closest('[data-measure]')) { go('#/setup'); return; }
 
+      const swBtn = e.target.closest('[data-sw]');
+      if (swBtn) {
+        const key = swBtn.dataset.sw;
+        const st = Object.assign({}, (state.settings.switches || {}));
+        st[key] = !sw(key);
+        state.settings.switches = st;
+        await dbPutSettings(state.settings);
+        render();
+        return;
+      }
+      if (e.target.closest('[data-weekstart]')) {
+        /* Four honest choices, in the order most people think of them. Null is
+           the rolling week the app used before this setting existed. */
+        const order = [null, 1, 6, 0];
+        const cur = weekStartDay();
+        const at = order.findIndex(v => v === cur);
+        state.settings.weekStartDay = order[(at + 1) % order.length];
+        await dbPutSettings(state.settings);
+        render();
+        return;
+      }
+      const knowBtn = e.target.closest('[data-know]');
+      if (knowBtn) {
+        const piece = knowBtn.dataset.know;
+        const k = Object.assign({ perceptualColour: true, signatures: true }, (state.settings.knowledge || {}));
+        k[piece] = k[piece] === false;
+        state.settings.knowledge = k;
+        await dbPutSettings(state.settings);
+        render();
+        return;
+      }
+      if (e.target.closest('[data-providers]')) { go('#/providers'); return; }
       if (e.target.closest('[data-ai-save]')) {
         const input = $('#aiKey');
         const value = (input.value || '').trim();
@@ -7253,6 +8716,12 @@ VIEWS.today = function () {
         ? '<div class="note">' + esc(t('today.aiLine', { n: outfit.aiImages || 0, tokens: outfit.aiTokens || 0 })) + ' ' +
             esc(t('today.aiMode' + (outfit.aiMode === 'look' ? 'Look' : outfit.aiMode === 'restyle' ? 'Restyle' : 'Style'))) + '</div>'
         : '') +
+      (lockedIdsFor(localDateKey()).length
+        ? '<div class="note">' + esc(t('today.locked', { pieces: lockedIdsFor(localDateKey()).map(id => {
+            const it = state.items.find(x => x.id === id);
+            return it ? it.name : id;
+          }).join(', ') })) + ' <button class="btn btn--sm btn--ghost" type="button" data-unlock-all>' + esc(t('today.unlock')) + '</button></div>'
+        : '') +
       (today.aiFail
         ? '<div class="note note--warn">' + esc(t('today.aiFailed' + (
             today.aiFail === 'offline' ? 'Offline' : today.aiFail === 'budget' ? 'Budget' :
@@ -7304,6 +8773,14 @@ VIEWS.today = function () {
   function mount() {
     const section = $('#app .screen');
     section.addEventListener('click', async e => {
+      if (e.target.closest('[data-unlock-all]')) {
+        state.settings.pieceLock = { date: localDateKey(), ids: [] };
+        await dbPutSettings(state.settings);
+        aiTriedDate = null;
+        await refreshToday({ rebuild: true });
+        render();
+        return;
+      }
       if (e.target.closest('[data-wear-look]')) {
         const prop = lookProposal();
         if (prop) await wearProposal(prop);
@@ -7704,12 +9181,14 @@ async function refreshToday(extra) {
 
   /* The AI chooses, once per day, when there is a key. The rules outfit above
      is what he wears if it fails, and the card says which happened. */
-  if (aiTriedDate !== today && !built.outfit.wornAt && aiSettings().key) {
+  if (aiTriedDate !== today && !built.outfit.wornAt && aiAnyKey()) {
     aiTriedDate = today;
     const ctxAi = todayContext(extra);
     const ai = await aiPickOutfit(ctxAi);
     if (ai.ok && ai.outfits.length) {
       const rec = aiOutfitRecord(ai.outfits[0], ctxAi, 0, ai.tokens, ai.outfits[0].mode);
+      rec.aiProvider = ai.provider || null;
+      rec.aiModel = ai.model || null;
       rec.aiPool = ai.outfits;
       rec.aiImages = ai.images || null;
       await saveOutfit(rec);
@@ -7892,11 +9371,41 @@ VIEWS.setup = function () {
 /* ------------------------------------------------------------------
    Week: seven days, planned in one go, changeable one day at a time.
    ------------------------------------------------------------------ */
+/* His week, if he set one. Null means the rolling seven days that start today,
+   which is what the app did before there was a setting. */
+function weekStartDay() {
+  const v = (state.settings || {}).weekStartDay;
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return (isFinite(n) && n >= 0 && n <= 6) ? n : null;
+}
+const WEEKDAY_KEY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function weekStartLabel() {
+  const n = weekStartDay();
+  if (n === null) return t('settings.weekStartToday');
+  return t('settings.weekStart' + WEEKDAY_KEY[n]);
+}
+/* The value is one word; the line under the label says what that means for
+   the seven days he sees. */
+function weekStartHint() {
+  const n = weekStartDay();
+  if (n === null) return t('settings.weekStartHintRolling');
+  return t('settings.weekStartHint', {
+    from: t('settings.weekStart' + WEEKDAY_KEY[n]),
+    to: t('settings.weekStart' + WEEKDAY_KEY[(n + 6) % 7])
+  });
+}
 function nextDays(n) {
   const out = [];
   const base = new Date();
+  const ws = (n === 7 && (typeof sw !== 'function' || sw('weekStart'))) ? weekStartDay() : null;
+  let start = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+  if (ws !== null) {
+    const back = (start.getDay() - ws + 7) % 7;
+    start = new Date(start.getFullYear(), start.getMonth(), start.getDate() - back);
+  }
   for (let i = 0; i < n; i++) {
-    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     out.push(localDateKey(d));
   }
   return out;
@@ -7930,6 +9439,7 @@ function contextForDay(date) {
   const w = weatherForDay(date, state.settings.leaveByHour || '09:00');
   return Object.assign({}, base, {
     today: date,
+    locked: lockedIdsFor(date),
     tempKnown: Boolean(w),
     tempC: w ? w.tempC : 22,
     condition: w ? w.condition : 'sunny',
@@ -8005,7 +9515,43 @@ function weekLaundryMap() {
 }
 
 async function planWeek() {
-  const dates = nextDays(7);
+  /* A week that starts on his own day begins with days already gone. They are
+     shown, because that is what his week looks like, but they are not planned. */
+  const today = localDateKey();
+  const dates = nextDays(7).filter(d => d >= today);
+
+  /* One call for the week when there is a key. Whatever it does not supply, or
+     supplies in a way the app's own simulation cannot accept, is left to the
+     engine below, so a bad answer costs nothing. */
+  let aiWeek = null;
+  if (aiAnyKey()) {
+    try { aiWeek = await aiPlanWeek(dates); } catch (e) { aiWeek = { ok: false, reason: 'error' }; }
+  }
+
+  /* One rule for the whole week. A day counts as the AI's only if it survives
+     the same forward laundry pass the screen draws its warning from, and that
+     pass walks the engine's days too, because an engine day can use up the
+     piece a later AI day is standing in. A day the pass would flag is pulled
+     and rebuilt by the engine, and it then counts as rebuilt on the screen. */
+  const demoted = new Set();
+  let pass = { planned: [], built: 0, failed: 0, relaxedDays: 0 };
+  for (let round = 0; round < 4; round++) {
+    pass = await planWeekPass(dates, aiWeek, demoted);
+    await loadWeek();
+    const map = weekLaundryMap();
+    const conflicts = dates.filter(d => (map[d] || 0) > 0 &&
+      state.weekOutfits[d] && state.weekOutfits[d].source === 'aiWeek');
+    if (!conflicts.length) break;
+    conflicts.forEach(d => demoted.add(d));
+  }
+  const planned = pass.planned;
+  const distinct = new Set(planned.map(o => o.itemIds.slice().sort().join('|'))).size;
+  return { built: pass.built, failed: pass.failed, relaxedDays: pass.relaxedDays, distinct, asked: dates.length };
+}
+
+/* One forward build of the seven days: the model's day where it supplied one
+   the app accepted, the engine everywhere else. */
+async function planWeekPass(dates, aiWeek, demoted) {
   const sim = simulateWeek();
   const planned = [];
   const usedTops = new Set();        // the week rule: a top is used once
@@ -8025,20 +9571,67 @@ async function planWeek() {
     ctx.recentOutfits = (state.recentOutfits || []).concat(planned);
     ctx.exclude = planned.map(o => o.itemIds);
 
+    const aiDay = aiWeek && aiWeek.ok && !demoted.has(date) ? aiWeek.days[date] : null;
+    if (aiDay) {
+      const aiRecord = {
+        id: 'of_' + date,
+        date,
+        itemIds: aiDay.items.map(i => i.id),
+        occasion: ctx.occasion,
+        source: 'aiWeek',
+        aiMode: aiDay.mode || 'style',
+        aiTokens: aiWeek.tokens || null,
+        aiProvider: aiWeek.provider || null,
+        aiModel: aiWeek.model || null,
+        reason: aiDay.reason,
+        steps: [],
+        tip: aiDay.styling,
+        weather: ctx.tempKnown ? { tempC: ctx.tempC, condition: ctx.condition, confirmed: true } : null,
+        seed: date,
+        rejected: [],
+        builtAt: new Date().toISOString()
+      };
+      await dbPutRecord('outfits', aiRecord);
+      aiDay.items.forEach(it => {
+        const live = state.items.find(x => x.id === it.id);
+        if (!live || isAccessory(live)) return;
+        if (live.category === 'top' || live.category === 'dress') usedTops.add(live.id);
+        if (live.category === 'shoes') usedShoes.add(live.id);
+      });
+      planned.push(aiRecord);
+      consumeDay(sim, aiRecord, date);
+      built++;
+      continue;
+    }
+
     /* The closet with this week's tops and shoes taken out, so day four cannot
        print the outfit from day one. Accessories are never taken out. */
     const pool = sim.filter(i => isAccessory(i) || (!usedTops.has(i.id) && !usedShoes.has(i.id)));
-    let result = assemble(pool, ctx, state.profile);
-    let relaxed = false;
-    if (result.error) {
-      result = assemble(sim, Object.assign({}, ctx, { exclude: planned.map(o => o.itemIds) }), state.profile);
-      relaxed = !result.error;
-    }
-    if (result.error) {
-      result = assemble(sim, Object.assign({}, ctx, { exclude: planned.map(o => o.itemIds), window: 0, shoeWindow: 0 }), state.profile);
-      relaxed = !result.error;
+    /* The ladder the rest of the app uses: give up the taste rules before
+       giving up the pieces. A day built from garments nothing has worn this
+       week beats a day that repeats one, so every unused-only attempt runs
+       first, and a repeat is the last resort when the closet genuinely runs
+       out. `repeated` is what the row explains. */
+    const exclude = planned.map(o => o.itemIds);
+    const steps = [
+      { ctx: {}, pool },
+      { ctx: { window: 0, shoeWindow: 0 }, pool },
+      { ctx: { window: 0, shoeWindow: 0, tolerance: 99 }, pool },
+      { ctx: { window: 0, shoeWindow: 0, tolerance: 99, warmthRelax: true }, pool },
+      { ctx: { window: 0, shoeWindow: 0, tolerance: 99 }, pool: sim, repeat: true },
+      { ctx: { window: 0, shoeWindow: 0, tolerance: 99, warmthRelax: true }, pool: sim, repeat: true }
+    ];
+    let result = { error: 'noCandidate' }, repeated = false, relaxedRules = false;
+    for (const step of steps) {
+      const tried = assemble(step.pool, Object.assign({}, ctx, step.ctx, { exclude }), state.profile);
+      if (tried.error) continue;
+      result = tried;
+      repeated = Boolean(step.repeat);
+      relaxedRules = Object.keys(step.ctx).length > 0;
+      break;
     }
     if (result.error) { failed++; continue; }
+    const relaxed = repeated;
 
     const copy = explain(result.items, result, ctx);
     const outfit = {
@@ -8056,6 +9649,13 @@ async function planWeek() {
       seed: date,
       rejected: [],
       relaxed,
+      repeated,
+      relaxedRules,
+      /* The row explains itself when the model did offer a day here and the
+         engine had to build it instead: either the repair pass pulled it or the
+         laundry pass did. */
+      rebuilt: (demoted.has(date) ||
+        (aiWeek && aiWeek.ok && (aiWeek.repaired || []).indexOf(date) >= 0)) || undefined,
       builtAt: new Date().toISOString()
     };
     await dbPutRecord('outfits', outfit);
@@ -8069,9 +9669,7 @@ async function planWeek() {
     if (relaxed) relaxedDays++;
     built++;
   }
-  await loadWeek();
-  const distinct = new Set(planned.map(o => o.itemIds.slice().sort().join('|'))).size;
-  return { built, failed, relaxedDays, distinct, asked: dates.length };
+  return { planned, built, failed, relaxedDays };
 }
 
 /* One day, rebuilt: the rest of the week is untouched. */
@@ -8124,24 +9722,78 @@ function swapCandidates(date, outfit, category) {
   return scored.slice(0, 3);
 }
 
-function weekRow(date, laundryMap) {
+/* Which pieces a day repeats from an earlier day of the same week: the only
+   claim the row can prove, so it is the only one it makes. */
+function weekRepeats() {
+  const dates = nextDays(7);
+  const seen = new Set();
+  const out = {};
+  dates.forEach(date => {
+    const outfit = state.weekOutfits && state.weekOutfits[date];
+    if (!outfit) return;
+    const ids = (outfit.itemIds || []).filter(id => seen.has(id));
+    if (ids.length) out[date] = ids;
+    (outfit.itemIds || []).forEach(id => seen.add(id));
+  });
+  return out;
+}
+
+function repeatPieces(ids) {
+  return (ids || []).map(id => {
+    const it = state.items.find(i => i.id === id);
+    return it ? noun(it) : '';
+  }).filter(Boolean).join(', ');
+}
+
+/* Trousers, coats and the rest are meant to be worn more than once in a week,
+   so only the pieces the week rule protects count as a repeat worth naming: a
+   top, a dress, a pair of shoes. */
+function repeatedProtected(ids) {
+  return (ids || []).filter(id => {
+    const it = state.items.find(i => i.id === id);
+    return it && (it.category === 'top' || it.category === 'dress' || it.category === 'shoes');
+  });
+}
+
+/* What the row says under the clothes, in his terms: what was in the wash, what
+   the AI had planned and could not keep, and what had to be repeated because
+   nothing clean was left. The model's own days say nothing here; the line above
+   the week already says how many of the seven are the AI's. */
+function weekDayNote(outfit, date, laundryMap, repeatMap) {
+  if (!outfit) return '';
+  const laundry = (laundryMap && laundryMap[date]) || 0;
+  if (laundry) return t(laundry === 1 ? 'week.laundrySoonOne' : 'week.laundrySoon', { n: laundry });
+  if (outfit.source === 'aiWeek') return '';
+  const pieces = repeatPieces(repeatedProtected((repeatMap && repeatMap[date]) || []));
+  if (outfit.rebuilt) return pieces
+    ? t('week.rebuiltRepeat', { piece: pieces })
+    : t('week.rebuiltClean');
+  if (outfit.repeated) return pieces
+    ? t('week.repeatsPiece', { piece: pieces })
+    : t('week.repeatsPieceAny');
+  return '';
+}
+
+function weekRow(date, laundryMap, repeatMap) {
   const outfit = state.weekOutfits && state.weekOutfits[date];
+  /* A day that has gone is shown, because that is what his week looks like,
+     but it is not something to plan and it is not a day nothing fits. */
+  const past = date < localDateKey();
   const items = outfit ? (outfit.itemIds || []).map(id => state.items.find(i => i.id === id)).filter(Boolean) : [];
   const WIDTH = { top: 16, bottom: 13, dress: 15, outer: 16, shoes: 17, accessory: 9 };
   const thumbs = items.slice(0, 5).map(i =>
     '<span class="wk__piece" style="background:' + esc((i.colour && i.colour.hex) || '#8A8A88') +
     ';width:' + (WIDTH[i.category] || 14) + 'px"></span>').join('');
-  const laundry = outfit ? ((laundryMap && laundryMap[date]) || 0) : 0;
-  const note = laundry ? t(laundry === 1 ? 'week.laundrySoonOne' : 'week.laundrySoon', { n: laundry }) : (outfit && outfit.relaxed ? t('week.repeats') : '');
+  const note = weekDayNote(outfit, date, laundryMap, repeatMap);
   return '<button class="wk__row" type="button" data-day="' + date + '">' +
     '<span class="wk__date"><b>' + esc(dayLabel(date)) + '</b><span>' + esc(dayNumber(date)) + '</span></span>' +
     '<span class="wk__mid">' +
       (outfit
         ? '<span class="wk__pieces">' + thumbs + '</span>'
-        : '<span class="wk__empty">' + esc(t('week.noFit')) + '</span>') +
-      (note ? '<span class="wk__warn">' + esc(note) + '</span>' : '') +
+        : '<span class="wk__empty">' + esc(t(past ? 'week.pastDay' : 'week.noFit')) + '</span>') +
     '</span>' +
     '<span class="wk__chev">' + ICONS.chev + '</span>' +
+    (note ? '<span class="wk__warn">' + esc(note) + '</span>' : '') +
   '</button>';
 }
 
@@ -8161,6 +9813,7 @@ VIEWS.week = function () {
   const dates = nextDays(7);
   const planned = dates.filter(d => state.weekOutfits && state.weekOutfits[d]).length;
   const laundryMap = weekLaundryMap();
+  const repeatMap = weekRepeats();
   const html =
     '<section class="screen"><div class="wrap">' +
       '<div class="page-head"><h1 class="page-title">' + esc(t('week.title')) + '</h1>' +
@@ -8169,7 +9822,20 @@ VIEWS.week = function () {
         ? '<button class="btn btn--primary" type="button" data-plan>' + esc(planned ? t('week.replan') : t('week.plan')) + '</button>'
         : '') +
       (planned === 0 ? '<p class="note">' + esc(t('week.emptyBody')) + '</p>' : '') +
-      '<div class="wk">' + dates.map(d => weekRow(d, laundryMap)).join('') + '</div>' +
+      (function () {
+        /* A week that is half the model's work and half the engine's must not
+           present itself as the AI's plan. */
+        const list = dates.map(d => state.weekOutfits && state.weekOutfits[d]).filter(Boolean);
+        const aiDays = list.filter(o => o.source === 'aiWeek').length;
+        const rebuilt = list.filter(o => o.source === 'weekPlan').length;
+        if (!aiDays) return '';
+        const tokens = (list.filter(o => o.source === 'aiWeek' && o.aiTokens)[0] || {}).aiTokens;
+        return '<div class="note">' + esc((rebuilt
+          ? t('week.aiPlannedRepaired', { n: rebuilt, days: aiDays })
+          : t('week.aiPlanned', { days: aiDays })) +
+          (tokens ? ' ' + t('week.aiTokens', { tokens }) : '')) + '</div>';
+      })() +
+      '<div class="wk">' + dates.map(d => weekRow(d, laundryMap, repeatMap)).join('') + '</div>' +
     '</div></section>';
 
   function mount() {
@@ -8197,8 +9863,10 @@ VIEWS.week = function () {
 function openDay(date) {
   const outfit = state.weekOutfits && state.weekOutfits[date];
   const items = outfit ? (outfit.itemIds || []).map(id => state.items.find(i => i.id === id)).filter(Boolean) : [];
+  const note = weekDayNote(outfit, date, weekLaundryMap(), weekRepeats());
+  const noteHtml = note ? '<p class="sheet__body">' + esc(note) + '</p>' : '';
   const content = items.length
-    ? '<div class="fitrow" style="margin-block:4px 10px">' + items.map((i, slotIndex) =>
+    ? noteHtml + '<div class="fitrow" style="margin-block:4px 10px">' + items.map((i, slotIndex) =>
         '<div class="fitrow__slot">' + silhouette(i.category, (i.colour && i.colour.hex) || '#8A8A88', i.subcategory, i.name, slotIndex) + '</div>').join('') + '</div>' +
       items.map(i => '<button class="sheet__opt" type="button" data-swap="' + esc(i.category) + '">' +
         '<span>' + esc(i.name) + '</span><span class="tick" style="color:var(--muted);font-size:12px">' + esc(t('week.swap', { piece: noun(i) })) + '</span></button>').join('')
@@ -9059,9 +10727,85 @@ function thumbStyle(url, box) {
   return 'background-image:url(' + url + ');background-size:' + (100 / w).toFixed(1) + '% ' + (100 / h).toFixed(1) + '%;background-position:' + px.toFixed(1) + '% ' + py.toFixed(1) + '%';
 }
 
+/* The gap sheet: the piece in the look it came from, and what he can do about
+   it. Bought, Dismiss and pin all live here, one tap each, and every one of
+   them writes to settings so the list survives a reload. */
+function openGapSheet(want) {
+  const acts = (typeof sw !== 'function') || sw('mustBuyActions');
+  const m = mustBuyState();
+  const pinned = m.pinned.indexOf(want.key) >= 0;
+  const body = [];
+  if (want.photoLook) {
+    const url = inspoUrl(want.photoLook);
+    const box = pieceBoxIn(want.photoLook, want.key);
+    const mark = box
+      ? '<span style="position:absolute;left:' + (box.x * 100).toFixed(1) + '%;top:' + (box.y * 100).toFixed(1) +
+        '%;width:' + (box.w * 100).toFixed(1) + '%;height:' + (box.h * 100).toFixed(1) +
+        '%;border:2px solid #fff;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.28)"></span>'
+      : '';
+    body.push('<div style="position:relative;overflow:hidden;border-radius:12px;line-height:0;max-height:38vh">' +
+      '<img src="' + url + '" alt="" style="width:100%;display:block;max-height:38vh;object-fit:cover;object-position:center">' + mark + '</div>');
+    body.push('<p class="hint" style="margin-block-start:10px">' +
+      esc(t('today.proposal.inLook', { name: inspoTitle(want.photoLook) })) + '</p>');
+  }
+  if (pinned) body.push('<p class="hint">' + esc(t('inspo.pinnedTag')) + '</p>');
+  const actions = [];
+  if (acts) {
+    actions.push({ label: t('inspo.bought'), kind: 'primary', onClick: async () => {
+      await mustBuyMark(want.key, 'bought');
+      closeSheet();
+      render();
+    } });
+    actions.push({ label: t('inspo.dismiss'), kind: 'ghost', onClick: async () => {
+      await mustBuyMark(want.key, 'dismissed');
+      closeSheet();
+      render();
+    } });
+    actions.push({ label: pinned ? t('inspo.unpin') : t('inspo.pin'), kind: 'ghost', onClick: async () => {
+      await mustBuyMark(want.key, pinned ? 'unpin' : 'pin');
+      closeSheet();
+      render();
+    } });
+  }
+  actions.push({ label: t('today.proposal.addPiece'), kind: acts ? 'ghost' : 'primary', onClick: () => {
+    prefillDraftFromGap(want.piece); go('#/add');
+  } });
+  if (want.photoLook) {
+    actions.push({ label: t('today.proposal.openLook'), kind: 'ghost', onClick: () => { go('#/inspo/' + encodeURIComponent(want.photoLook.id)); } });
+  }
+  openSheet({
+    title: colourLabel(want.piece.colour.name) + ' ' + pieceNoun(want.piece),
+    body: body.join(''),
+    actions
+  });
+}
+
+/* His verdicts on the buy list: bought, dismissed, and pinned to the top. Kept
+   in settings, so they survive a reload and show up in the export with
+   everything else. A dismissed gap is not deleted: the looks that ask for it
+   are still there, and putting it back costs one tap. */
+function mustBuyState() {
+  const st = state.settings || (state.settings = {});
+  const m = st.mustBuy && typeof st.mustBuy === 'object' ? st.mustBuy : {};
+  m.bought = (m.bought && typeof m.bought === 'object') ? m.bought : {};
+  m.dismissed = (m.dismissed && typeof m.dismissed === 'object') ? m.dismissed : {};
+  m.pinned = Array.isArray(m.pinned) ? m.pinned : [];
+  st.mustBuy = m;
+  return m;
+}
+async function mustBuyMark(key, what) {
+  const m = mustBuyState();
+  if (what === 'bought') m.bought[key] = localDateKey();
+  if (what === 'dismissed') m.dismissed[key] = localDateKey();
+  if (what === 'restore') { delete m.bought[key]; delete m.dismissed[key]; }
+  if (what === 'pin') { m.pinned = [key].concat(m.pinned.filter(k => k !== key)); }
+  if (what === 'unpin') { m.pinned = m.pinned.filter(k => k !== key); }
+  await dbPutSettings(state.settings);
+}
+
 function mustBuyList() {
   const looks = (state.inspos || []).filter(i => i.image);
-  return inspoWants().map(row => {
+  const rows = inspoWants().map(row => {
     const finishes = row.inspoIds
       .map(id => looks.find(i => i.id === id))
       .filter(l => l && lookCompleteWith(l, row.piece))
@@ -9086,7 +10830,17 @@ function mustBuyList() {
       why: slotCovered(row.piece) ? null : slotWhy(row.piece, slotNearest(row.piece)),
       photoLook: bestLook
     });
-  }).sort((a, b) =>
+  });
+  const act = (typeof sw !== 'function') || sw('mustBuyActions');
+  const m = act ? mustBuyState() : { bought: {}, dismissed: {}, pinned: [] };
+  const live = act ? rows.filter(r => !m.bought[r.key] && !m.dismissed[r.key]) : rows;
+  const pinAt = key => (act ? m.pinned.indexOf(key) : -1);
+  return live.map(r => Object.assign({}, r, {
+    pinned: pinAt(r.key) >= 0,
+    boughtOn: act ? (m.bought[r.key] || null) : null
+  })).sort((a, b) =>
+    ((pinAt(b.key) >= 0) - (pinAt(a.key) >= 0)) ||
+    (pinAt(a.key) >= 0 && pinAt(b.key) >= 0 ? pinAt(a.key) - pinAt(b.key) : 0) ||
     (b.count - a.count) || (b.completeCount - a.completeCount) || String(a.key).localeCompare(String(b.key)));
 }
 
@@ -9100,7 +10854,7 @@ const AI_MANUAL_QUIET_MS = 15000;
 function aiReadsLeft() {
   const cfg = aiSettings();
   const used = cfg.callsDate === localDateKey() ? (cfg.callsToday || 0) : 0;
-  return Math.max(0, AI_DAILY_CAP - used);
+  return Math.max(0, aiAnyCap() - used);
 }
 
 function inspoProgress() {
@@ -9233,6 +10987,7 @@ VIEWS.mustbuy = function () {
         '</span>' +
         '<span class="hint" style="margin:0;display:block">' + esc(completeLine) + '</span>' +
         '<span class="hint" style="margin:0;display:block">' + esc(slotLine) + '</span>' +
+        (g.pinned ? '<span class="hint" style="margin:0;display:block">' + esc(t('inspo.pinnedTag')) + '</span>' : '') +
       '</span>' +
       '<span class="row__chev">' + ICONS.chev + '</span>' +
     '</button>';
@@ -9273,33 +11028,7 @@ VIEWS.mustbuy = function () {
         if (!row) return;
         const want = list.find(g => g.key === row.dataset.gap);
         if (!want) return;
-        /* The full look, large, so he can judge the piece in context before
-           he goes shopping for it. */
-        if (want.photoLook) {
-          const url = inspoUrl(want.photoLook);
-          const box = pieceBoxIn(want.photoLook, want.key);
-          const mark = box
-            ? '<span style="position:absolute;left:' + (box.x * 100).toFixed(1) + '%;top:' + (box.y * 100).toFixed(1) +
-              '%;width:' + (box.w * 100).toFixed(1) + '%;height:' + (box.h * 100).toFixed(1) +
-              '%;border:2px solid #fff;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.28)"></span>'
-            : '';
-          openSheet({
-            title: colourLabel(want.piece.colour.name) + ' ' + pieceNoun(want.piece),
-            body: '<div style="position:relative;overflow:hidden;border-radius:12px;line-height:0">' +
-                '<img src="' + url + '" alt="" style="width:100%;display:block">' + mark +
-              '</div>' +
-              '<p class="hint" style="margin-block-start:10px">' +
-                esc(t('today.proposal.inLook', { name: inspoTitle(want.photoLook) })) +
-              '</p>',
-            actions: [
-              { label: t('today.proposal.addPiece'), kind: 'primary', onClick: () => { prefillDraftFromGap(want.piece); go('#/add'); } },
-              { label: t('today.proposal.openLook'), kind: 'ghost', onClick: () => { go('#/inspo/' + encodeURIComponent(want.photoLook.id)); } }
-            ]
-          });
-          return;
-        }
-        prefillDraftFromGap(want.piece);
-        go('#/add');
+        openGapSheet(want);
       });
     }
   };
@@ -9807,6 +11536,7 @@ async function boot() {
     const saved = await dbGetSettings();
     if (saved) state.settings = Object.assign({}, DEFAULT_SETTINGS, saved);
     await normaliseAiModel();
+    await aiProvLoad();
     state.profile = await dbGetOne('profile', 'profile');
     state.items = await dbAllItems();
     state.items.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
@@ -9816,7 +11546,9 @@ async function boot() {
     state.wears = await dbAll('wears');
     await refreshToday();
     await loadWeek();
+    await autoReturnLaundry();
     state.ready = true;
+    signatureBackfill();
   } catch (err) {
     applyTheme();
     fatalScreen(t('add.dbFailed') + (err && err.message ? ' (' + err.message + ')' : ''));
