@@ -170,6 +170,7 @@ h1,h2,h3,p{margin:0}
   background:rgba(20,20,18,.66);color:#F3EFE7;box-shadow:0 1px 3px rgba(0,0,0,.22);
 }
 .card__act:active{transform:scale(.92)}
+.card__act--off{opacity:.28;pointer-events:none}
 .laundry-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block-start:10px}
 .laundry-hint{font-size:12px;color:var(--muted);flex:1 1 140px;min-width:0}
 .card__media{
@@ -181,7 +182,7 @@ h1,h2,h3,p{margin:0}
 .card__ph--sil{opacity:1;display:flex;align-items:center;justify-content:center;width:100%;height:100%}
 .card__ph--sil svg{width:46px;height:68px}
 .card__ph--sil svg path{stroke:var(--silhouette-line);stroke-width:.8}
-.card__name{font-size:13.5px;font-weight:600;letter-spacing:-.012em;margin-block-start:8px;padding-inline:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card__name{font-size:13.5px;font-weight:600;letter-spacing:-.012em;margin-block-start:8px;padding-inline:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;min-height:2.5em}
 .card__colour{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);padding-inline:4px;margin-block-start:1px;min-width:0}
 .card__colour i{width:8px;height:8px;border-radius:2px;flex:0 0 auto;border:1px solid rgba(128,128,128,.28)}
 .card__colour span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -657,6 +658,9 @@ const STRINGS_EN = {
     title: 'Closet',
     meta: '{items} items · {laundry} in laundry',
     metaOne: '1 item · {laundry} in laundry',
+    noWash: 'No wash',
+    noWashTitle: 'Never needs washing',
+    noWashBody: '{name} never goes in the laundry. Accessories are exempt; you can switch it on for this piece in its own screen.',
     metaZero: 'No items yet',
     itemCount: '{n} items',
     itemCountOne: '1 item',
@@ -712,6 +716,7 @@ const STRINGS_EN = {
     nameHint: 'Leave it empty to use the category.',
     wornToast: 'Wear count is now {n}',
     washEvery: 'Wears before the wash',
+    noWashNeeded: 'Not applicable: never washed',
     washEveryValue: '{n} wears',
     cost: 'Price',
     costAdd: 'Add',
@@ -851,11 +856,16 @@ const STRINGS_EN = {
     tomorrow: 'A new outfit arrives tomorrow morning.',
     coldGap: 'It is {temp}° and the warmest outfit your closet can make is about {have} of the {need} warmth this weather asks for. Add a coat, a knit or boots and I can build a proper one.',
     noWeather: 'No weather set, so this is built for a mild day. Tap the weather line and I will rebuild it.',
+    relaxRepeat: 'Nothing clean was left inside the usual repeat window, so this one repeats a piece you wore recently.',
+    relaxFormal: 'Nothing fitted the occasion closely enough, so this one is a little off the dress code.',
+    relaxWarmth: 'Nothing matched the weather exactly, so this one is a compromise on warmth. Check the note above.',
     fromInspo: 'Built from your inspo',
     fromInspoOpen: 'Open the look',
     closestLook: 'Closest look you saved',
+    savedLook: 'The look you saved',
     proposal: {
       instead: 'Instead of the {want}, your {have}.',
+      skip: 'Wear it without the {want}. It is in Must buy on its own.',
       missing: 'Instead of the {want}, you have nothing like it yet.',
       allOwned: 'Every piece of this look is already in your closet.',
       unread: 'This look has not been read yet, so the substitutions start once it is.',
@@ -1062,6 +1072,7 @@ const STRINGS_EN = {
     swapTitle: 'Swap the {piece}',
     pick: 'Pick a replacement',
     laundrySoon: '{n} pieces will be in the laundry by then',
+    laundrySoonOne: '1 piece will be in the laundry by then',
     repeats: 'repeats a piece',
     planned: '{n} days planned',
     today: 'Today',
@@ -1252,6 +1263,9 @@ const STRINGS_AR = {
     title: 'الدولاب',
     meta: '{items} قطعة · {laundry} في الغسيل',
     metaOne: 'قطعة واحدة · {laundry} في الغسيل',
+    noWash: 'مش بيتغسل',
+    noWashTitle: 'مش محتاج غسيل',
+    noWashBody: '{name} مش بيدخل الغسيل. الإكسسوارات معفية؛ تقدر تشغّلها للقطعة دي من شاشتها.',
     metaZero: 'مفيش قطع لسه',
     itemCount: '{n} قطعة',
     itemCount_Zero: 'مفيش قطع',
@@ -1457,8 +1471,10 @@ const STRINGS_AR = {
     fromInspo: 'مبنية من الإلهام بتاعك',
     fromInspoOpen: 'افتح اللوك',
     closestLook: 'أقرب لوك حفظته',
+    savedLook: 'اللوك اللي حفظته',
     proposal: {
       instead: 'بدل {want}، لبس {have} بتاعك.',
+      skip: 'البسها من غير {want}. موجودة لوحدها في لازم تشتري.',
       missing: 'بدل {want}، مفيش عندك حاجة زيها لسه.',
       allOwned: 'كل قطع اللوك ده موجودة في دولابك.',
       unread: 'اللوك ده لسه ما اتقراش، فالتبديل يبدأ لما يتقرا.',
@@ -1667,6 +1683,7 @@ const STRINGS_AR = {
     swapTitle: 'غيّر {piece}',
     pick: 'اختار بديل',
     laundrySoon: '{n} قطعة هتبقى في الغسيل قبل كده',
+    laundrySoonOne: 'قطعة واحدة هتبقى في الغسيل قبل كده',
     repeats: 'بيكرر قطعة',
     planned: '{n} يوم متخطط',
     planned_One: 'يوم واحد متخطط',
@@ -1929,6 +1946,14 @@ const COLOUR_AR = {
   Teal: 'تركواز', Navy: 'كحلي', Indigo: 'نيلي', Blue: 'أزرق', Purple: 'بنفسجي',
   Plum: 'برقوقي', Mauve: 'موف', Pink: 'وردي'
 };
+/* The read returns lower case names; the display capitalises the first letter
+   and the stored value is left exactly as the model gave it. */
+function displayName(name) {
+  const n = String(name || '');
+  if (!n) return '';
+  return n.charAt(0).toUpperCase() + n.slice(1);
+}
+
 function colourLabel(name) {
   if (!name) return '';
   return currentLang() === 'ar' ? (COLOUR_AR[name] || name) : name;
@@ -2944,19 +2969,24 @@ function explain(outfit, result, ctx) {
      real instruction for this outfit rather than filler. */
   const steps = [];
   const bands = buildBands(state.profile);
-  if (outer && ['overshirt', 'jacket', 'shirt', 'blazer'].includes(outer.subcategory)) {
+  /* Every rule below has to fit the actual garments. Rolling the sleeves of a
+     leather jacket is wrong, and opening the collar of a tee is nonsense. */
+  const leather = it => Boolean(it) && String(it.fabric || '').toLowerCase() === 'leather';
+  const sleeved = it => Boolean(it) && !['dress', 'shorts', 'bag', 'cap', 'belt', 'watch', 'bracelet', 'sunglasses', 'chain'].includes(it.subcategory) && !leather(it);
+  const collared = it => Boolean(it) && COLLARED.includes(it.subcategory) && !leather(it);
+  if (outer && ['overshirt', 'jacket', 'shirt', 'blazer'].includes(outer.subcategory) && sleeved(outer)) {
     steps.push(t('step.sleeves'));
   }
   if (outer) {
     steps.push(t('step.open', { piece: noun(outer) }));
   }
-  if (top && top.subcategory === 'knit') {
+  if (top && top.subcategory === 'knit' && sleeved(top)) {
     steps.push(t('step.knitSleeve'));
   }
   if (bands.waistBand === 'defined' && top && (COLLARED.includes(top.subcategory) || by.top.length > 1)) {
     steps.push(t('step.tuck'));
   }
-  if (outer && top && COLLARED.includes(top.subcategory)) {
+  if (outer && top && collared(top)) {
     steps.push(t('step.collar'));
   }
   if (by.top && by.top.length > 1) {
@@ -2983,7 +3013,7 @@ function explain(outfit, result, ctx) {
   /* A plain tee, trousers and shoes used to earn only two rules, so the screen
      showed two instructions or repeated the same generic one. These are real
      for that outfit, not filler. */
-  if (top && !outer && ['tee', 'shirt', 'polo'].includes(top.subcategory)) {
+  if (top && !outer && ['tee', 'shirt', 'polo'].includes(top.subcategory) && sleeved(top)) {
     steps.push(t('step.cuff'));
   }
   if (bottom && ['trousers', 'jeans', 'chinos'].includes(bottom.subcategory) && bands.legBand !== 'long') {
@@ -3271,6 +3301,7 @@ const AI_PROMPT = [
   'pattern: one of solid, stripe, check, print, texture',
   'formality: a number from 1 to 5 in half steps, where 1 is loungewear and 5 is formal',
   'warmth: a number from 0 to 10, where 0 is a vest and 10 is a heavy coat',
+  'name: a short human name for this piece, two or three words, like "black leather belt", "silver Casio watch", "indigo jeans", "navy fleece". Specific enough to tell two pieces of the same category and colour apart',
   'confidence: an object with a number from 0 to 1 for each of category, subcategory, colour, pattern, formality, warmth',
   'If you cannot tell something, still give your best guess and say so with a low confidence.'
 ].join('\n');
@@ -3605,7 +3636,8 @@ function validateGuess(raw) {
     formality: clampConf(conf.formality),
     warmth: clampConf(conf.warmth)
   };
-  return { category, subcategory, pattern, formality, warmth, colour, confidence };
+  const name = raw.name && typeof raw.name === 'string' ? raw.name.trim().slice(0, 40) : '';
+  return { category, subcategory, pattern, formality, warmth, colour, confidence, name };
 }
 
 const LOW_CONFIDENCE = 0.60;
@@ -3621,6 +3653,22 @@ async function queueSize() {
    applied: 5.4 says an offline read is offered, not written. */
 async function processQueue(limit) {
   if (!aiHasKey() || navigator.onLine === false) return 0;
+  /* Pieces whose name is still the bare category word get read again for a
+     real name, two per pass, from the same daily allowance. */
+  /* Names on his own pieces come first, then the saved looks, then the boxes,
+     all from the same daily allowance. Six names per open while the allowance
+     is fresh, so fifteen pieces take three opens rather than eight. */
+  const budget = Math.min(6, aiReadsLeft());
+  const nameless = state.items.filter(i => i.image && !i.nameTried && isGenericName(i.name)).slice(0, budget);
+  for (const item of nameless) {
+    if (aiReadsLeft() <= 0) break;
+    const res = await classifyGarment(item.image);
+    item.nameTried = true;
+    if (res.ok && res.guess && res.guess.name) applyAiReadToItem(item, res.guess);
+    await dbPutItem(item);
+    const at = state.items.findIndex(i => i.id === item.id);
+    if (at >= 0) state.items[at] = item;
+  }
   const jobs = await dbAll('queue');
   let done = 0;
   for (const job of jobs.slice(0, limit || 3)) {
@@ -3818,7 +3866,9 @@ const INSPO_PROMPT = [
   '  category: one of top, bottom, dress, outer, shoes, accessory',
   '  subcategory: for top use shirt, tee, polo, knit or overshirt; for bottom use trousers, chinos, jeans or shorts; for outer use overshirt, jacket, blazer or coat; for shoes use loafers, sneakers or boots; for accessory use watch, bracelet, belt, bag or cap; for dress use dress',
   '  colour: an object with hex, a #rrggbb string sampled from that garment',
+  '  name: a short human name for that piece, two or three words, like "black leather belt", "silver watch", "indigo jeans"',
   '  confidence: a number from 0 to 1 for that piece',
+  '  box: an object with x, y, w, h, each a fraction of the image from 0 to 1, around that garment only',
   'occasionGuess: one of home, gym, casual, teaching, smart, formal',
   'Only list garments you can see. Do not guess at things that are out of frame.'
 ].join('\n');
@@ -3953,11 +4003,24 @@ function validateInspo(raw) {
     const hex = p.colour && /^#[0-9a-f]{6}$/i.test(String(p.colour.hex || '')) ? String(p.colour.hex) : null;
     if (!hex) return;
     const conf = isFinite(Number(p.confidence)) ? Math.max(0, Math.min(1, Number(p.confidence))) : 0.5;
+    /* A box is only kept when it is usable: four numbers, inside the frame,
+       and big enough to be a garment rather than a button. */
+    let box = null;
+    const b = p.box;
+    if (b && ['x', 'y', 'w', 'h'].every(k => isFinite(Number(b[k])))) {
+      const x = Math.max(0, Math.min(1, Number(b.x)));
+      const y = Math.max(0, Math.min(1, Number(b.y)));
+      const w = Math.max(0, Math.min(1 - x, Number(b.w)));
+      const h = Math.max(0, Math.min(1 - y, Number(b.h)));
+      if (w >= 0.04 && h >= 0.04) box = { x, y, w, h };
+    }
     pieces.push({
       category: p.category,
       subcategory,
       colour: colourFromHex(hex),
       confidence: conf,
+      box,
+      name: p.name && typeof p.name === 'string' ? p.name.trim().slice(0, 40) : '',
       matchedItemId: null
     });
   });
@@ -4719,6 +4782,12 @@ const PALETTE = [
    6. Small UI pieces: toast, sheet, tab bar
    ------------------------------------------------------------------ */
 let toastTimer = null;
+function clearToast() {
+  const host = $('#toastHost');
+  if (host) host.innerHTML = '';
+  if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+}
+
 function toast(message, opts) {
   const host = $('#toastHost');
   if (!host) return;
@@ -4828,6 +4897,7 @@ function render() {
   lastRouteKey = key;
 
   closeSheet();
+  clearToast();
   photoCb = null;                      // a photo callback only belongs to the screen that set it
   const app = $('#app');
   const view = (VIEWS[route.name] || VIEWS.closet)(route);
@@ -4888,21 +4958,27 @@ function cardHTML(item) {
               silhouette(item.category, (item.colour && item.colour.hex) || '#8A8A88', item.subcategory, item.name, slotOf(item.id)) +
             '</span>') +
       '</span>' +
-      '<span class="card__name">' + esc(item.name) + '</span>' +
-      '<span class="card__colour"><i style="background:' + esc((item.colour && item.colour.hex) || '#cccccc') + '"></i><span>' + esc(colourLabel((item.colour && item.colour.name) || '')) + '</span></span>' +
-      '<span class="card__meta"><i class="dot dot--' + dot + '"></i>' + wears + '×</span>' +
+      '<span class="card__name">' + esc(displayName(item.name)) + '</span>' +
+      ((item.colour && item.colour.name)
+        ? '<span class="card__colour"><i style="background:' + esc(item.colour.hex || '#cccccc') + '"></i><span>' + esc(colourLabel(item.colour.name)) + '</span></span>'
+        : '') +
+      '<span class="card__meta">' + (laundryExempt(item)
+        ? '<i class="dot dot--' + dot + '"></i>' + esc(t('closet.noWash'))
+        : '<i class="dot dot--' + dot + '"></i>' + wears + '×') + '</span>' +
       (item.needsReview ? '<i class="card__flag" title="' + esc(t('ai.needsReview')) + '"></i>' : '') +
     '</button>' +
-    '<button class="card__act" type="button" data-laundry-id="' + esc(item.id) + '" aria-label="' + esc(dirty ? t('closet.backToClean') : t('closet.toLaundry')) + '">' +
-      (dirty ? ICONS.check : ICONS.basket) +
-    '</button>' +
+    (laundryExempt(item)
+      ? ''
+      : '<button class="card__act" type="button" data-laundry-id="' + esc(item.id) + '" aria-label="' + esc(dirty ? t('closet.backToClean') : t('closet.toLaundry')) + '">' +
+          (dirty ? ICONS.check : ICONS.basket) +
+        '</button>') +
   '</div>';
 }
 
 function closetMeta() {
   const total = state.items.length;
   if (!total) return t('closet.metaZero');
-  const laundry = state.items.filter(i => i.status === 'laundry').length;
+  const laundry = state.items.filter(i => i.status === 'laundry' && !laundryExempt(i)).length;
   return t(total === 1 ? 'closet.metaOne' : 'closet.meta', { items: total, laundry });
 }
 
@@ -5031,6 +5107,7 @@ async function persistItem(item) {
 async function toggleLaundry(id) {
   const item = state.items.find(i => i.id === id);
   if (!item) return;
+  if (laundryExempt(item)) { toast(t('closet.noWashBody', { name: item.name }), { plain: true, ms: 5000 }); return; }
   item.status = item.status === 'laundry' ? 'clean' : 'laundry';
   if (item.status === 'clean') item.wearsSinceWash = 0;
   await persistItem(item);
@@ -5137,7 +5214,7 @@ VIEWS.item = function (route) {
           '<div class="subbar__title">' + esc(t('item.title')) + '</div>' +
         '</div>' +
         '<div class="hero">' + (urlFor(item) ? '<img src="' + urlFor(item) + '" alt="">' : ICONS.shirt) + '</div>' +
-        '<h1 class="detail-name">' + esc(item.name) + '</h1>' +
+        '<h1 class="detail-name">' + esc(displayName(item.name)) + '</h1>' +
         '<div class="detail-sub">' + esc(colourLabel(colour.name)) + ' · ' + esc(t('catOne.' + item.category)) + ' · ' + esc(wearLabel) + '</div>' +
 
         '<div class="affinity">' + esc(affinityLine(item)) + '</div>' +
@@ -5148,7 +5225,9 @@ VIEWS.item = function (route) {
           : '') +
         '<div class="btn-row">' +
           '<button class="btn btn--primary" type="button" data-worn>' + esc(t('item.wornToday')) + '</button>' +
-          '<button class="btn btn--ghost" type="button" data-laundry>' + esc(isDirty ? t('item.markClean') : t('item.markDirty')) + '</button>' +
+          (laundryExempt(item)
+            ? '<button class="btn btn--ghost" type="button" disabled>' + esc(t('closet.noWash')) + '</button>'
+            : '<button class="btn btn--ghost" type="button" data-laundry>' + esc(isDirty ? t('item.markClean') : t('item.markDirty')) + '</button>') +
         '</div>' +
         (item.image
           ? '<div class="btn-row" style="margin-block-start:10px">' +
@@ -5166,7 +5245,7 @@ VIEWS.item = function (route) {
         (item.needsReview ? '<p class="note">' + esc(t('ai.needsReview')) + '</p>' : '') +
         '<div class="section-label">' + esc(t('item.details')) + '</div>' +
         '<div class="row-card">' +
-          '<button class="row" type="button" data-field="name"><span class="row__label">' + esc(t('item.name')) + '</span><span class="row__value">' + esc(item.name) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
+          '<button class="row" type="button" data-field="name"><span class="row__label">' + esc(t('item.name')) + '</span><span class="row__value">' + esc(displayName(item.name)) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
           '<button class="row" type="button" data-field="subcategory"><span class="row__label">' + esc(t('add.subcategory')) + '</span><span class="row__value">' + esc(t('sub.' + item.subcategory)) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
           '<button class="row" type="button" data-field="category"><span class="row__label">' + esc(t('item.category')) + '</span><span class="row__value">' + esc(t('catOne.' + item.category)) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
           '<button class="row" type="button" data-field="warmth"><span class="row__label">' + esc(t('item.warmth')) + '</span><span class="row__value">' + esc(warmthLabel(item)) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
@@ -5178,8 +5257,10 @@ VIEWS.item = function (route) {
           '<button class="row" type="button" data-field="cost"><span class="row__label">' + esc(t('item.cost')) + '</span><span class="row__value">' + esc(item.cost ? money(item.cost) : t('item.costAdd')) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
           '<button class="row" type="button" data-field="photo"><span class="row__label">' + esc(t('item.photo')) + '</span><span class="row__value">' + esc(t('item.changePhoto')) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
           '<div class="row"><span class="row__label">' + esc(t('item.laundryLabel')) + '</span><span class="row__value"><i class="dot dot--' + (isDirty ? 'dirty' : 'clean') + '"></i>' + esc(t('laundry.' + (isDirty ? 'dirty' : 'clean'))) + '</span></div>' +
-          '<button class="row" type="button" data-field="wash"><span class="row__label">' + esc(t('item.washEvery')) + '</span><span class="row__value">' + esc(t('item.washEveryValue', { n: item.wearsBeforeWash || 1 })) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
-          (isDirty ? '' : '<div class="row"><span class="row__label">' + esc(t('item.washCountdown')) + '</span><span class="row__value">' + esc(left === 1 ? t('wear.countdownOne') : t('wear.countdown', { n: left, m: item.wearsBeforeWash || 1 })) + '</span></div>') +
+          (laundryExempt(item)
+            ? '<div class="row"><span class="row__label">' + esc(t('item.washEvery')) + '</span><span class="row__value">' + esc(t('item.noWashNeeded')) + '</span></div>'
+            : '<button class="row" type="button" data-field="wash"><span class="row__label">' + esc(t('item.washEvery')) + '</span><span class="row__value">' + esc(t('item.washEveryValue', { n: item.wearsBeforeWash || 1 })) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
+              (isDirty ? '' : '<div class="row"><span class="row__label">' + esc(t('item.washCountdown')) + '</span><span class="row__value">' + esc(left === 1 ? t('wear.countdownOne') : t('wear.countdown', { n: left, m: item.wearsBeforeWash || 1 })) + '</span></div>')) +
         '</div>' +
 
         '<div class="section-label">' + esc(t('settings.danger')) + '</div>' +
@@ -5550,6 +5631,10 @@ VIEWS.add = function () {
           : '') +
         photoBlock +
         aiLine +
+        '<div class="field">' +
+          '<label class="field__label" for="itemName">' + esc(t('item.name')) + '</label>' +
+          '<input class="textin" id="itemName" type="text" value="' + esc(d.name) + '" placeholder="' + esc(t('add.namePlaceholder')) + '" autocomplete="off" enterkeyhint="done">' +
+        '</div>' +
         (d.colour
           ? '<div class="field"><span class="field__label">' + esc(t('add.detected')) + checkMark('colour') + '</span>' +
               '<button class="colour-row" type="button" data-colour style="width:100%">' +
@@ -5559,10 +5644,6 @@ VIEWS.add = function () {
                 '<span class="row__chev">' + ICONS.chev + '</span>' +
               '</button></div>'
           : '') +
-        '<div class="field">' +
-          '<label class="field__label" for="itemName">' + esc(t('item.name')) + '</label>' +
-          '<input class="textin" id="itemName" type="text" value="' + esc(d.name) + '" placeholder="' + esc(t('add.namePlaceholder')) + '" autocomplete="off" enterkeyhint="done">' +
-        '</div>' +
         '<div class="field">' +
           '<span class="field__label">' + esc(t('add.category')) + checkMark('category') + '</span>' +
           '<div class="pick" id="pickCategory">' +
@@ -5737,6 +5818,7 @@ function itemFromDraft(d) {
     id: uid(),
     name: typed || t('catOne.' + d.category),
     nameEdited: Boolean(typed),
+    nameGeneric: !typed,
     category: d.category,
     subcategory: d.subcategory,
     warmth: typeof d.warmthValue === 'number' ? d.warmthValue : WARMTH_BY_BUCKET[d.category][d.warmth],
@@ -6494,7 +6576,7 @@ VIEWS.today = function () {
 
   if (today.error || !outfit) {
     const clean = cat => state.items.filter(i => i.category === cat && i.status === 'clean').length;
-    const laundry = state.items.filter(i => i.status === 'laundry').length;
+    const laundry = state.items.filter(i => i.status === 'laundry' && !laundryExempt(i)).length;
     const counts = { top: clean('top') + clean('dress'), bottom: clean('bottom') + clean('dress'), shoes: clean('shoes') };
     const blocked = laundry > 0 && state.items.length > 3;
     const noFit = today.error === 'noCandidate';
@@ -6550,7 +6632,9 @@ VIEWS.today = function () {
   const proposal = builtFrom ? null : lookProposal();
   const inspo = builtFrom || (proposal ? proposal.look : null);
   const inspoImg = inspo ? inspoUrl(inspo) : '';
-  const inspoLabel = builtFrom ? t('today.fromInspo') : t('today.closestLook');
+  const inspoLabel = builtFrom
+    ? t('today.fromInspo')
+    : (proposal && proposal.exact ? t('today.savedLook') : t('today.closestLook'));
   const gap = outfit.warmthGap || null;
   const inspoLine = inspoProgressLine();
 
@@ -6560,11 +6644,9 @@ VIEWS.today = function () {
   if (proposal && proposal.unread) {
     proposalLines = '<p class="note">' + esc(t('today.proposal.unread')) + '</p>';
   } else if (proposal) {
-    const rows = proposal.subs.map(row =>
-      '<div class="proposal__line">' + esc(t('today.proposal.instead', { want: noun(row.piece), have: row.item.name })) + '</div>').join('') +
-      proposal.gaps.map(row =>
-      '<div class="proposal__line proposal__line--gap">' + esc(t('today.proposal.missing', { want: noun(row.piece) })) + '</div>').join('');
-    const allOwned = !proposal.subs.length && !proposal.gaps.length;
+    const rows = proposal.missing.map(row =>
+      '<div class="proposal__line proposal__line--gap">' + esc(t('today.proposal.skip', { want: noun(row.piece) })) + '</div>').join('');
+    const allOwned = proposal.exact;
     proposalLines = '<div class="proposal">' +
       (allOwned ? '<div class="proposal__line">' + esc(t('today.proposal.allOwned')) + '</div>' : rows) +
       '<button class="btn btn--primary btn--sm" type="button" data-wear-look>' + esc(t('today.proposal.wear')) + '</button>' +
@@ -6575,6 +6657,7 @@ VIEWS.today = function () {
     '<section class="screen"><div class="wrap">' +
       todayHeaderHTML(ctx, outfit) +
       (today.afterWear ? '<div class="note note--warn">' + esc(t('today.wornAnother')) + '</div>' : '') +
+      (outfit.relaxedWhy ? '<p class="note">' + esc(t(outfit.relaxedWhy)) + '</p>' : '') +
       (today.noNext
         ? '<div class="note note--warn">' + esc(blockerInfo(today.noNext).text) + '</div>' +
           (today.showFix
@@ -6811,9 +6894,13 @@ async function nextOutfitAfter(current, rejected) {
     { window: 0, shoeWindow: 0, tolerance: 99, warmthRelax: true }
   ];
   let last = '';
-  for (const step of ladder) {
-    const built = await buildToday(Object.assign({}, base, step));
-    if (!built.error) return { outfit: built.outfit };
+  const reasons = ['', 'today.relaxRepeat', 'today.relaxFormal', 'today.relaxWarmth'];
+  for (let i = 0; i < ladder.length; i++) {
+    const built = await buildToday(Object.assign({}, base, ladder[i]));
+    if (!built.error) {
+      if (i > 0) built.outfit.relaxedWhy = reasons[i];
+      return { outfit: built.outfit };
+    }
     last = built.error;
   }
   return { blocker: last || 'noCandidate' };
@@ -6836,8 +6923,17 @@ function snapshotClassification(item) {
     category: item.category,
     subcategory: item.subcategory,
     colour: item.colour ? JSON.parse(JSON.stringify(item.colour)) : null,
-    warmth: item.warmth
+    warmth: item.warmth,
+    name: item.name
   };
+}
+
+/* Names the read writes over: nothing, or the bare category word the add flow
+   falls back to. A name he typed is his. */
+function isGenericName(name) {
+  const n = String(name || '').trim().toLowerCase();
+  if (!n) return true;
+  return ['top', 'bottom', 'dress', 'outer', 'shoes', 'accessory'].includes(n);
 }
 
 function applyAiReadToItem(item, guess) {
@@ -6846,6 +6942,7 @@ function applyAiReadToItem(item, guess) {
   if (guess && guess.subcategory) item.subcategory = guess.subcategory;
   if (guess && guess.colour && guess.colour.hex) item.colour = guess.colour;
   if (guess && typeof guess.warmth === 'number' && isFinite(guess.warmth)) item.warmth = guess.warmth;
+  if (guess && guess.name && isGenericName(item.name)) item.name = guess.name;
   item.needsReview = false;
   item.aiSuggestion = null;
   return before;
@@ -6874,6 +6971,7 @@ function showReadBar(item, before, applied) {
       item.subcategory = before.subcategory;
       item.colour = before.colour;
       item.warmth = before.warmth;
+      item.name = before.name;
       await persistItem(item);
       bar.remove();
       toast(t('ai.undone'));
@@ -7398,7 +7496,7 @@ function weekRow(date, laundryMap) {
     '<span class="wk__piece" style="background:' + esc((i.colour && i.colour.hex) || '#8A8A88') +
     ';width:' + (WIDTH[i.category] || 14) + 'px"></span>').join('');
   const laundry = outfit ? ((laundryMap && laundryMap[date]) || 0) : 0;
-  const note = laundry ? t('week.laundrySoon', { n: laundry }) : (outfit && outfit.relaxed ? t('week.repeats') : '');
+  const note = laundry ? t(laundry === 1 ? 'week.laundrySoonOne' : 'week.laundrySoon', { n: laundry }) : (outfit && outfit.relaxed ? t('week.repeats') : '');
   return '<button class="wk__row" type="button" data-day="' + date + '">' +
     '<span class="wk__date"><b>' + esc(dayLabel(date)) + '</b><span>' + esc(dayNumber(date)) + '</span></span>' +
     '<span class="wk__mid">' +
@@ -7555,18 +7653,7 @@ function closestInspo(outfit) {
 
 /* ---- the closest look, completed -------------------------------- */
 function ownedItemFor(piece) {
-  const key = pieceKeyOf(piece);
-  return state.items.find(it => {
-    if (it.status === 'archived') return false;
-    if (it.category !== piece.category) return false;
-    if (pieceKeyOf({ category: it.category, subcategory: it.subcategory, colour: it.colour }) === key) return true;
-    if (piece.category === 'accessory') {
-      const mine = ACCESSORY_FAMILY[it.subcategory];
-      const theirs = ACCESSORY_FAMILY[piece.subcategory];
-      return Boolean(mine && theirs && mine === theirs) && colourKeyOf(it.colour) === colourKeyOf(piece.colour);
-    }
-    return false;
-  }) || null;
+  return state.items.find(it => matchesPiece(it, piece)) || null;
 }
 
 function nearestItemFor(piece, used) {
@@ -7584,43 +7671,48 @@ function nearestItemFor(piece, used) {
   return scored[0].it;
 }
 
+/* The saved look he can actually put on today, proposed as itself.
+   A fully owned look wins outright: it is not a suggestion, it is the look he
+   saved. A look missing pieces is still proposed, without them, and the row
+   says what is being skipped. The engine's own outfits are untouched; this
+   runs first only when a saved look is close enough. */
 function lookProposal() {
   const looks = (state.inspos || []).filter(l => l.image && (l.pieces || []).length);
   if (!looks.length) {
     const unread = (state.inspos || []).filter(l => l.image)[0];
-    return unread ? { look: unread, unread: true, owned: [], subs: [], gaps: [] } : null;
+    return unread ? { look: unread, unread: true, owned: [], missing: [] } : null;
   }
   let best = null;
   looks.forEach(look => {
     const used = new Set();
     const owned = [];
-    const subs = [];
-    const gaps = [];
+    const missing = [];
     (look.pieces || []).forEach(pc => {
       const mine = ownedItemFor(pc);
+      if (mine && !used.has(mine.id)) { owned.push({ piece: pc, item: mine }); used.add(mine.id); return; }
       if (mine) { owned.push({ piece: pc, item: mine }); used.add(mine.id); return; }
-      const near = nearestItemFor(pc, used);
-      if (near) { subs.push({ piece: pc, item: near }); used.add(near.id); }
-      else gaps.push({ piece: pc, item: null });
+      missing.push({ piece: pc, item: null });
     });
-    const row = { look, owned, subs, gaps, unread: false };
-    const cost = row.subs.length + row.gaps.length;
-    const bestCost = best ? best.subs.length + best.gaps.length : 0;
+    const row = { look, owned, missing, unread: false, exact: missing.length === 0 };
+    /* Exact first, then the fewest pieces missing, then the most owned, then
+       the more recent look. */
     if (!best
-      || row.owned.length > best.owned.length
-      || (row.owned.length === best.owned.length && cost < bestCost)
-      || (row.owned.length === best.owned.length && cost === bestCost
+      || (row.exact && !best.exact)
+      || (row.exact === best.exact && row.missing.length < best.missing.length)
+      || (row.exact === best.exact && row.missing.length === best.missing.length && row.owned.length > best.owned.length)
+      || (row.exact === best.exact && row.missing.length === best.missing.length && row.owned.length === best.owned.length
           && String(look.createdAt || '').localeCompare(String(best.look.createdAt || '')) > 0)) {
       best = row;
     }
   });
-  return best;
+  /* A look needs at least two pieces he owns to be wearable at all. */
+  return best && best.owned.length >= 2 ? best : null;
 }
 
 async function wearProposal(prop) {
   const items = [];
   const seen = new Set();
-  prop.owned.concat(prop.subs).forEach(row => {
+  prop.owned.forEach(row => {
     if (!row.item || seen.has(row.item.id)) return;
     if (row.item.category !== 'accessory' && items.some(i => i.category === row.item.category)) return;
     seen.add(row.item.id);
@@ -7751,6 +7843,7 @@ async function addInspoFromFile(file, source) {
   if (aiHasKey()) {
     const res = await analyseInspo(inspo);
     if (res.ok) {
+      if ((inspo.pieces || []).some(pc => !pc.box)) inspo.boxTried = true;
       await saveInspo(inspo);
       state.inspos = await dbAll('inspos');
       toast(t('inspo.saved'));
@@ -7847,7 +7940,7 @@ VIEWS.inspoDetail = function (route) {
         const item = p.matchedItemId ? itemById(p.matchedItemId) : null;
         return '<div class="row">' +
           '<span class="row__label">' + esc(colourLabel(p.colour.name) + ' ' + pieceNoun(p)) +
-            (item ? '<br><span class="hint" style="margin:0">' + esc(item.name) + '</span>' : '') + '</span>' +
+            (item ? '<br><span class="hint" style="margin:0">' + esc(displayName(item.name)) + '</span>' : '') + '</span>' +
           '<span class="row__value">' + (item ? esc(t('inspo.owned')) : esc(t('inspo.missing'))) + '</span>' +
         '</div>';
       }).join('') + '</div>'
@@ -8144,17 +8237,30 @@ function inspoWants() {
 /* Owned means the same kind of thing in the same colour, by category and
    colour rather than by name. A navy coat is not the brown coat his looks keep
    asking for. */
-function ownsPiece(piece) {
-  const key = colourKeyOf(piece.colour);
-  return state.items.some(item => {
-    if (item.status === 'archived') return false;
-    if (item.category !== piece.category) return false;
+/* Does this piece of a saved look already live in his closet?
+   Category has to match and the colour has to match. The subcategory is only
+   compared when both sides have one: a hand-added piece usually has none, and
+   requiring it there made the app ask him to buy the belt he was wearing. */
+function matchesPiece(item, piece) {
+  if (!item || !piece) return false;
+  if (item.status === 'archived') return false;
+  if (item.category !== piece.category) return false;
+  if (item.subcategory && piece.subcategory) {
     if (piece.category === 'accessory') {
       const mine = ACCESSORY_FAMILY[item.subcategory];
-      if (!mine || mine !== ACCESSORY_FAMILY[piece.subcategory]) return false;
+      const theirs = ACCESSORY_FAMILY[piece.subcategory];
+      if (mine && theirs) { if (mine !== theirs) return false; }
+      else if (item.subcategory !== piece.subcategory) return false;
     } else if (item.subcategory !== piece.subcategory) return false;
-    return colourKeyOf(item.colour) === key;
-  });
+  }
+  if (colourKeyOf(item.colour) === colourKeyOf(piece.colour)) return true;
+  /* Same bucket boundary trouble, different colour names: fall back to the
+     colour distance the engine already uses. */
+  return colourSim(item.colour, piece.colour) >= 0.82;
+}
+
+function ownsPiece(piece) {
+  return state.items.some(item => matchesPiece(item, piece));
 }
 
 function syntheticItemFor(piece) {
@@ -8214,6 +8320,29 @@ function lookCompleteWith(look, piece) {
   return pieces.every(p => pieceKeyOf(p) === key || ownsPiece(p));
 }
 
+/* The stored box for one piece of one look. */
+function pieceBoxIn(look, key) {
+  if (!look) return null;
+  const hit = (look.pieces || []).find(p => pieceKeyOf(p) === key);
+  return hit && hit.box ? hit.box : null;
+}
+
+/* A true crop when the read gave us a box. Without one we show the whole look
+   rather than a guessed band of it: a wrong picture is worse than a small
+   honest one. */
+function thumbStyle(url, box) {
+  if (!box) {
+    return 'background-image:url(' + url + ');background-size:cover;background-position:center';
+  }
+  const w = Math.max(0.04, Math.min(1, box.w));
+  const h = Math.max(0.04, Math.min(1, box.h));
+  const x = Math.max(0, Math.min(1 - w, box.x));
+  const y = Math.max(0, Math.min(1 - h, box.y));
+  const px = w >= 0.999 ? 0 : (x / (1 - w)) * 100;
+  const py = h >= 0.999 ? 0 : (y / (1 - h)) * 100;
+  return 'background-image:url(' + url + ');background-size:' + (100 / w).toFixed(1) + '% ' + (100 / h).toFixed(1) + '%;background-position:' + px.toFixed(1) + '% ' + py.toFixed(1) + '%';
+}
+
 function mustBuyList() {
   const looks = (state.inspos || []).filter(i => i.image);
   return inspoWants().map(row => {
@@ -8270,8 +8399,17 @@ function emptyNoReadBody(n) {
     : t('inspo.emptyNoReadQueued', { n: n });
 }
 
+function needsBoxes(look) {
+  if (!look || !look.image || !inspoHasPieces(look)) return false;
+  if (look.boxTried) return false;
+  return (look.pieces || []).some(p => !p.box);
+}
+
 async function syncInspoQueue() {
-  const ids = (state.inspos || []).filter(i => i.image && !inspoHasPieces(i)).map(i => i.id);
+  /* Looks with nothing read yet come before looks that only need boxes. */
+  const all = (state.inspos || []).filter(i => i.image);
+  const ids = all.filter(i => !inspoHasPieces(i)).map(i => i.id)
+    .concat(all.filter(i => needsBoxes(i)).map(i => i.id));
   state.settings.inspoQueue = ids;
   await dbPutSettings(state.settings);
   return ids;
@@ -8313,6 +8451,9 @@ async function drainInspoQueue() {
         scheduleInspoDrain(120000);          // offline or a slow network: try later
         return;
       }
+      /* One box pass per look: if the read comes back without boxes, it is
+         marked so the queue does not spend a second read on it. */
+      if (inspoHasPieces(next) && (next.pieces || []).some(pc => !pc.box)) next.boxTried = true;
       await saveInspo(next);
       state.inspos = await dbAll('inspos');
       await syncInspoQueue();
@@ -8355,10 +8496,10 @@ VIEWS.mustbuy = function () {
       : t('inspo.gapFills');
     /* The extraction records no region for a piece, so the thumbnail is the
        look's own photo cropped to where that kind of piece sits on a body. */
-    const band = { top: '50% 20%', outer: '50% 26%', bottom: '50% 64%', shoes: '50% 92%', dress: '50% 50%', accessory: '50% 42%' }[p.category] || '50% 40%';
     const lookUrl = g.photoLook ? inspoUrl(g.photoLook) : '';
+    const box = pieceBoxIn(g.photoLook, g.key);
     const thumb = lookUrl
-      ? '<span class="mb-thumb" style="background-image:url(' + lookUrl + ');background-position:' + band + '"></span>'
+      ? '<span class="mb-thumb" style="' + thumbStyle(lookUrl, box) + '"></span>'
       : '<span class="mb-thumb mb-thumb--none"><span class="swatch" style="background:' + esc(p.colour.hex) + '"></span></span>';
     return '<button class="row" type="button" data-gap="' + esc(g.key) + '">' +
       thumb +
@@ -8414,9 +8555,17 @@ VIEWS.mustbuy = function () {
            he goes shopping for it. */
         if (want.photoLook) {
           const url = inspoUrl(want.photoLook);
+          const box = pieceBoxIn(want.photoLook, want.key);
+          const mark = box
+            ? '<span style="position:absolute;left:' + (box.x * 100).toFixed(1) + '%;top:' + (box.y * 100).toFixed(1) +
+              '%;width:' + (box.w * 100).toFixed(1) + '%;height:' + (box.h * 100).toFixed(1) +
+              '%;border:2px solid #fff;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.28)"></span>'
+            : '';
           openSheet({
             title: colourLabel(want.piece.colour.name) + ' ' + pieceNoun(want.piece),
-            body: '<img src="' + url + '" alt="" style="width:100%;border-radius:12px;display:block">' +
+            body: '<div style="position:relative;overflow:hidden;border-radius:12px;line-height:0">' +
+                '<img src="' + url + '" alt="" style="width:100%;display:block">' + mark +
+              '</div>' +
               '<p class="hint" style="margin-block-start:10px">' +
                 esc(t('today.proposal.inLook', { name: inspoTitle(want.photoLook) })) +
               '</p>',
@@ -8780,7 +8929,7 @@ async function boot() {
   // Anything photographed without a key or without signal gets read as soon as
   // both are back.
   ensureForecast().catch(() => {});
-  processQueue(2).catch(() => {});
+  processQueue(6).catch(() => {});
   syncInspoQueue().catch(() => {});
   expireAvoids();
   if (aiHasKey()) scheduleInspoDrain(1500);
