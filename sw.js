@@ -3,7 +3,7 @@
    and keep the shell working when the phone is offline. Nothing is cached that
    was not served from this origin. */
 
-const CACHE = 'clospo-v19';
+const CACHE = 'clospo-v20';
 const SHELL = ['./', './index.html'];
 
 const MANIFEST = {

@@ -438,8 +438,9 @@ html[data-theme="dark"] .fitrow__slot{background:#2B2822}
   font-size:11.5px;font-weight:700;display:grid;place-items:center;margin-block-start:1px;
 }
 .tip{margin-block-start:14px;font-size:13.5px;color:var(--muted);line-height:1.5;padding-inline-start:12px;border-inline-start:2px solid var(--line-strong)}
-.today-actions{display:flex;gap:10px;margin-block-start:20px}
-.today-actions .btn{flex:1}
+.today-actions{display:flex;gap:10px;margin-block-start:20px;flex-wrap:wrap}
+.today-actions .btn{flex:1 1 40%}
+.today-actions .btn--wide{flex:1 1 100%}
 .note{font-size:12.5px;color:var(--muted);margin-block-start:10px;line-height:1.5}
 
 .check{
@@ -795,6 +796,15 @@ const STRINGS_EN = {
     rowTitle: 'Test the AI',
     rowSub: 'Four requests, fixed closet, two comparisons'
   },
+  stylelib: {
+    section: 'Style',
+    row: 'Style library',
+    rowSub: 'The words sent with every AI request',
+    title: 'Style library',
+    intro: 'What the app tells the AI about clothes, every time it asks. It is data, not a model: no picture is analysed here.',
+    pieces: 'How your pieces are described',
+    foot: 'Clospo v6.6'
+  },
   settings: {
     title: 'Settings',
     appearance: 'Appearance',
@@ -818,6 +828,10 @@ const STRINGS_EN = {
     arabicSoon: 'Arabic',
     backup: 'Backup',
     export: 'Export backup',
+    backupWhen: 'Last backup',
+    backupNever: 'never',
+    backupDaysAgo: '{n} days ago',
+    backupToday: 'today',
     exportSub: '{items} · about {size}',
     import: 'Import backup',
     importSub: 'Replace this closet, or merge a backup into it',
@@ -851,7 +865,7 @@ const STRINGS_EN = {
     leavingHourSub: 'Warmth is read at this hour',
     repeatWindow: 'Repeat window',
     repeatWindowSub: '{n} days before a piece can come back',
-    about: 'Clospo v6.5'
+    about: 'Clospo v6.6'
   },
   soon: {
     todayTag: 'Stage 2',
@@ -889,6 +903,10 @@ const STRINGS_EN = {
     another: 'Another outfit',
     loggedAnother: 'Tap for another outfit any time.',
     notForMe: 'Not for me',
+    worksForMe: 'Works for me',
+    chosenForToday: 'Chosen for today. It is in your week.',
+    rebuiltOccasion: 'Rebuilt for {name}.',
+    occasionNoFit: 'Nothing in your closet fits {name}, so this is the outfit you had.',
     worn: 'Logged. See you tomorrow.',
     rejected: 'Understood. Here is another.',
     tooFew: 'Not enough to dress from yet',
@@ -922,8 +940,8 @@ const STRINGS_EN = {
     aiFailedBudget: "Today's AI reads are used up, so I chose with the rules.",
     aiFailedSmall: 'Not enough photographed pieces to send, so I chose with the rules.',
     aiFailedKey: 'The key was refused, so I chose with the rules. Check it in Settings.',
-    tasteNote: 'This leans towards the {shapes} shapes and {colours} colours your saved looks keep asking for. It is a preference, not a rule: weather and occasion still decide.',
-    tasteAny: 'the',
+    tasteNote: 'This leans towards {shapes} shapes and {colours} colours your saved looks keep asking for. It is a preference, not a rule: weather and occasion still decide.',
+    tasteAny: 'the usual',
     tasteTie: 'It picked the {have} over the {instead}: the two score the same today, and the looks you save lean {shape}.',
     fromInspoOpen: 'Open the look',
     closestLook: 'Closest look you saved',
@@ -1517,12 +1535,25 @@ const STRINGS_AR = {
     quota: 'مساحة الموقع على الموبايل خلصت. فضّي شوية، أو صدّر نسخة احتياطية، وبعدين جرّب تاني. صورتك لسه موجودة.',
     dbFailed: 'مش قادرين نفتح قاعدة بيانات الدولاب. لو فتحت الملف مباشرة، اعرضه من عنوان ويب بدل كده.'
   },
+  stylelib: {
+    section: 'الستايل',
+    row: 'مكتبة الستايل',
+    rowSub: 'الكلام اللي بيتبعت مع كل طلب للذكاء الاصطناعي',
+    title: 'مكتبة الستايل',
+    intro: 'اللي التطبيق بيقوله للذكاء الاصطناعي عن الهدوم، كل مرة يسأل. دي بيانات مش موديل: مفيش صورة بتتحلل هنا.',
+    pieces: 'القطع بتتوصف إزاي',
+    foot: 'كلوسبو v6.6'
+  },
   settings: {
     title: 'الإعدادات',
     appearance: 'الشكل',
     light: 'نهاري', dark: 'ليلي', system: 'زي النظام',
     language: 'اللغة',
     languageValue: 'العربية',
+    backupWhen: 'آخر نسخة',
+    backupNever: 'مفيش نسخة لسه. الدولاب ده على الموبايل ده بس.',
+    backupDaysAgo: 'من {n} أيام',
+    backupToday: 'النهارده',
     weekStartOn: 'الأسبوع يبدأ يوم',
     weekStartRolling: 'النهارده (سبعة أيام متحركة)',
     weekStartToday: 'النهارده',
@@ -1573,7 +1604,7 @@ const STRINGS_AR = {
     leavingHourSub: 'الدفء بيتقرا في الساعة دي',
     repeatWindow: 'مدة التكرار',
     repeatWindowSub: '{n} يوم قبل ما القطعة ترجع تاني',
-    about: 'كلوسبو v6.5'
+    about: 'كلوسبو v6.6'
   },
   soon: {
     todayTag: 'المرحلة 2',
@@ -1612,7 +1643,7 @@ const STRINGS_AR = {
     aiFailedBudget: 'قراءات النهارده خلصت، فاخترتها بالقواعد.',
     aiFailedSmall: 'مفيش قطع مصوّرة كفاية أبعتها، فاخترتها بالقواعد.',
     aiFailedKey: 'المفتاح مرفوض، فاخترتها بالقواعد. شوفه في الإعدادات.',
-    tasteNote: 'ده مايل للقصّات {shapes} والألوان {colours} اللي التنسيقات اللي حفظتها بتطلبها. دي أفضليّة مش قاعدة: الجو والمناسبة لسه هما اللي بيقرروا.',
+    tasteNote: 'ده مايل للقصّات {shapes}، والألوان الغالبة عليه {colours}. دي أفضليّة مش قاعدة: الجو والمناسبة لسه هما اللي بيقرروا.',
     tasteAny: 'المعتادة',
     tasteTie: 'اختار {have} بدل {instead}: الاتنين بنفس النتيجة النهارده، والتنسيقات اللي بتحفظها مايلة لـ{shape}.',
     occasionLabel: 'المناسبة',
@@ -1629,6 +1660,10 @@ const STRINGS_AR = {
     another: 'تنسيقة تانية',
     loggedAnother: 'دوس في أي وقت لو عايز تنسيقة تانية.',
     notForMe: 'مش ليا',
+    worksForMe: 'مناسبة ليّا',
+    chosenForToday: 'مختارة النهارده، وهي في الأسبوع.',
+    rebuiltOccasion: 'اتبنى من جديد لمناسبة {name}.',
+    occasionNoFit: 'مفيش حاجة عندك تناسب {name}، فدي التنسيقة اللي كانت.',
     worn: 'اتسجلت. نشوفك بكرة.',
     rejected: 'تمام. دي تنسيقة تانية.',
     tooFew: 'مفيش كفاية تلبس منهم لسه',
@@ -1740,7 +1775,11 @@ const STRINGS_AR = {
     formality: 'كل قطعة على نفس درجة الرسمية، وده اللي اليوم طالبه، ومفيش حاجة بتشد ضده.',
     pieces: '{a} و{b} هما أساس التنسيقة، وهي كسبت على {component} من بين {n} تنسيقة في دولابك.',
     piecesNoCount: '{a} و{b} هما أساس التنسيقة، و{component} هو اللي مخليها شغالة.',
-    strongest: 'أقوى تنسيقة من {n} تنسيقة في دولابك، وأكترها في {component}.'
+    strongest: 'أقوى تنسيقة من {n} تنسيقة في دولابك، وأكترها في {component}.',
+    strongest_One: 'تنسيقة واحدة في دولابك، وأكترها في {component}.',
+    strongest_Two: 'أقوى تنسيقتين في دولابك، وأكترها في {component}.',
+    strongest_Few: 'أقوى {n} تنسيقات في دولابك، وأكترها في {component}.',
+    strongest_Many: 'أقوى {n} تنسيقة في دولابك، وأكترها في {component}.'
   },
   component: {
     formality: 'الرسمية', colour: 'اللون', warmth: 'الدفء', freshness: 'النضافة',
@@ -1994,11 +2033,21 @@ const STRINGS_AR = {
     stillWaiting: '{n} لوك لسه مستنيين. دوس "اقرا الإلهام بتاعي" تاني بكرة.',
     allRead: 'كل اللوكات اتقرت خلاص.',
     wantedIn: 'مطلوبة في {n} لوك',
+    wantedIn_Zero: 'مش مطلوبة في ولا لوك',
+    wantedIn_One: 'مطلوبة في لوك واحد',
+    wantedIn_Two: 'مطلوبة في لوكين',
+    wantedIn_Few: 'مطلوبة في {n} لوكات',
+    wantedIn_Many: 'مطلوبة في {n} لوك',
     wantedInOne: 'مطلوبة في لوك واحد',
     unlocks: 'بتفتح {n} تنسيقات',
     unlocksOne: 'بتفتح تنسيقة واحدة',
     unlockExample: 'مثلاً مع {list}',
-    completes: 'تكمّل {n} من {total} لوك محفوظين عندك',
+    completes: 'تكمّل {n} من {totalWord} محفوظين عندك',
+    completes_Zero: 'مش بتكمّل أي لوك محفوظ لحد دلوقتي',
+    completes_One: 'بتكمّل لوك واحد من {totalWord} محفوظين عندك',
+    completes_Two: 'بتكمّل لوكين من {totalWord} محفوظين عندك',
+    completes_Few: 'بتكمّل {n} لوكات من {totalWord} محفوظين عندك',
+    completes_Many: 'بتكمّل {n} لوك من {totalWord} محفوظين عندك',
     completesOne: 'تكمّل لوك واحد من {total} لوك محفوظين عندك',
     completesLatest: ' · آخرهم: {name}',
     completesNone: 'مش بتكمّل أي لوك محفوظ لحد دلوقتي',
@@ -2015,10 +2064,27 @@ const STRINGS_AR = {
     emptyNoReadKey: 'مفيش حاجة اتقرت لسه. قراية اللوكات محتاجة مفتاح Google AI Studio، وبعدها بيمشي لوحده.',
     emptyAllOwned: 'كل اللوكات اتقرت، وكل قطعة بتتكرر عندك في الدولاب خلاص.',
     progress: 'اتقرا {read} من {total} لوك · بنكمل الباقي دلوقتي',
+    progress_One: 'اتقرا {read} من لوك واحد · بنكمل الباقي دلوقتي',
+    progress_Two: 'اتقرا {read} من لوكين · بنكمل الباقي دلوقتي',
+    progress_Few: 'اتقرا {read} من {total} لوكات · بنكمل الباقي دلوقتي',
+    progress_Many: 'اتقرا {read} من {total} لوك · بنكمل الباقي دلوقتي',
     progressWait: 'اتقرا {read} من {total} لوك · الباقي بكرة',
+    progressWait_One: 'اتقرا {read} من لوك واحد · الباقي بكرة',
+    progressWait_Two: 'اتقرا {read} من لوكين · الباقي بكرة',
+    progressWait_Few: 'اتقرا {read} من {total} لوكات · الباقي بكرة',
+    progressWait_Many: 'اتقرا {read} من {total} لوك · الباقي بكرة',
     progressNoKey: '{n} لوك مستنيين. قرايتهم محتاجة مفتاح Google AI Studio.',
+    progressNoKey_One: 'لوك واحد مستني. قرايته محتاجة مفتاح Google AI Studio.',
+    progressNoKey_Two: 'لوكين مستنيين. قرايتهم محتاجة مفتاح Google AI Studio.',
+    progressNoKey_Few: '{n} لوكات مستنيين. قرايتهم محتاجة مفتاح Google AI Studio.',
+    progressNoKey_Many: '{n} لوك مستنيين. قرايتهم محتاجة مفتاح Google AI Studio.',
     progressNoKeyOne: 'لوك واحد مستني. قرايته محتاجة مفتاح Google AI Studio.',
     gapCount: 'مطلوبة في {n} لوك',
+    gapCount_Zero: 'مش مطلوبة في ولا لوك',
+    gapCount_One: 'مطلوبة في لوك واحد',
+    gapCount_Two: 'مطلوبة في لوكين',
+    gapCount_Few: 'مطلوبة في {n} لوكات',
+    gapCount_Many: 'مطلوبة في {n} لوك',
     gapCountOne: 'مطلوبة في لوك واحد',
     gapTap: 'دوس تضيفها',
     savedCount: '{n} محفوظ',
@@ -2175,6 +2241,20 @@ function pluralForm(n) {
   if (mod100 >= 11) return 'Many';
   return 'Other';
 }
+/* A counted noun in the shape Arabic asks for. Needed where a sentence carries
+   two counts and only one of them can drive the template: "completes 2 of your
+   4 saved looks" has to agree with both. */
+function countedNoun(n, forms) {
+  const num = Math.abs(Number(n) || 0);
+  if (num === 0) return forms.zero || String(num);
+  if (num === 1) return forms.one;
+  if (num === 2) return forms.two;
+  const mod = num % 100;
+  if (mod >= 3 && mod <= 10) return num + ' ' + forms.few;
+  return num + ' ' + forms.many;
+}
+const LOOK_NOUN = { zero: 'ولا لوك', one: 'لوك واحد', two: 'لوكين', few: 'لوكات', many: 'لوك' };
+
 function tn(path, n, vars) {
   const vars2 = Object.assign({}, vars || {}, { n });
   const form = pluralForm(n);
@@ -2313,6 +2393,11 @@ darkQuery.addEventListener('change', () => {
    ------------------------------------------------------------------ */
 const DB_NAME = 'clospo';      // stable id: never rename, even if the app name changes
 const DB_VERSION = 6;
+
+/* The forecast hour the app reads. It used to be a setting called "leaving
+   hour"; 09:00 is the hour a day's outfit is actually decided, so that is what
+   it reads now, fixed. */
+const WEATHER_HOUR = '09:00';
 const CATEGORIES = ['top', 'bottom', 'dress', 'outer', 'shoes', 'accessory'];
 const STATUSES = ['clean', 'laundry'];
 
@@ -2368,29 +2453,12 @@ const LAYERS = ['inner', 'outer', 'both'];
 const DEFAULT_SETTINGS = {
   theme: 'system',
   lang: 'en',
-  leaveByHour: '09:00',
   repeatWindowDays: 6,
   shoeRepeatWindowDays: 3,
   place: 'Suez',
   currency: 'EGP',
   weather: null,         // {date, tempC, condition, confirmed}
   knowledge: { perceptualColour: true, signatures: true },
-  switches: {
-    laundryReturn: true,
-    weatherLayers: true,
-    duplicates: true,
-    photoQuality: true,
-    weekStart: true,
-    lockPiece: true,
-    buildAround: true,
-    tasteMemory: true,
-    measurements: true,
-    mustBuyActions: true
-  },
-  /* Null is the rolling seven days that start today, which is what the app
-     did before the setting existed. A number is the weekday his week starts
-     on, 0 Sunday to 6 Saturday. */
-  weekStartDay: null
 
 };
 
@@ -2838,7 +2906,11 @@ function proportionScore(items, profile) {
     .map(i => (COLLARED.includes(i.subcategory) ? 'collar' : 'round'));
   if (new Set(necklines).size > 1) avoid++;
 
-  return clamp01(1 + 0.05 * rec - 0.10 * avoid);
+  /* This used to sit at a flat 1 for any tidy outfit, so his measurements could
+     only ever subtract and two different bodies scored the same outfit
+     identically. It now starts below the ceiling, so a body-matched outfit has
+     somewhere to gain and the bands actually separate two outfits. */
+  return clamp01(0.70 + 0.06 * rec - 0.12 * avoid);
 }
 
 /* 4.3 warmth */
@@ -2954,11 +3026,17 @@ function tasteNote() {
       if (p.shape[cat][sh] / p.total >= 0.34) shapes.push(t('fit.' + sh).toLowerCase());
     });
   });
-  const fams = Object.keys(p.family).filter(f => p.family[f] / p.total >= 0.34 && f !== 'neutral');
+  /* The family keys are English ('warm', 'green'); the sentence is not. They go
+     through the app's own words before they reach it, and the list separator
+     follows the language. */
+  const sep = currentLang() === 'ar' ? ' و' : ', ';
+  const fams = Object.keys(p.family)
+    .filter(f => p.family[f] / p.total >= 0.34 && f !== 'neutral')
+    .map(f => t('family.' + f).toLowerCase());
   if (!shapes.length && !fams.length) return '';
   return t('today.tasteNote', {
-    shapes: shapes.slice(0, 2).join(', ') || t('today.tasteAny'),
-    colours: fams.slice(0, 2).join(', ') || t('today.tasteAny')
+    shapes: shapes.slice(0, 2).join(sep) || t('today.tasteAny'),
+    colours: fams.slice(0, 2).join(sep) || t('today.tasteAny')
   });
 }
 
@@ -3485,9 +3563,9 @@ function explain(outfit, result, ctx) {
       const vars = { a: noun(lead), b: noun(second), component: t('component.' + strongest), n };
       reason = lead && second
         ? (n ? t('reason.pieces', vars) : t('reason.piecesNoCount', vars))
-        : t('reason.strongest', { n: n || 1, component: t('component.' + strongest) });
+        : tn('reason.strongest', n || 1, { component: t('component.' + strongest) });
     } else {
-      reason = t('reason.strongest', { n: n || 1, component: t('component.' + strongest) });
+      reason = tn('reason.strongest', n || 1, { component: t('component.' + strongest) });
     }
   }
 
@@ -3616,7 +3694,7 @@ function localDateKey(date) {
    weather he typed, else nothing at all. */
 function weatherForToday() {
   const today = localDateKey();
-  const w = weatherForDay(today, state.settings.leaveByHour || '09:00');
+  const w = weatherForDay(today, WEATHER_HOUR);
   if (w) return Object.assign({ date: today }, w);
   return { date: today, source: 'none', condition: null, tempC: null };
 }
@@ -3672,6 +3750,7 @@ async function buildToday(extra) {
     tasteWhy: result.tasteWhy || null,
     steps: copy.steps,
     tip: copy.tip,
+    lang: currentLang(),
     weather: { tempC: ctx.tempC, condition: ctx.condition, confirmed: weatherForToday().confirmed },
     warmthGap: result.warmthGap || null,
     seed: ctx.today,
@@ -3877,7 +3956,6 @@ async function shrinkForAI(blob) {
    garment that is a bright highlight (leather and satin against wool and
    cotton). A few milliseconds a photo, no network, no key.
    ------------------------------------------------------------------ */
-const SWITCH_LIST = ['laundryReturn', 'weatherLayers', 'duplicates', 'photoQuality', 'weekStart', 'lockPiece', 'buildAround', 'tasteMemory', 'measurements', 'mustBuyActions'];
 
 const KNOW_VERSION = 1;
 
@@ -4052,16 +4130,12 @@ function colourSimPerceptual(a, b) {
 
 /* The switch. Anything the knowledge layer offers can be turned off on its
    own, so a wrong piece can be taken out without losing the build. */
-function sw(name) {
-  const st = state.settings && state.settings.switches;
-  if (!st) return true;
-  return st[name] !== false;
-}
-function knowOn(piece) {
-  const k = state.settings && state.settings.knowledge;
-  if (!k) return true;
-  return k[piece] !== false;
-}
+/* There are no user switches any more. Everything behind one of these is part
+   of how the app works, not an option, and Joseph was explicit that they are
+   fundamentals. The functions stay so the call sites read the same, and so a
+   stored old setting cannot resurrect a behaviour being off. */
+function sw() { return true; }
+function knowOn() { return true; }
 
 /* The taxonomy in use: what a piece is worth before anyone has said. */
 function knowSub(category, subcategory) {
@@ -5388,9 +5462,16 @@ function tasteExamples(limit) {
     const why = w.rating === 'down' ? (w.reason ? ' - reason: ' + reasonWord(w.reason) : ' - no reason given') : '';
     return (w.rating === 'down' ? 'set aside' : 'wore it') + ' ' + w.date + ': ' + names.join(', ') + why;
   };
+  const accepted = (state.settings.tasteLog || [])
+    .filter(e => e && e.verdict === 'accepted')
+    .slice(0, n)
+    .map(e => {
+      const names = (e.ids || []).map(nameOf).filter(Boolean);
+      return names.length ? 'chose it ' + e.date + ': ' + names.join(', ') : null;
+    }).filter(Boolean);
   const ups = wears.filter(w => w.rating === 'up').slice(0, n).map(line).filter(Boolean);
   const downs = wears.filter(w => w.rating === 'down').slice(0, n).map(line).filter(Boolean);
-  return ups.concat(downs);
+  return accepted.concat(ups, downs).slice(0, n * 2);
 }
 
 function aiFactLines(ctx, pool, looks) {
@@ -5398,6 +5479,7 @@ function aiFactLines(ctx, pool, looks) {
   shared.push('Today: ' + ctx.today + ', ' + (ctx.tempKnown ? Math.round(ctx.tempC) + ' degrees' : 'temperature unknown') +
     ', ' + (ctx.condition || 'sky unknown') + ', occasion ' + ctx.occasion +
     ', formality ' + (ctx.formalityTarget >= 3.5 ? 'formal' : ctx.formalityTarget >= 2.5 ? 'semi-formal' : 'casual'));
+  shared.push(styleBrief(ctx).join('\n'));
   const taste = tasteExamples(6);
   if (taste.length) shared.push('What they kept and what they set aside:\n' + taste.join('\n'));
   shared.push('Their measurements: ' + [(state.profile || {}).heightCm, (state.profile || {}).shoulderWidthCm, (state.profile || {}).waistCm, (state.profile || {}).hipCm, (state.profile || {}).inseamCm].filter(Boolean).join(' / ') + ' cm' +
@@ -5410,6 +5492,7 @@ function aiFactLines(ctx, pool, looks) {
   });
   pool.forEach(it => {
     images.push('image ' + idx + ' = id ' + it.id + ': ' + it.category + '/' + it.subcategory +
+      ', ' + colourWords(it.colour) + (it.fit ? ', ' + it.fit : '') + (it.fabric ? ', ' + it.fabric : '') +
       ', warmth ' + (Number(it.warmth) || 0) + ', formality ' + (Number(it.formality) || 2) +
       ', layer ' + (it.layer || 'both') +
       ', worn ' + (it.lastWornAt ? daysSince(it.lastWornAt, ctx.today) + ' days ago' : 'never'));
@@ -6105,6 +6188,129 @@ async function analyseInspo(inspo) {
 }
 
 /* ------------------------------------------------------------------
+   The style and formatting library.
+
+   This is data, not a model, and it is what the AI reads from: the words the
+   app uses for clothes, sent with every request. It does not decide anything
+   itself. Its job is that the model and the app mean the same thing by "smart",
+   by "mid layer" and by "bold", and that both know what Suez in December is.
+   ------------------------------------------------------------------ */
+const STYLE_LIB = {
+  version: 1,
+  /* Formality, 1 to 5, with the occasions the app actually offers. */
+  formality: [
+    { n: 1, word: 'home', reads: 'loungewear, soft jersey, nothing structured', occasions: ['home'] },
+    { n: 2, word: 'casual', reads: 'tee or polo, jeans or chinos, sneakers', occasions: ['dayOut', 'travel'] },
+    { n: 3, word: 'smart casual', reads: 'shirt or fine knit, trousers, clean shoes, no tie', occasions: ['teaching', 'workCasual', 'dinner'] },
+    { n: 4, word: 'business', reads: 'blazer or structured overshirt, pressed trousers, leather shoes', occasions: ['meeting'] },
+    { n: 5, word: 'formal', reads: 'suit or a long coat over tailoring, dark palette, polished shoes', occasions: ['event'] }
+  ],
+  /* Warmth as layers, not as a sum: what the outfit is made of matters more
+     than a single number. */
+  layers: {
+    base: 'the layer against the skin: tee, shirt, polo, fine knit',
+    mid: 'worn over a base and under a coat: knit, overshirt, cardigan',
+    outer: 'the outermost shell: jacket, coat, blazer'
+  },
+  layerPlan: [
+    { min: 30, plan: 'base only' },
+    { min: 24, plan: 'base, a light mid if the day starts cool' },
+    { min: 18, plan: 'base and a mid' },
+    { min: 11, plan: 'base, a mid and an outer' },
+    { min: -50, plan: 'base, a mid and a heavy outer' }
+  ],
+  shapes: {
+    slim: 'follows the body; reads sharper and less relaxed',
+    regular: 'a straight line from shoulder to hem; the safe middle',
+    relaxed: 'drops away from the body; reads casual even in a smart fabric',
+    oversized: 'deliberately large; needs a fitted piece beside it or it swallows the outfit'
+  },
+  fabrics: {
+    cotton: 'matte, holds a crease, warm weather',
+    linen: 'matte, creases by design, hottest weather, reads relaxed',
+    wool: 'structured, warm, reads formal in a coat or trousers',
+    cashmere: 'soft, warm, reads expensive',
+    polyester: 'slight sheen, reads cheaper in daylight',
+    denim: 'stiff, casual, fades',
+    leather: 'hard surface, reads either very casual or very sharp, nothing in between'
+  },
+  seasons: {
+    hot: 'roughly May to September in Egypt: 30 to 40 degrees, dry, dusty wind in spring',
+    mild: 'October to November and March to April: 20 to 28 degrees, light layers',
+    cold: 'December to February: 12 to 20 degrees by day, colder at night, rain on the coast'
+  },
+  /* What works together, said plainly. */
+  pairs: [
+    'a knit over a collared shirt reads smart casual without a blazer',
+    'a structured outer over a soft base reads sharper than the same outer over a tee',
+    'one dark and one light piece reads cleaner than two mid tones',
+    'leather shoes lift denim; sneakers pull a suit down',
+    'a long coat wants a shorter line underneath, or the legs disappear'
+  ],
+  clashes: [
+    'two bold colours of equal strength fight; let one lead',
+    'a warm and a cool colour at the same depth look accidental unless a neutral sits between them',
+    'a sheen fabric next to a matte fabric of the same colour reads as a mismatch, not a match',
+    'two different patterns at the same scale compete; keep one plain',
+    'an oversized top with a wide bottom loses the waist entirely'
+  ],
+  /* Where he actually lives. */
+  egypt: [
+    'summer is dry and hot, so linen and cotton beat anything with weight',
+    'the khamaseen wind in spring brings dust: pale shoes and light trousers suffer',
+    'winter days are mild but evenings drop; a mid layer earns its place',
+    'air conditioning indoors is cold enough to want a layer in July',
+    'Friday family visits read smart casual: a shirt, no tie, clean shoes',
+    'university and teaching read smart casual, never formal'
+  ]
+};
+
+/* A colour in words, the way the library describes it, so the model is not
+   handed a hex code and left to guess. */
+function colourWords(c) {
+  if (!c) return 'colour unknown';
+  const L = Number(c.L) || 0, C = Number(c.C) || 0, h = Number(c.h) || 0;
+  const light = L >= 70 ? 'light' : L >= 45 ? 'mid' : L >= 25 ? 'dark' : 'very dark';
+  const strength = C < 8 ? 'neutral' : C < 18 ? 'muted' : C < 32 ? 'clear' : 'bold';
+  /* A neutral has no temperature worth naming: "neutral neutral" was the app
+     saying nothing twice. */
+  const temp = C < 8 ? null : ((h >= 20 && h < 190) ? 'warm' : (h >= 190 && h < 330) ? 'cool' : 'warm');
+  const name = (c.name || '').toLowerCase();
+  return [light, temp, strength].filter(Boolean).join(' ') + (name ? ' (' + name + ')' : '');
+}
+
+/* The layer plan for a temperature, from the same table the brief prints. */
+function layerPlanFor(tempC, tempKnown) {
+  if (tempKnown === false) return 'unknown weather: build a base and a mid that can come off';
+  const row = STYLE_LIB.layerPlan.find(r => tempC >= r.min) || STYLE_LIB.layerPlan[STYLE_LIB.layerPlan.length - 1];
+  return row.plan;
+}
+
+/* The library as lines of text. This is what goes into the request. */
+function styleBrief(ctx) {
+  const occ = occasionDef(ctx && ctx.occasion);
+  const band = STYLE_LIB.formality.find(f => f.occasions.indexOf(occ.id) >= 0) || STYLE_LIB.formality[2];
+  const lines = [];
+  lines.push('Style library, version ' + STYLE_LIB.version + '. These are the words the app uses for clothes.');
+  lines.push('Formality runs 1 to 5: ' + STYLE_LIB.formality.map(f => f.n + ' ' + f.word + ' (' + f.reads + ')').join('; ') + '.');
+  if (ctx) {
+    lines.push('Today is ' + occ.id + ', which sits at ' + band.n + ' ' + band.word +
+      ', target ' + occ.target + ' with a tolerance of ' + occ.tolerance + '.');
+    lines.push('Layers: ' + STYLE_LIB.layers.base + '; ' + STYLE_LIB.layers.mid + '; ' + STYLE_LIB.layers.outer + '.');
+    lines.push('At ' + (ctx.tempKnown === false ? 'unknown temperature' : Math.round(ctx.tempC) + ' degrees') +
+      ' the layer plan is: ' + layerPlanFor(ctx.tempC, ctx.tempKnown) + '.');
+  }
+  lines.push('Shapes: ' + Object.keys(STYLE_LIB.shapes).map(k => k + ' ' + STYLE_LIB.shapes[k]).join('; ') + '.');
+  lines.push('Fabrics: ' + Object.keys(STYLE_LIB.fabrics).map(k => k + ' ' + STYLE_LIB.fabrics[k]).join('; ') + '.');
+  lines.push('Seasons: ' + Object.keys(STYLE_LIB.seasons).map(k => k + ' ' + STYLE_LIB.seasons[k]).join('; ') + '.');
+  lines.push('Works together: ' + STYLE_LIB.pairs.join('; ') + '.');
+  lines.push('Clashes: ' + STYLE_LIB.clashes.join('; ') + '.');
+  lines.push('Where he lives: ' + STYLE_LIB.egypt.join('; ') + '.');
+  lines.push('Colour is described in words, not hex: warmth (warm, cool), strength (neutral, muted, clear, bold), and lightness (light, mid, dark, very dark).');
+  return lines;
+}
+
+/* ------------------------------------------------------------------
    LEARNING - 4.7. Affinities from what he actually wears and passes on,
    weight nudges from the reason, and the bounds that stop any of it
    running away. Nothing here decides an outfit; it moves numbers the
@@ -6686,7 +6892,7 @@ function parseRoute() {
   const head = parts[0] || 'closet';
   if (head === 'item' && parts[1]) return { name: 'item', id: decodeURIComponent(parts[1]), query };
   if (head === 'inspo' && parts[1]) return { name: 'inspoDetail', id: decodeURIComponent(parts[1]), query };
-  if (['today', 'closet', 'week', 'profile', 'settings', 'add', 'setup', 'inspo', 'mustbuy', 'stats', 'aitest', 'providers'].includes(head)) {
+  if (['today', 'closet', 'week', 'profile', 'settings', 'add', 'setup', 'inspo', 'mustbuy', 'stats', 'aitest', 'providers', 'stylelib'].includes(head)) {
     return { name: head, query };
   }
   return { name: 'closet', query };
@@ -8021,6 +8227,36 @@ function providerStateLine(id) {
   return t('prov.ready');
 }
 
+/* The style library, shown as it is sent. Read only: this is data the model
+   reads, and he should be able to see exactly what it says about clothes. */
+VIEWS.stylelib = function () {
+  const ctx = todayContext({});
+  const lines = styleBrief(ctx);
+  const sample = (state.items || []).slice(0, 4).map(it =>
+    '<div class="row"><span class="row__label">' + esc(displayName(it.name)) +
+      '<br><span class="hint" style="margin:0">' + esc(colourWords(it.colour)) + '</span></span></div>').join('');
+  const html = '<section class="screen screen--sub"><div class="wrap">' +
+    '<div class="subbar">' +
+      '<button class="iconbtn" type="button" data-back aria-label="' + esc(t('common.back')) + '">' + ICONS.back + '</button>' +
+      '<div class="subbar__title">' + esc(t('stylelib.title')) + '</div>' +
+    '</div>' +
+    '<p class="hint">' + esc(t('stylelib.intro')) + '</p>' +
+    '<div class="row-card"><div class="row"><span class="row__label" style="line-height:1.6">' +
+      lines.map(l => esc(l)).join('<br><br>') + '</span></div></div>' +
+    (sample ? '<div class="section-label">' + esc(t('stylelib.pieces')) + '</div><div class="row-card">' + sample + '</div>' : '') +
+    '<div class="about">' + esc(t('stylelib.foot')) + '</div>' +
+    '</div></section>';
+  return {
+    html,
+    mount() {
+      const section = $('#app .screen');
+      section.addEventListener('click', e => {
+        if (e.target.closest('[data-back]')) { goBack('#/settings'); return; }
+      });
+    }
+  };
+};
+
 VIEWS.providers = function () {
   const todayOutfit = state.outfitToday || (state.today && state.today.outfit) || null;
   const answered = todayOutfit && todayOutfit.aiProvider ? (AI_PROVIDERS[todayOutfit.aiProvider] || {}).label || todayOutfit.aiProvider : '';
@@ -8139,28 +8375,12 @@ VIEWS.settings = function () {
         '<div class="row-card">' +
           '<button class="row" type="button" data-measure><span class="row__label">' + esc(t('settings.measurements')) + '<br><span class="hint" style="margin:0">' + esc(t('settings.measurementsSub')) + '</span></span><span class="row__chev">' + ICONS.chev + '</span></button>' +
           '<button class="row" type="button" data-place><span class="row__label">' + esc(t('wx.place')) + '<br><span class="hint" style="margin:0">' + esc((state.settings.place || 'Suez') + ' · ' + (state.settings.lat || 29.97) + ', ' + (state.settings.lon || 32.55)) + '</span></span><span class="row__chev">' + ICONS.chev + '</span></button>' +
-          '<button class="row" type="button" data-hour><span class="row__label">' + esc(t('settings.leavingHour')) + '<br><span class="hint" style="margin:0">' + esc(t('settings.leavingHourSub')) + '</span></span><span class="row__value">' + esc(state.settings.leaveByHour) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
         '</div>' +
 
-        '<div class="section-label">' + esc(t('sw.title')) + '</div>' +
+        '<div class="section-label">' + esc(t('stylelib.section')) + '</div>' +
         '<div class="row-card" style="margin-block-end:14px">' +
-          SWITCH_LIST.map(k => '<button class="row" type="button" data-sw="' + k + '"><span class="row__label">' + esc(t('sw.' + k)) +
-            '</span><span class="row__value">' + esc(sw(k) ? t('know.on') : t('know.off')) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>').join('') +
-        '</div>' +
-        '<div class="section-label">' + esc(t('settings.weekSection')) + '</div>' +
-        '<div class="row-card" style="margin-block-end:14px">' +
-          '<button class="row" type="button" data-weekstart><span class="row__label">' + esc(t('settings.weekStartOn')) +
-            '<br><span class="hint" style="margin:0">' + esc(weekStartHint()) + '</span>' +
-            '</span><span class="row__value">' + esc(weekStartLabel()) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
-        '</div>' +
-        '<div class="section-label">' + esc(t('know.title')) + '</div>' +
-        '<div class="row-card" style="margin-block-end:14px">' +
-          '<button class="row" type="button" data-know="perceptualColour"><span class="row__label">' + esc(t('know.perceptual')) +
-            '<br><span class="hint" style="margin:0">' + esc(t('know.perceptualHint')) + '</span></span>' +
-            '<span class="row__value">' + esc(knowOn('perceptualColour') ? t('know.on') : t('know.off')) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
-          '<button class="row" type="button" data-know="signatures"><span class="row__label">' + esc(t('know.signatures')) +
-            '<br><span class="hint" style="margin:0">' + esc(t('know.signaturesHint')) + '</span></span>' +
-            '<span class="row__value">' + esc(knowOn('signatures') ? t('know.on') : t('know.off')) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
+          '<button class="row" type="button" data-stylelib><span class="row__label">' + esc(t('stylelib.row')) +
+            '<br><span class="hint" style="margin:0">' + esc(t('stylelib.rowSub')) + '</span></span><span class="row__chev">' + ICONS.chev + '</span></button>' +
         '</div>' +
         '<div class="section-label">' + esc(t('ai.section')) + '</div>' +
         '<div class="row-card">' +
@@ -8180,6 +8400,10 @@ VIEWS.settings = function () {
             : t('prov.noKey')) + '</span></span><span class="row__chev">' + ICONS.chev + '</span></button></div>' +
         '<div class="section-label">' + esc(t('settings.backup')) + '</div>' +
         '<div class="row-card">' +
+          /* One place for backup, and the reminder lives inside it rather than
+             as its own row on another screen. */
+          '<div class="row"><span class="row__label">' + esc(t('settings.backupWhen')) +
+            '<br><span class="hint" style="margin:0">' + esc(backupWhenLine()) + '</span></span></div>' +
           '<button class="row" type="button" data-export><span class="row__label">' + esc(t('settings.export')) + '<br><span class="hint" style="margin:0">' + esc(t('settings.exportSub', { items: itemsLabel(count), size: fmtBytes(size) })) + '</span></span><span class="row__chev">' + ICONS.chev + '</span></button>' +
           '<button class="row" type="button" data-import><span class="row__label">' + esc(t('settings.import')) + '<br><span class="hint" style="margin:0">' + esc(t('settings.importSub')) + '</span></span><span class="row__chev">' + ICONS.chev + '</span></button>' +
         '</div>' +
@@ -8220,37 +8444,7 @@ VIEWS.settings = function () {
 
       if (e.target.closest('[data-measure]')) { go('#/setup'); return; }
 
-      const swBtn = e.target.closest('[data-sw]');
-      if (swBtn) {
-        const key = swBtn.dataset.sw;
-        const st = Object.assign({}, (state.settings.switches || {}));
-        st[key] = !sw(key);
-        state.settings.switches = st;
-        await dbPutSettings(state.settings);
-        render();
-        return;
-      }
-      if (e.target.closest('[data-weekstart]')) {
-        /* Four honest choices, in the order most people think of them. Null is
-           the rolling week the app used before this setting existed. */
-        const order = [null, 1, 6, 0];
-        const cur = weekStartDay();
-        const at = order.findIndex(v => v === cur);
-        state.settings.weekStartDay = order[(at + 1) % order.length];
-        await dbPutSettings(state.settings);
-        render();
-        return;
-      }
-      const knowBtn = e.target.closest('[data-know]');
-      if (knowBtn) {
-        const piece = knowBtn.dataset.know;
-        const k = Object.assign({ perceptualColour: true, signatures: true }, (state.settings.knowledge || {}));
-        k[piece] = k[piece] === false;
-        state.settings.knowledge = k;
-        await dbPutSettings(state.settings);
-        render();
-        return;
-      }
+      if (e.target.closest('[data-stylelib]')) { go('#/stylelib'); return; }
       if (e.target.closest('[data-providers]')) { go('#/providers'); return; }
       if (e.target.closest('[data-ai-save]')) {
         const input = $('#aiKey');
@@ -8324,22 +8518,6 @@ VIEWS.settings = function () {
             { label: t('common.cancel'), kind: 'ghost' },
             { label: t('common.save'), kind: 'primary', onClick: () => savePlace() }
           ]
-        });
-        return;
-      }
-      if (e.target.closest('[data-hour]')) {
-        textSheet({
-          title: t('settings.leavingHour'),
-          body: t('settings.leavingHourSub'),
-          value: state.settings.leaveByHour,
-          placeholder: '09:00',
-          onSave: async value => {
-            const m = /^(\d{1,2}):(\d{2})$/.exec(String(value).trim());
-            if (!m) { toast(t('onb.invalid'), { plain: true }); return; }
-            state.settings.leaveByHour = String(m[1]).padStart(2, '0') + ':' + m[2];
-            await dbPutSettings(state.settings);
-            render();
-          }
         });
         return;
       }
@@ -8462,23 +8640,19 @@ VIEWS.profile = function () {
         '</button>' +
         '<button class="row" type="button" data-mustbuy>' +
           '<span class="row__label">' + esc(t('inspo.mustBuy')) +
-            '<br><span class="hint" style="margin:0">' + esc(gaps.length ? t('inspo.gapCount', { n: gaps[0].count }) : t('inspo.mustBuyEmpty')) + '</span>' +
+            '<br><span class="hint" style="margin:0">' + esc(gaps.length ? tn('inspo.gapCount', gaps[0].count) : t('inspo.mustBuyEmpty')) + '</span>' +
           '</span>' +
           '<span class="row__value">' + (gaps.length ? gaps.length : '') + '</span>' +
           '<span class="row__chev">' + ICONS.chev + '</span>' +
         '</button>' +
         '<button class="row" type="button" data-settings><span class="row__label">' + esc(t('soon.settingsRow')) + '</span><span class="row__chev">' + ICONS.chev + '</span></button>' +
       '</div>' +
-      ((canInstall() || backupDue())
+      (canInstall()
         ? '<div class="row-card" style="margin-block-start:10px">' +
-            (canInstall() ? '<button class="row" type="button" data-install">' +
+            '<button class="row" type="button" data-install">' +
               '<span class="row__label">' + esc(t('install.row')) +
                 '<br><span class="hint" style="margin:0">' + esc(t('install.sub')) + '</span></span>' +
-              '<span class="row__chev">' + ICONS.chev + '</span></button>' : '') +
-            (backupDue() ? '<button class="row" type="button" data-backup">' +
-              '<span class="row__label">' + esc(t('backup.row')) +
-                '<br><span class="hint" style="margin:0">' + esc(backupDays() ? t('backup.due', { n: backupDays() }) : t('backup.never')) + '</span></span>' +
-              '<span class="row__value">' + esc(t('backup.action')) + '</span></button>' : '') +
+              '<span class="row__chev">' + ICONS.chev + '</span></button>' +
           '</div>'
         : '') +
       '<div class="row-card" style="margin-block-start:10px">' +
@@ -8497,7 +8671,7 @@ VIEWS.profile = function () {
       $('[data-stats]').addEventListener('click', () => go('#/stats'));
       if ($('[data-aitest]')) $('[data-aitest]').addEventListener('click', () => go('#/aitest'));
       if ($('[data-install]')) $('[data-install]').addEventListener('click', promptInstall);
-      if ($('[data-backup]')) $('[data-backup]').addEventListener('click', () => { doExport().catch(() => toast(t('common.error'), { plain: true })); });
+
     }
   };
 };
@@ -8663,6 +8837,7 @@ VIEWS.today = function () {
     '<li><b>' + (i + 1) + '</b><span>' + esc(s) + '</span></li>').join('');
 
   const worn = Boolean(outfit.wornAt);
+  const accepted = Boolean(outfit.acceptedAt);
   const closeToWash = slots.filter(i => wearsLeft(i) === 1 && i.wearsBeforeWash > 1)[0];
 
   /* The look this outfit was built from: a small strip under the pieces, so
@@ -8759,15 +8934,21 @@ VIEWS.today = function () {
       '</div>' +
       (closeToWash ? '<p class="note">' + esc(t('wear.goesToLaundry', { name: closeToWash.name })) + '</p>' : '') +
       '<div class="today-actions">' +
+        (!worn && !accepted
+          ? '<button class="btn btn--primary btn--wide" type="button" data-accept>' + esc(t('today.worksForMe')) + '</button>'
+          : '') +
         (worn
           ? '<button class="btn btn--primary" type="button" data-another>' + esc(t('today.another')) + '</button>'
-          : '<button class="btn btn--primary" type="button" data-wore>' + esc(t('today.woreIt')) + '</button>') +
+          : '<button class="btn btn--ghost" type="button" data-wore>' + esc(t('today.woreIt')) + '</button>') +
         '<button class="btn btn--ghost" type="button" data-reject>' + esc(t('today.notForMe')) + '</button>' +
       '</div>' +
+      (accepted ? '<p class="note">' + esc(t('today.chosenForToday')) + '</p>' : '') +
       (worn && !today.noNext
         ? '<p class="note">' + esc(t('today.worn')) + ' ' + esc(today.afterWear ? t('today.tomorrow') : t('today.loggedAnother')) + '</p>'
         : '') +
       (today.rebuilt ? '<p class="note">' + esc(t('today.rebuilt')) + '</p>' : '') +
+      (today.rebuiltOccasion ? '<p class="note">' + esc(t('today.rebuiltOccasion', { name: t('occasion.' + (outfit.occasion || state.settings.occasion)) })) + '</p>' : '') +
+      (today.occasionBlocked ? '<p class="note">' + esc(t('today.occasionNoFit', { name: t('occasion.' + (state.settings.occasion || 'casual')) })) + '</p>' : '') +
     '</div></section>';
 
   function mount() {
@@ -8854,6 +9035,12 @@ VIEWS.today = function () {
         res.outfit.wornAt = wornAt;
         await saveOutfit(res.outfit);
         state.today = { outfit: res.outfit, error: null, rebuilt: false, afterWear: true };
+        render();
+        return;
+      }
+      if (e.target.closest('[data-accept]')) {
+        await acceptForToday(outfit);
+        toast(t('today.chosenForToday'));
         render();
         return;
       }
@@ -8954,6 +9141,30 @@ async function rateOutfit(outfit, verdict) {
 function noNextText(why) {
   const map = { noTop: 'today.noNextTop', noBottom: 'today.noNextBottom', noShoes: 'today.noNextShoes', noCandidate: 'today.noNextCandidate' };
   return t(map[why] || 'today.noNext');
+}
+
+/* Works for me. It is not Good: Good is an opinion that moves the weights.
+   This is a decision about today. The outfit is saved as the day's, it appears
+   in the week on today's date, the pieces are reserved so the week plan keeps
+   the day instead of planning over it, and it is recorded as a positive taste
+   example. Nothing new is generated, because he has just settled the day. */
+async function acceptForToday(outfit) {
+  const today = localDateKey();
+  const rec = Object.assign({}, outfit, {
+    id: outfit.id || ('of_' + today),
+    date: today,
+    acceptedAt: new Date().toISOString()
+  });
+  await saveOutfit(rec);
+  state.weekOutfits = state.weekOutfits || {};
+  state.weekOutfits[today] = rec;
+  const log = (state.settings.tasteLog || []).slice();
+  log.unshift({ date: today, verdict: 'accepted', ids: (rec.itemIds || []).slice(), at: new Date().toISOString() });
+  state.settings.tasteLog = log.slice(0, 60);
+  await dbPutSettings(state.settings);
+  state.outfitToday = rec;
+  state.today = { outfit: rec, error: null, rebuilt: false, accepted: true };
+  return rec;
 }
 
 async function rejectOutfit(outfit, reasonId) {
@@ -9081,12 +9292,55 @@ function pickOccasion() {
     current,
     options: OCCASIONS.map(o => ({ value: o.id, label: t('occasion.' + o.id) })),
     onPick: async value => {
-      state.settings.occasion = value;
-      await dbPutSettings(state.settings);
-      await refreshToday({});
-      render();
+      await changeOccasion(value);
     }
   });
+}
+
+/* Changing the occasion used to leave the old outfit on the screen: the day had
+   already been built, the AI was asked once per day, and the rebuild handed
+   back the outfit that answered the previous occasion. A new occasion is a new
+   question, so it is asked again, and when there is no key the rules rebuild it
+   and the card says the rules rebuilt it. */
+async function changeOccasion(value) {
+  const today = localDateKey();
+  const previous = state.settings.occasion;
+  if (value === previous) return;
+  state.settings.occasion = value;
+  await dbPutSettings(state.settings);
+  const stored = await dbGetOne('outfits', 'of_' + today);
+  /* A day he has already worn, or chosen with Works for me, is settled: the
+     occasion changes for the next build, not this one. */
+  if (stored && (stored.wornAt || stored.acceptedAt)) {
+    state.settings.occasion = value;
+    await dbPutSettings(state.settings);
+    render();
+    toast(t('today.chosenForToday'));
+    return;
+  }
+  const previousOutfit = stored || (state.today && state.today.outfit) || null;
+  if (stored) { try { await dbDeleteRecord('outfits', 'of_' + today); } catch (e) { } }
+  state.outfitToday = null;
+  state.today = { outfit: null, error: null, rebuilt: false };
+  aiTriedDate = null;
+  await refreshToday({ rebuild: true });
+  const now = state.today && state.today.outfit;
+  if (!now && previousOutfit) {
+    /* Nothing in the closet answers the new occasion. Losing the day to a
+       blocker would be worse than saying so, so the outfit he had comes back
+       and the card explains why it is not the new occasion's. */
+    await saveOutfit(previousOutfit);
+    state.settings.occasion = previousOutfit.occasion || previous;
+    await dbPutSettings(state.settings);
+    state.today = { outfit: previousOutfit, error: null, rebuilt: false, occasionBlocked: true };
+    render();
+    return;
+  }
+  if (now && !now.aiProvider) {
+    state.today.rebuilt = false;
+    state.today.rebuiltOccasion = true;
+  }
+  render();
 }
 
 function editWeather() {
@@ -9155,13 +9409,20 @@ async function refreshToday(extra) {
          screen showed two instructions because the day's outfit was stored
          before the three-rule set existed. Recompute the words, keep the
          pieces. */
-      if (!stored.steps || stored.steps.length < 3) {
+      /* The words on the card are written when the outfit is built. Switching
+         language left an English card under an Arabic screen, so a stored
+         outfit in the other language has its words rewritten here. */
+      const staleLang = stored.lang && stored.lang !== currentLang();
+      if (!stored.steps || stored.steps.length < 3 || staleLang) {
         const slots = stored.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean);
         if (slots.length) {
           const scored = scoreOutfit(slots, now, state.profile);
           const fresh = explain(slots, Object.assign({}, scored, { count: stored.count, fromInspo: stored.fromInspo }), now);
           stored.steps = fresh.steps;
           stored.tip = fresh.tip || stored.tip;
+          stored.reason = fresh.reason || stored.reason;
+          stored.tasteWhy = fresh.tasteWhy || stored.tasteWhy;
+          stored.lang = currentLang();
           await saveOutfit(stored);
         }
       }
@@ -9374,10 +9635,9 @@ VIEWS.setup = function () {
 /* His week, if he set one. Null means the rolling seven days that start today,
    which is what the app did before there was a setting. */
 function weekStartDay() {
-  const v = (state.settings || {}).weekStartDay;
-  if (v === null || v === undefined || v === '') return null;
-  const n = Number(v);
-  return (isFinite(n) && n >= 0 && n <= 6) ? n : null;
+  /* The week starts today. He was shown a Monday-to-Sunday option and called it
+     useless, so there is one rule now. */
+  return null;
 }
 const WEEKDAY_KEY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function weekStartLabel() {
@@ -9436,7 +9696,7 @@ async function loadWeek() {
    hour, or nothing. A future day never borrows today's typed weather. */
 function contextForDay(date) {
   const base = todayContext();
-  const w = weatherForDay(date, state.settings.leaveByHour || '09:00');
+  const w = weatherForDay(date, WEATHER_HOUR);
   return Object.assign({}, base, {
     today: date,
     locked: lockedIdsFor(date),
@@ -9561,8 +9821,9 @@ async function planWeekPass(dates, aiWeek, demoted) {
   for (const date of dates) {
     restoreFromLaundry(sim, date);
     const existing = await dbGetOne('outfits', 'of_' + date);
-    /* A day he has already worn stays exactly as it is. */
-    if (existing && existing.wornAt) { consumeDay(sim, existing, date); planned.push(existing); continue; }
+    /* A day he has already worn, or chosen with Works for me, stays exactly as
+       it is: the pieces are reserved for it. */
+    if (existing && (existing.wornAt || existing.acceptedAt)) { consumeDay(sim, existing, date); planned.push(existing); continue; }
     /* Anything else is re-planned rather than skipped, which is what made
        "plan the week" look like it did nothing the second time. */
     if (existing) { try { await dbDeleteRecord('outfits', 'of_' + date); } catch (e) { } }
@@ -10897,10 +11158,12 @@ function scheduleInspoDrain(ms) {
 function inspoProgressLine() {
   const p = inspoProgress();
   if (!p.pending) return '';
-  if (!aiHasKey()) return t(p.pending === 1 ? 'inspo.progressNoKeyOne' : 'inspo.progressNoKey', { n: p.pending });
+  /* The count that decides the Arabic form is how many looks there are in
+     total, not how many are left: "من لوكين" follows the total. */
+  if (!aiHasKey()) return tn('inspo.progressNoKey', p.pending);
   return aiReadsLeft() > 0
-    ? t('inspo.progress', { read: p.read, total: p.total })
-    : t('inspo.progressWait', { read: p.read, total: p.total });
+    ? tn('inspo.progress', p.total, { read: p.read, total: p.total })
+    : tn('inspo.progressWait', p.total, { read: p.read, total: p.total });
 }
 
 async function drainInspoQueue() {
@@ -10960,7 +11223,10 @@ VIEWS.mustbuy = function () {
        how many saved looks this one purchase finishes, and whether his closet
        can already fill the slot. */
     const completeLine = g.completeCount
-      ? t(g.completeCount === 1 ? 'inspo.completesOne' : 'inspo.completes', { n: g.completeCount, total: g.totalLooks }) +
+      ? tn('inspo.completes', g.completeCount, {
+          total: g.totalLooks,
+          totalWord: currentLang() === 'ar' ? countedNoun(g.totalLooks, LOOK_NOUN) : g.totalLooks + ' looks'
+        }) +
         (g.latest ? t('inspo.completesLatest', { name: g.latest }) : '')
       : t('inspo.completesNone');
     /* One answer per card. He owns the shape, or he owns something else in the
@@ -10983,7 +11249,7 @@ VIEWS.mustbuy = function () {
         '<span class="swatch" style="background:' + esc(p.colour.hex) + '"></span>' +
         esc(colourLabel(p.colour.name) + ' ' + pieceNoun(p)) +
         '<br><span class="hint" style="margin:0">' +
-          esc((g.count === 1 ? t('inspo.wantedInOne') : t('inspo.wantedIn', { n: g.count }))) +
+          esc(tn('inspo.wantedIn', g.count)) +
         '</span>' +
         '<span class="hint" style="margin:0;display:block">' + esc(completeLine) + '</span>' +
         '<span class="hint" style="margin:0;display:block">' + esc(slotLine) + '</span>' +
@@ -11505,6 +11771,15 @@ function backupDue() {
   const last = state.settings.lastExportAt;
   if (!last) return true;
   return daysSince(String(last).slice(0, 10), localDateKey()) >= 7;
+}
+/* "never", "today" or "3 days ago", and it says so plainly when a backup is
+   due rather than colouring it as a warning. */
+function backupWhenLine() {
+  const last = state.settings.lastExportAt;
+  if (!last) return backupDue() && state.items.length ? t('backup.never') : t('settings.backupNever');
+  const n = backupDays();
+  if (!n) return t('settings.backupToday');
+  return t('settings.backupDaysAgo', { n });
 }
 function backupDays() {
   const last = state.settings.lastExportAt;
