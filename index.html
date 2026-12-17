@@ -442,10 +442,13 @@ html[data-theme="dark"] .fitrow__slot{background:#2B2822}
 .today-actions .btn{flex:1 1 40%}
 .today-actions .btn--wide{flex:1 1 100%}
 .note{font-size:12.5px;color:var(--muted);margin-block-start:10px;line-height:1.5}
-.ai-dot{position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;border:2px solid var(--bg);padding:0;box-shadow:0 1px 3px rgba(0,0,0,.25);z-index:2}
-.ai-dot--read{background:#3E7D4F}
-.ai-dot--unread{background:#B4B0A6}
-.ai-dot--failed{background:#B4462F}
+/* The AI-read marker sits top-RIGHT. The laundry basket owns the top-left
+   corner, and on a real phone the basket drew straight over this dot. */
+.ai-dot{position:absolute;inset-block-start:0;inset-inline-end:0;width:30px;height:30px;border-radius:50%;border:0;padding:0;background:transparent;display:grid;place-items:center;z-index:3;cursor:pointer}
+.ai-dot::after{content:"";width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 2px var(--bg),0 1px 3px rgba(0,0,0,.3)}
+.ai-dot--read::after{background:#3E7D4F}
+.ai-dot--unread::after{background:#B4B0A6}
+.ai-dot--failed::after{background:#B4462F}
 .card-wrap{position:relative}
 .inspo-card-wrap{position:relative;display:block}
 .rawread{margin-block-start:10px;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow);padding:10px 12px}
@@ -736,6 +739,8 @@ const STRINGS_EN = {
     markClean: 'Mark clean',
     wornToday: 'Worn today',
     buildAround: 'Build around this',
+    anchorNow: 'This piece is anchoring today\'s outfit',
+    anchorBody: 'The rest of the outfit is built around it. Unlock it to build freely again.',
     buildingAround: 'Built around {name}.',
     delete: 'Delete item',
     deleteTitle: 'Delete this item?',
@@ -812,7 +817,7 @@ const STRINGS_EN = {
     title: 'Style library',
     intro: 'What the app tells the AI about clothes, every time it asks. It is data, not a model: no picture is analysed here.',
     pieces: 'How your pieces are described',
-    foot: 'Clospo v6.7'
+    foot: 'Clospo v6.8'
   },
   settings: {
     title: 'Settings',
@@ -874,7 +879,7 @@ const STRINGS_EN = {
     leavingHourSub: 'Warmth is read at this hour',
     repeatWindow: 'Repeat window',
     repeatWindowSub: '{n} days before a piece can come back',
-    about: 'Clospo v6.7'
+    about: 'Clospo v6.8'
   },
   soon: {
     todayTag: 'Stage 2',
@@ -976,6 +981,15 @@ const STRINGS_EN = {
     auditUnreadLook: 'Saved look with a photo, not read yet',
     auditReason: 'Why',
     auditReads: 'Reads used today',
+    auditColours: 'Colours it saw',
+    auditPending: 'Nothing has read this photo yet. With a key it is read on the next pass by itself; the re-read button on the piece asks for it now.',
+    readingNoKey: 'No AI key, so nothing can be read yet.',
+    readingBudget: 'The day\'s AI allowance is used up. Reading picks up again tomorrow.',
+    readingDone: 'Everything with a photo has been read.',
+    readingLeft: '{n} still to read. They are read in the background, in order.',
+    suggest: 'Suggest an outfit',
+    suggestTitle: 'Ready for {name}',
+    suggestBody: 'Tap Suggest and I will build an outfit for this occasion from the look you saved.',
     auditDotRead: 'The AI read this photo. Tap to see what it said.',
     auditDotUnread: 'No AI reading yet. Tap to see.',
     auditDotFailed: 'The AI tried to read this and failed. Tap to see why.',
@@ -1089,25 +1103,28 @@ const STRINGS_EN = {
     preference: 'what you keep choosing', accessory: 'the accessory'
   },
   step: {
-    sleeves: 'Roll the sleeves to just below the elbow.',
-    tuck: 'Tuck the front, leave the back loose.',
-    collar: 'Leave the collar open one button.',
-    layers: 'Keep the under layer plain and let the outer one carry the shape.',
-    hem: 'Break the trouser at the ankle, not below it.',
-    line: 'Keep it open at the neck so the line is not one solid block.',
-    dress: 'Let the dress be the whole silhouette and keep the shoe quiet.',
-    shoe: 'A darker shoe would sit the outfit down; this one lifts it.',
+    sleeves: 'Roll the sleeves of the {piece} to just below the elbow.',
+    tuck: 'Tuck the front of the {piece}, leave the back loose.',
+    collar: 'Leave the collar of the {piece} open one button.',
+    layers: 'Keep the {piece} plain and let the layer over it carry the shape.',
+    hem: 'Break the hem of the {piece} at the ankle, not below it.',
+    line: 'Keep the {piece} open at the neck so the line is not one solid block.',
+    dress: 'Let the {piece} be the whole silhouette and keep the shoe quiet.',
+    shoe: 'A darker shoe would sit the outfit down; the {piece} lifts it.',
     clean: 'Nothing tucked, nothing buttoned to the top.',
     open: 'Wear the {piece} open so the layer under it still reads.',
-    knitSleeve: 'Push the sleeves up a little so the wrist is not swallowed.',
-    belt: 'Keep the belt on the trouser line, not above it.',
+    outerFormal: 'Button the {piece} and leave the button below it open.',
+    knitSleeve: 'Push the sleeves of the {piece} up a little so the wrist is not swallowed.',
+    knitFormal: 'Keep the sleeves of the {piece} down and the cuffs straight.',
+    belt: 'Keep the {piece} on the trouser line, not above it.',
     wrist: 'Leave the sleeve clear of the {piece}.',
-    cuff: 'Push the sleeves up one turn so the forearm shows.',
-    break: 'Let the trouser hem sit on the shoe instead of breaking over it.',
-    hip: 'Keep the top ending at the hip bone so the leg keeps its length.',
+    cuff: 'Push the sleeves of the {piece} up one turn so the forearm shows.',
+    break: 'Let the hem of the {piece} sit on the shoe instead of breaking over it.',
+    hip: 'Keep the {piece} ending at the hip bone so the leg keeps its length.',
     quiet: 'Keep the rest quiet so the {piece} is the only thing that speaks.',
     shoulder: 'Check the shoulder seam: it should sit on the bone, not past it.',
     pocket: 'Empty your pockets before you leave; anything in them breaks the line.',
+    shoeClean: 'Wipe the {piece} down before you go out; the shoe is the first thing anyone reads.',
     finish: 'Check the neck and the ankle in the mirror; those are the two places it reads first.'
   },
   tip: {
@@ -1246,6 +1263,7 @@ const STRINGS_EN = {
     dayTitle: 'This day',
     rebuild: 'Rebuild this day',
     swap: 'Change a piece',
+    swapLabel: 'Change a piece',
     swapTitle: 'Swap the {piece}',
     pick: 'Pick a replacement',
     laundrySoon: '{n} pieces will be in the laundry by then',
@@ -1529,6 +1547,8 @@ const STRINGS_AR = {
     markClean: 'علّمها نضيفة',
     wornToday: 'لبستها النهارده',
     buildAround: 'ابني حوالين القطعة دي',
+    anchorNow: 'القطعة دي هي أساس تنسيقة النهارده',
+    anchorBody: 'باقي التنسيقة مبنية حواليها. افتحها لو عايز تبني بحرية تاني.',
     buildingAround: 'اتبني حوالين {name}.',
     delete: 'احذف القطعة',
     deleteTitle: 'تحذف القطعة دي؟',
@@ -1588,7 +1608,7 @@ const STRINGS_AR = {
     title: 'مكتبة الستايل',
     intro: 'اللي التطبيق بيقوله للذكاء الاصطناعي عن الهدوم، كل مرة يسأل. دي بيانات مش موديل: مفيش صورة بتتحلل هنا.',
     pieces: 'القطع بتتوصف إزاي',
-    foot: 'كلوسبو v6.7'
+    foot: 'كلوسبو v6.8'
   },
   settings: {
     title: 'الإعدادات',
@@ -1650,7 +1670,7 @@ const STRINGS_AR = {
     leavingHourSub: 'الدفء بيتقرا في الساعة دي',
     repeatWindow: 'مدة التكرار',
     repeatWindowSub: '{n} يوم قبل ما القطعة ترجع تاني',
-    about: 'كلوسبو v6.7'
+    about: 'كلوسبو v6.8'
   },
   soon: {
     todayTag: 'المرحلة 2',
@@ -1714,6 +1734,15 @@ const STRINGS_AR = {
     auditUnreadLook: 'لوك محفوظ عنده صورة، لسه ما اتقراش',
     auditReason: 'ليه',
     auditReads: 'القراءات المستخدمة النهارده',
+    auditColours: 'الألوان اللي شافها',
+    auditPending: 'لسه مفيش حاجة قريت الصورة دي. لو فيه مفتاح هتتقري لوحدها في المرة الجاية؛ وزرار إعادة القراءة على القطعة بيطلبها دلوقتي.',
+    readingNoKey: 'مفيش مفتاح AI، فمفيش حاجة تتقري لسه.',
+    readingBudget: 'قراءات النهارده خلصت. القراءة تكمل بكره.',
+    readingDone: 'كل حاجة عندها صورة اتقريت.',
+    readingLeft: 'فاضل {n} تتقري. بيتقروا في الخلفية بالترتيب.',
+    suggest: 'اقترح تنسيقة',
+    suggestTitle: 'جاهز لـ{name}',
+    suggestBody: 'دوس اقترح وأنا هبني تنسيقة للمناسبة دي من اللوك اللي حفظته.',
     auditDotRead: 'الـ AI قرا الصورة دي. دوس تشوف قال إيه.',
     auditDotUnread: 'لسه مفيش قراءة. دوس تشوف.',
     auditDotFailed: 'الـ AI حاول يقراها وفشل. دوس تشوف ليه.',
@@ -1870,23 +1899,26 @@ const STRINGS_AR = {
   },
   step: {
     sleeves: 'لف الكمّين لحد تحت الكوع بشوية.',
-    cuff: 'لف الكمّين لفة واحدة فوق عشان الساعد يبان.',
-    break: 'سيب طرف البنطلون واقف على الجزمة مش متكسر عليها.',
-    hip: 'خلّي القطعة العلوية تنتهي عند عظمة الحوض عشان الرجل تحافظ على طولها.',
+    cuff: 'لف كم {piece} لفة واحدة فوق عشان الساعد يبان.',
+    break: 'سيب طرف {piece} واقف على الجزمة مش متكسر عليها.',
+    hip: 'خلّي {piece} ينتهي عند عظمة الحوض عشان الرجل تحافظ على طولها.',
     quiet: 'سيب الباقي هادي عشان {piece} يبقى هو اللي بيتكلم.',
     shoulder: 'بص على خياطة الكتف: المفروض تبقى على العظمة مش بعديها.',
     pocket: 'فضّي جيوبك قبل ما تخرج؛ أي حاجة فيها بتكسر الخط.',
+    shoeClean: 'امسح {piece} قبل ما تخرج؛ الجزمة أول حاجة بتتقرا.',
     tuck: 'حط القدام جوه وسيب الضهر مرتاح.',
-    collar: 'سيب القبة مفتوحة زرار واحد.',
+    collar: 'سيب قبة {piece} مفتوحة زرار واحد.',
     layers: 'خلّي الطبقة التحتانية سادة وخلي الفوقانية هي اللي شايلة الشكل.',
     hem: 'خلّي البنطلون يقع عند الكعب، مش تحته.',
     line: 'سيبها مفتوحة عند الرقبة عشان الخط مايبقاش كتلة واحدة.',
-    dress: 'سيب الفستان هو الشكل كله وخلّي الحذاء هادي.',
-    shoe: 'حذاء أغمق كان هيهدّي التنسيقة؛ ده بيرفعها.',
+    dress: 'سيب {piece} هو الشكل كله وخلّي الحذاء هادي.',
+    shoe: 'حذاء أغمق كان هيهدّي التنسيقة؛ {piece} بيرفعها.',
     clean: 'مفيش حاجة مدخولة، ومفيش زرار لآخره.',
     open: 'سيب {piece} مفتوح عشان اللي تحته يبان.',
+    outerFormal: 'اقفل {piece} وسيب الزرار اللي تحته مفتوح.',
     knitSleeve: 'طلّع الكمّين شوية عشان الرسغ ما يبقاش مدفون.',
-    belt: 'خلّي الحزام على خط البنطلون، مش فوقه.',
+    knitFormal: 'سيب كم {piece} لتحت وخلي الأساور مفرودة.',
+    belt: 'خلّي {piece} على خط البنطلون، مش فوقه.',
     wrist: 'سيب الكمّ بعيد عن {piece}.',
     finish: 'بص على الرقبة والكعب في المراية؛ دول أول حاجتين العين بتقراهم.'
   },
@@ -2034,6 +2066,7 @@ const STRINGS_AR = {
     dayTitle: 'اليوم ده',
     rebuild: 'ابني اليوم ده من جديد',
     swap: 'غيّر قطعة',
+    swapLabel: 'غيّر قطعة',
     swapTitle: 'غيّر {piece}',
     pick: 'اختار بديل',
     laundrySoon: '{n} قطعة هتبقى في الغسيل قبل كده',
@@ -3708,71 +3741,86 @@ function explain(outfit, result, ctx) {
 
   /* ---- steps, from the cut rules. Three of them, and each one has to be a
      real instruction for this outfit rather than filler. */
-  const steps = [];
+  /* ---- steps, from the pieces actually chosen. Every candidate is tied to
+     the garment it is about, and a garment gets one instruction before any
+     garment gets a second: two outfits built from different pieces must not
+     read the same three lines, and the bottom and the shoes have to be in the
+     running at all, not only when the engine happens to pick a long trouser. */
   const bands = buildBands(state.profile);
   /* Every rule below has to fit the actual garments. Rolling the sleeves of a
      leather jacket is wrong, and opening the collar of a tee is nonsense. */
   const leather = it => Boolean(it) && String(it.fabric || '').toLowerCase() === 'leather';
   const sleeved = it => Boolean(it) && !['dress', 'shorts', 'bag', 'cap', 'belt', 'watch', 'bracelet', 'sunglasses', 'chain'].includes(it.subcategory) && !leather(it);
   const collared = it => Boolean(it) && COLLARED.includes(it.subcategory) && !leather(it);
-  if (outer && ['overshirt', 'jacket', 'shirt', 'blazer'].includes(outer.subcategory) && sleeved(outer)) {
-    steps.push(t('step.sleeves'));
+  /* A step names the garment he is actually holding, not its category: two
+     different pairs of trousers must not read the same sentence. */
+  const label = it => (it && it.name ? lower(it.name) : noun(it));
+  const cands = [];
+  const add = (it, pri, line) => { if (it && line) cands.push({ pid: it.id || it.name, pri, line }); };
+
+  /* How a garment is worn depends on the day as well as the garment: rolled
+     sleeves and pushed-up knits are right at home and wrong at an event, and
+     the jacket is buttoned there instead of worn open. */
+  const formal = (Number(ctx.formalityTarget) || 0) >= 3.5;
+  if (!formal && outer && ['overshirt', 'jacket', 'shirt', 'blazer'].includes(outer.subcategory) && sleeved(outer)) {
+    add(outer, 10, t('step.sleeves', { piece: label(outer) }));
   }
   if (outer) {
-    steps.push(t('step.open', { piece: noun(outer) }));
+    add(outer, 40, formal ? t('step.outerFormal', { piece: label(outer) }) : t('step.open', { piece: label(outer) }));
   }
+  if (top && collared(top) && outer) add(top, 20, t('step.collar', { piece: label(top) }));
   if (top && top.subcategory === 'knit' && sleeved(top)) {
-    steps.push(t('step.knitSleeve'));
+    add(top, 30, formal ? t('step.knitFormal', { piece: label(top) }) : t('step.knitSleeve', { piece: label(top) }));
   }
   if (bands.waistBand === 'defined' && top && (COLLARED.includes(top.subcategory) || by.top.length > 1)) {
-    steps.push(t('step.tuck'));
+    add(top, 35, t('step.tuck', { piece: label(top) }));
   }
-  if (outer && top && collared(top)) {
-    steps.push(t('step.collar'));
+  if (top && !outer && ['tee', 'shirt', 'polo'].includes(top.subcategory) && sleeved(top)) {
+    add(top, 30, t('step.cuff', { piece: label(top) }));
+  }
+  if (top && !outer && ['tee', 'polo'].includes(top.subcategory)) {
+    add(top, 50, t('step.hip', { piece: label(top) }));
   }
   if (by.top && by.top.length > 1) {
-    steps.push(t('step.layers'));
+    const inner = by.top[by.top.length - 1];
+    add(inner, 45, t('step.layers', { piece: label(inner) }));
   }
-  if (bands.legBand === 'long' && bottom) {
-    steps.push(t('step.hem'));
-  }
-  if (bands.build === 'rectangle' && !outer && top) {
-    steps.push(t('step.line'));
-  }
-  if (dress) {
-    steps.push(t('step.dress'));
+  if (dress) add(dress, 15, t('step.dress', { piece: label(dress) }));
+  if (bottom) {
+    if (bands.legBand === 'long') add(bottom, 22, t('step.hem', { piece: label(bottom) }));
+    else add(bottom, 25, t('step.break', { piece: label(bottom) }));
   }
   if (shoes && bottom && bottom.colour && shoes.colour && shoes.colour.L > bottom.colour.L + 25) {
-    steps.push(t('step.shoe'));
+    add(shoes, 24, t('step.shoe', { piece: label(shoes) }));
   }
-  if (accessory && accessory.subcategory === 'belt') {
-    steps.push(t('step.belt'));
-  }
+  if (accessory && accessory.subcategory === 'belt') add(accessory, 26, t('step.belt', { piece: label(accessory) }));
   if (accessory && (accessory.subcategory === 'watch' || accessory.subcategory === 'bracelet')) {
-    steps.push(t('step.wrist', { piece: noun(accessory) }));
+    add(accessory, 55, t('step.wrist', { piece: label(accessory) }));
   }
-  /* A plain tee, trousers and shoes used to earn only two rules, so the screen
-     showed two instructions or repeated the same generic one. These are real
-     for that outfit, not filler. */
-  if (top && !outer && ['tee', 'shirt', 'polo'].includes(top.subcategory) && sleeved(top)) {
-    steps.push(t('step.cuff'));
+  if (bands.build === 'rectangle' && !outer && top) add(top, 60, t('step.line', { piece: label(top) }));
+  if (shoes) add(shoes, 65, t('step.shoeClean', { piece: label(shoes) }));
+  if (accessory) add(accessory, 70, t('step.quiet', { piece: label(accessory) }));
+
+  cands.sort((a, b) => a.pri - b.pri);
+  const steps = [];
+  const usedPieces = new Set();
+  const take = c => { if (!c || steps.length >= 3) return false; if (steps.includes(c.line)) return false; steps.push(c.line); usedPieces.add(c.pid); return true; };
+  /* first pass: a different garment every time */
+  for (const c of cands) {
+    if (steps.length >= 3) break;
+    if (usedPieces.has(c.pid)) continue;
+    take(c);
   }
-  if (bottom && ['trousers', 'jeans', 'chinos'].includes(bottom.subcategory) && bands.legBand !== 'long') {
-    steps.push(t('step.break'));
-  }
-  if (top && !outer && ['tee', 'polo'].includes(top.subcategory) && !steps.includes(t('step.tuck'))) {
-    steps.push(t('step.hip'));
-  }
-  if (accessory && steps.length < 3) {
-    steps.push(t('step.quiet', { piece: noun(accessory) }));
+  /* second pass: only if the outfit does not have three garments with a rule */
+  for (const c of cands) {
+    if (steps.length >= 3) break;
+    take(c);
   }
   /* Distinct last resorts: the same sentence twice is padding, and he counts. */
-  const uniq = [];
-  steps.forEach(line => { if (line && !uniq.includes(line)) uniq.push(line); });
   for (const key of ['step.finish', 'step.shoulder', 'step.pocket']) {
-    if (uniq.length >= 3) break;
+    if (steps.length >= 3) break;
     const line = t(key);
-    if (!uniq.includes(line)) uniq.push(line);
+    if (!steps.includes(line)) steps.push(line);
   }
 
   /* ---- tip, from the runner-up */
@@ -3800,7 +3848,7 @@ function explain(outfit, result, ctx) {
     tip = result.repeatPenalty ? t('tip.repeat') : t('tip.default', { piece: bottom ? noun(bottom) : noun(top) });
   }
 
-  return { reason, steps: uniq.slice(0, 3), tip };
+  return { reason, steps: steps.slice(0, 3), tip };
 }
 
 /* ------------------------------------------------------------------
@@ -3869,8 +3917,130 @@ async function loadRecentOutfits() {
   return state.recentOutfits;
 }
 
+/* The saved looks are the direction an outfit is built in, not a bonus added to
+   a score. One look is today's direction - chosen by the date so consecutive
+   days follow different looks, with the occasion breaking the tie - every piece
+   of it is mapped to what he owns, the closest thing he has fills a gap, and the
+   result still has to clear the same gates the rules engine enforces. */
+function looksForDirection(ctx) {
+  const looks = (state.inspos || []).filter(l => l.image && (l.pieces || []).length);
+  const usable = looks.filter(l => (l.pieces || []).filter(pc => ownedItemFor(pc)).length >= 2);
+  return usable.sort((a, b) => {
+    const ao = a.occasionGuess && a.occasionGuess === ctx.occasion ? 1 : 0;
+    const bo = b.occasionGuess && b.occasionGuess === ctx.occasion ? 1 : 0;
+    if (ao !== bo) return bo - ao;
+    return String(b.createdAt || b.savedAt || '').localeCompare(String(a.createdAt || a.savedAt || ''));
+  });
+}
+function buildFromLook(ctx) {
+  const pool = looksForDirection(ctx);
+  if (!pool.length) return null;
+  const recentSets = (ctx.recentOutfits || [])
+    .filter(o => o && o.itemIds && o.date !== ctx.today)
+    .map(o => new Set(o.itemIds));
+  /* Consecutive days follow different looks: the day number rotates the pool. */
+  const dayNum = Math.floor(Date.parse(ctx.today + 'T00:00:00') / 86400000);
+  const startAt = pool.length ? ((dayNum % pool.length) + pool.length) % pool.length : 0;
+  const tie = seededRandom(ctx.today + '|piece|' + (ctx.occasion || ''));
+  const order = pool.slice(startAt).concat(pool.slice(0, startAt));
+  for (const look of order) {
+    const chosen = [];
+    const used = new Set();
+    (look.pieces || []).forEach(pc => {
+      /* Every piece he owns that answers this piece of the look is a candidate:
+         the one that fits the day's occasion best is used, with the date and
+         occasion breaking ties. That is how the same look dresses him
+         differently on a teaching day and on an evening out. */
+      const mine = state.items.filter(it => matchesPiece(it, pc) && it.status === 'clean' && !it.avoid && !used.has(it.id));
+      if (mine.length) {
+        const ranked = mine.map(it => ({
+          it,
+          s: 2 - Math.abs((Number(it.formality) || 2) - ctx.formalityTarget) + colourSim(it.colour, pc.colour) + tie() * 0.3
+        })).sort((x, y) => y.s - x.s);
+        used.add(ranked[0].it.id);
+        chosen.push(ranked[0].it);
+        return;
+      }
+      /* Nothing like it: the closest piece he has stands in, so the outfit still
+         follows the shape the look asked for. */
+      const stand = nearestItemFor(pc, used);
+      if (stand && stand.status === 'clean' && !stand.avoid) { used.add(stand.id); chosen.push(stand); }
+    });
+    const has = c => chosen.some(i => i.category === c);
+    if (chosen.length < 3 || (!has('top') && !has('dress')) || (!has('bottom') && !has('dress')) || !has('shoes')) continue;
+    /* The look is the direction; the weather still has to be answered. A look
+       that is too cold for the day is completed from his own closet - the
+       warmest clean outer, then a second layer - and only refused when even
+       that leaves it far short. This is why the outfit follows the look and
+       still works on a cold morning. */
+    const required = ctx.tempKnown === false ? null : requiredWarmth(ctx) - WARMTH_SLACK;
+    let completed = false;
+    if (required != null && required > 0 && outfitWarmth(chosen) < required) {
+      const outers = state.items
+        .filter(it => it.category === 'outer' && it.status === 'clean' && !it.avoid && !used.has(it.id))
+        .sort((a, b) => (Number(b.warmth) || 0) - (Number(a.warmth) || 0));
+      if (outers.length) { used.add(outers[0].id); chosen.push(outers[0]); completed = true; }
+      if (outfitWarmth(chosen) < required) {
+        const layers = state.items
+          .filter(it => it.category === 'top' && it.status === 'clean' && !it.avoid && !used.has(it.id) && it.layer !== 'outer')
+          .sort((a, b) => (Number(b.warmth) || 0) - (Number(a.warmth) || 0));
+        if (layers.length) { used.add(layers[0].id); chosen.push(layers[0]); completed = true; }
+      }
+    }
+    if (required != null && required > 0 && outfitWarmth(chosen) < required - WARMTH_WARN) continue;
+    const core = chosen.filter(i => i.category !== 'accessory');
+    if (Math.abs(outfitFormality(core) - ctx.formalityTarget) > ctx.tolerance * 2) continue;
+    const ids = chosen.map(i => i.id);
+    /* A look that would hand back a recent day exactly is not this day's answer. */
+    if (recentSets.some(set => ids.every(id => set.has(id)))) continue;
+    const warmthGap = (required != null && required > 0 && outfitWarmth(chosen) < required - WARMTH_WARN)
+      ? { have: Math.round(outfitWarmth(chosen) * 10) / 10, need: Math.round(required * 10) / 10, tempC: Math.round(ctx.tempC) }
+      : null;
+    return { items: chosen, look, completed, warmthGap };
+  }
+  return null;
+}
+
+/* Bumped whenever the wording rules change: a stored outfit with an older
+   version has its words rewritten from its own pieces, so a screen can never
+   keep showing a reason an earlier build wrote. */
+const COPY_VERSION = 3;
+
 async function buildToday(extra) {
   let ctx = todayContext(extra);
+  const fromLook = buildFromLook(ctx);
+  if (fromLook) {
+    const scored = scoreOutfit(fromLook.items, ctx, state.profile);
+    const lookResult = Object.assign({}, scored, { items: fromLook.items, count: fromLook.items.length, fromInspo: true });
+    const copy = explain(fromLook.items, lookResult, ctx);
+    const outfit = {
+      id: 'of_' + ctx.today,
+      date: ctx.today,
+      itemIds: fromLook.items.map(i => i.id),
+      occasion: ctx.occasion,
+      source: 'inspo',
+      inspoId: fromLook.look.id,
+      inspoMode: 'look',
+      scores: scored.scores,
+      total: Math.round(scored.total * 10) / 10,
+      reason: copy.reason,
+      tasteWhy: null,
+      steps: copy.steps,
+      tip: copy.tip,
+      lang: currentLang(),
+      weather: { tempC: ctx.tempC, condition: ctx.condition, confirmed: weatherForToday().confirmed },
+      warmthGap: fromLook.warmthGap || null,
+      completedForWeather: Boolean(fromLook.completed),
+      relaxedWhy: null,
+      copyVersion: COPY_VERSION,
+      seed: ctx.today,
+      count: fromLook.items.length,
+      tested: fromLook.items.length,
+      rejected: (extra && extra.exclude) || [],
+      builtAt: new Date().toISOString()
+    };
+    return { outfit, ctx, result: lookResult };
+  }
   let result = assemble(state.items, ctx, state.profile);
   /* The repeat window is a preference, not a wall. With one pair of shoes the
      shoe window empties the slot two days out of three and the day came back
@@ -3912,6 +4082,7 @@ async function buildToday(extra) {
     weather: { tempC: ctx.tempC, condition: ctx.condition, confirmed: weatherForToday().confirmed },
     warmthGap: result.warmthGap || null,
     relaxedWhy: relaxedWhy,
+    copyVersion: COPY_VERSION,
     seed: ctx.today,
     count: result.count || 0,
     tested: result.tested || 0,
@@ -5198,7 +5369,12 @@ function openReadSheet(kind, id) {
     rows.push('<div class="row"><span class="row__label">' + esc(t('today.auditOccasion')) + '</span><span class="row__value">' + esc(target.occasionGuess || '—') + '</span></div>');
     rows.push('<div class="row"><span class="row__label">' + esc(t('today.auditPieces')) + '</span><span class="row__value">' + esc(String((target.pieces || []).length)) + '</span></div>');
   }
+  if (kind === 'look' && read && (target.pieces || []).length) {
+    const colours = Array.from(new Set((target.pieces || []).map(pc => colourLabel(pc.colour && pc.colour.name)).filter(Boolean)));
+    if (colours.length) rows.push('<div class="row"><span class="row__label">' + esc(t('today.auditColours')) + '</span><span class="row__value">' + esc(colours.join(', ')) + '</span></div>');
+  }
   if (failure) rows.push('<div class="row"><span class="row__label">' + esc(t('today.auditReason')) + '</span><span class="row__value">' + esc(failure.reason || '?') + '</span></div>');
+  if (!read) rows.push('<p class="note">' + esc(t('today.auditPending')) + '</p>');
   /* The sheet names the piece it is about. Without it the answer underneath
      could be read as belonging to whatever card the eye landed on behind it. */
   openSheet({
@@ -5288,6 +5464,31 @@ async function queueSize() {
 }
 /* Runs when there is a key and a network. Suggestions are stored, never
    applied: 5.4 says an offline read is offered, not written. */
+/* Reading happens by itself. With a provider key, every piece that has a photo
+   and no reading is queued on launch and read in order, a few per pass, inside
+   the day's allowance; the queue lives in IndexedDB so it resumes on the next
+   open. A piece he tagged by hand is left alone until he asks for a re-read. */
+async function queueUnreadForReading() {
+  if (!aiAnyKey()) return 0;
+  let queued = 0;
+  for (const it of state.items) {
+    if (!it.image || it.aiRead || it.readBy === 'hand') continue;
+    const existing = await dbGetOne('queue', it.id).catch(() => null);
+    if (existing) continue;
+    await dbPutRecord('queue', { itemId: it.id, attempts: 0, at: new Date().toISOString() });
+    queued++;
+  }
+  return queued;
+}
+/* One line for the audit screen: what is left and what stopped it. */
+function readingStatusLine() {
+  if (!aiAnyKey()) return t('today.readingNoKey');
+  if (aiAllSpent()) return t('today.readingBudget');
+  const unread = (state.items || []).filter(i => i.image && !i.aiRead && i.readBy !== 'hand').length
+    + (state.inspos || []).filter(l => l.image && !l.aiRead).length;
+  return unread ? tn('today.readingLeft', unread) : t('today.readingDone');
+}
+
 async function processQueue(limit) {
   if (!aiHasKey() || navigator.onLine === false) return 0;
   /* Pieces whose name is still the bare category word get read again for a
@@ -7585,6 +7786,13 @@ VIEWS.item = function (route) {
               (isDirty ? '' : '<div class="row"><span class="row__label">' + esc(t('item.washCountdown')) + '</span><span class="row__value">' + esc(left === 1 ? t('wear.countdownOne') : t('wear.countdown', { n: left, m: item.wearsBeforeWash || 1 })) + '</span></div>')) +
         '</div>' +
 
+        (lockedIdsFor(localDateKey()).includes(item.id)
+          ? '<div class="row-card" style="margin-block-start:12px">' +
+              '<div class="row"><span class="row__label">' + esc(t('item.anchorNow')) +
+                '<br><span class="hint" style="margin:0">' + esc(t('item.anchorBody')) + '</span></span>' +
+                '<button class="btn btn--ghost btn--sm" type="button" data-unlock-one>' + esc(t('today.unlock')) + '</button></div>' +
+            '</div>'
+          : '') +
         '<div class="section-label">' + esc(t('today.auditItemHow')) + '</div>' +
         '<div class="row-card">' +
           '<div class="row"><span class="row__label">' + esc(t('today.auditBy')) + '</span><span class="row__value">' + esc(item.aiRead ? t('today.auditByAi') : t('today.auditByYou')) + '</span></div>' +
@@ -7601,7 +7809,13 @@ VIEWS.item = function (route) {
 
   function mount() {
     const section = $('#app .screen');
+    /* The handler goes on first. The photo-quality check below can call
+       render(), which replaces this node; attaching after it left every button
+       on the screen dead. */
+    const onFirst = section.__clospoBound;
+    section.__clospoBound = true;
     (async () => {
+      if (onFirst) return;
       if (!sw('photoQuality') || item.quality || !item.image) return;
       try {
         const bmp = await loadBitmap(item.image);
@@ -7619,11 +7833,17 @@ VIEWS.item = function (route) {
       if (e.target.closest('[data-back]')) { goBack('#/closet'); return; }
 
       if (e.target.closest('[data-build-around]')) {
+        /* The button is an explicit request, so the lock is switched on for him
+           rather than silently ignored when the setting was off - which is what
+           made this button look dead. */
+        state.settings.lockPiece = true;
+        state.settings.buildAround = true;
+        await dbPutSettings(state.settings);
         await lockPiece(item.id, localDateKey());
         aiTriedDate = null;
         await refreshToday({ rebuild: true });
         go('#/today');
-        toast(t('item.buildingAround', { name: item.name }));
+        toast(t('item.buildingAround', { name: displayName(item.name) }));
         return;
       }
       if (e.target.closest('[data-worn]')) {
@@ -7665,6 +7885,14 @@ VIEWS.item = function (route) {
       if (e.target.closest('[data-unavoid]')) {
         await clearAvoid(item);
         toast(t('learn.broughtBack'));
+        render();
+        return;
+      }
+      if (e.target.closest('[data-unlock-one]')) {
+        state.settings.pieceLock = { date: localDateKey(), ids: (lockedIdsFor(localDateKey()) || []).filter(id => id !== item.id) };
+        await dbPutSettings(state.settings);
+        await refreshToday({ rebuild: true });
+        toast(t('today.unlock'));
         render();
         return;
       }
@@ -8627,6 +8855,9 @@ VIEWS.providers = function () {
         input.value = '';
         toast(t('common.saved'));
         render();
+        /* A key just arrived: read the backlog now. */
+        queueUnreadForReading().then(n => (n ? processQueue(6) : 0)).catch(() => {});
+        syncInspoQueue().then(() => scheduleInspoDrain(800)).catch(() => {});
         return;
       }
       const testBtn = e.target.closest('[data-key-test]');
@@ -9082,6 +9313,43 @@ function slotOf(id) {
   return h;
 }
 
+/* One outfit card, rendered the same way wherever an outfit is shown: Today and
+   the Week day sheet. Pieces, the look it was built from, the steps and the
+   reason in one place, so the two screens cannot drift apart again. */
+function outfitCardHTML(outfit, ctx, opts) {
+  const o = opts || {};
+  if (!outfit) return '';
+  const slots = outfitSlots(outfit);
+  const shapes = shapesForRow(slots);
+  const pieces = slots.map((item, i) => {
+    const photo = urlFor(item);
+    const inner = photo ? '<img src="' + photo + '" alt="" decoding="async">' : (shapes[i] || '');
+    const cls = 'fitrow__slot' + (photo ? ' fitrow__slot--photo' : '');
+    return o.interactive
+      ? '<button class="' + cls + '" type="button" data-item="' + esc(item.id) + '" data-cat="' + esc(item.category) + '" aria-label="' + esc(item.name) + '">' + inner + '</button>'
+      : '<div class="' + cls + '" aria-label="' + esc(item.name) + '">' + inner + '</div>';
+  }).join('');
+  const look = outfit.inspoId ? inspoById(outfit.inspoId) : null;
+  const lookImg = look ? inspoUrl(look) : '';
+  const lookChip = look
+    ? '<button class="inspo-chip" type="button" data-inspo-open="' + esc(look.id) + '" aria-label="' + esc(t('today.fromInspoOpen')) + '">' +
+        '<span class="inspo-chip__thumb">' + (lookImg ? '<img src="' + lookImg + '" alt="">' : '') + '</span>' +
+        '<span class="inspo-chip__text"><span class="inspo-chip__label">' + esc(outfit.inspoMode === 'style' ? t('today.fromStyle') : t('today.fromInspo')) + '</span>' +
+          '<span class="inspo-chip__name">' + esc(inspoTitle(look)) + '</span></span>' +
+        '<span class="inspo-chip__chev">' + ICONS.chev + '</span>' +
+      '</button>'
+    : '';
+  const steps = (outfit.steps || []).map((st, i) =>
+    '<li><b>' + (i + 1) + '</b><span>' + esc(st) + '</span></li>').join('');
+  return '<div class="fitrow">' + pieces + '</div>' +
+    lookChip +
+    (steps ? '<div class="section-label">' + esc(t('today.howToWear')) + '</div><ol class="steps">' + steps + '</ol>' : '') +
+    '<div class="reason"><span class="reason__label">' + esc(t('today.why')) + '</span>' + esc(outfit.reason || '') +
+      (outfit.tasteWhy ? ' ' + esc(outfit.tasteWhy) : '') + '</div>' +
+    (outfit.tip ? '<div class="tip">' + esc(outfit.tip) + '</div>' : '') +
+    (outfit.relaxedWhy ? '<p class="note">' + esc(t(outfit.relaxedWhy)) + '</p>' : '');
+}
+
 function outfitSlots(outfit) {
   const items = outfit.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean);
   const order = ['top', 'bottom', 'dress', 'outer', 'shoes', 'accessory'];
@@ -9138,6 +9406,7 @@ VIEWS.today = function () {
           '<div class="soon__body">' + esc(noFit ? t('today.noFitBody') : blocked ? t('today.laundryBody') : t('today.tooFewBody', counts)) + '</div>' +
           '<div class="btn-row">' +
             '<button class="btn btn--primary" type="button" data-' + (noFit ? 'occasion' : 'add-piece') + '>' + esc(noFit ? t('today.occasionLabel') : t('today.addMissing')) + '</button>' +
+            '<button class="btn btn--ghost" type="button" data-suggest>' + esc(t('today.suggest')) + '</button>' +
             (blocked || noFit ? '<button class="btn btn--ghost" type="button" data-open-laundry>' + esc(t('today.openLaundry')) + '</button>' : '') +
           '</div>' +
         '</div>' +
@@ -9145,6 +9414,7 @@ VIEWS.today = function () {
       mount() {
         const section = $('#app .screen');
         section.addEventListener('click', e => {
+          if (e.target.closest('[data-suggest]')) { suggestOutfit(); return; }
           if (e.target.closest('[data-occasion]')) { pickOccasion(); return; }
           if (e.target.closest('[data-weather]')) { editWeather(); return; }
           if (e.target.closest('[data-add-piece]')) { go('#/add'); return; }
@@ -9179,7 +9449,9 @@ VIEWS.today = function () {
      was built for. Both notes below exist because the header and the outfit
      can honestly disagree, and an unexplained disagreement reads as a bug. */
   const askedOccasion = today.requestedOccasion || outfit.settledOccasion || outfit.samePiecesFor || '';
-  const settledNote = Boolean((today.settled || outfit.settledOccasion) && askedOccasion && askedOccasion !== outfit.occasion);
+  /* The day is settled by a verdict, not by the picker: say so whenever the
+     occasion on the screen is not the occasion the outfit was built for. */
+  const settledNote = Boolean(askedOccasion && askedOccasion !== outfit.occasion && (today.settled || outfit.settledOccasion || worn || accepted));
   const sameNote = Boolean((today.samePieces || outfit.samePiecesFor) && askedOccasion);
 
   /* The look this outfit was built from: a small strip under the pieces, so
@@ -9232,6 +9504,13 @@ VIEWS.today = function () {
   const html =
     '<section class="screen"><div class="wrap">' +
       todayHeaderHTML(ctx, outfit) +
+      (today.needsSuggest
+        ? '<div class="soon" style="margin-block-start:14px">' +
+            '<div class="soon__title">' + esc(t('today.suggestTitle', { name: t('occasion.' + (state.settings.occasion || 'teaching')) })) + '</div>' +
+            '<div class="soon__body">' + esc(t('today.suggestBody')) + '</div>' +
+            '<div class="btn-row"><button class="btn btn--primary" type="button" data-suggest>' + esc(t('today.suggest')) + '</button></div>' +
+          '</div>'
+        : '') +
       (settledNote
         ? '<div class="note">' + esc(t('today.settledNote', {
             name: t('occasion.' + askedOccasion),
@@ -9242,7 +9521,8 @@ VIEWS.today = function () {
         ? '<div class="note">' + esc(t('today.samePieces', { name: t('occasion.' + askedOccasion) })) + '</div>'
         : '') +
       (today.afterWear ? '<div class="note note--warn">' + esc(t('today.wornAnother')) + '</div>' : '') +
-      (outfit.relaxedWhy ? '<p class="note">' + esc(t(outfit.relaxedWhy)) + '</p>' : '') +
+      /* the relaxed-occasion line is printed once, by outfitBodyHTML: printing
+         it here as well put the same paragraph on the screen twice. */
       (today.noNext
         ? '<div class="note note--warn">' + esc(blockerInfo(today.noNext).text) + '</div>' +
           (today.showFix
@@ -9277,21 +9557,9 @@ VIEWS.today = function () {
       (!ctx.tempKnown ? '<div class="note">' + esc(t('today.noWeather')) + '</div>' : '') +
       /* The taste note describes the rules engine's own bias. On an outfit the
          AI chose it would be a false claim about why he is looking at it. */
-      (outfit.source !== 'ai' && tasteNote() ? '<div class="note">' + esc(tasteNote()) + '</div>' : '') +
       (inspoLine ? '<div class="note">' + esc(inspoLine) + '</div>' : '') +
-      '<div class="fitrow">' + fit + '</div>' +
-      (inspoImg
-        ? '<button class="inspo-chip" type="button" data-inspo-open="' + esc(inspo.id) + '" aria-label="' + esc(t('today.fromInspoOpen')) + '">' +
-            '<span class="inspo-chip__thumb"><img src="' + inspoImg + '" alt=""></span>' +
-            '<span class="inspo-chip__text"><span class="inspo-chip__label">' + esc(inspoLabel) + '</span>' +
-              '<span class="inspo-chip__name">' + esc(inspoTitle(inspo)) + '</span></span>' +
-            '<span class="inspo-chip__chev">' + ICONS.chev + '</span>' +
-          '</button>' + proposalLines
-        : '') +
-      (steps ? '<div class="section-label">' + esc(t('today.howToWear')) + '</div><ol class="steps">' + steps + '</ol>' : '') +
-      '<div class="reason"><span class="reason__label">' + esc(t('today.why')) + '</span>' + esc(outfit.reason) +
-        (outfit.tasteWhy ? ' ' + esc(outfit.tasteWhy) : '') + '</div>' +
-      (outfit.tip ? '<div class="tip">' + esc(outfit.tip) + '</div>' : '') +
+      outfitCardHTML(outfit, ctx, { interactive: true }) +
+      proposalLines +
       '<div class="rate">' +
         '<span class="rate__label">' + esc(t('today.rate')) + '</span>' +
         '<button class="rate__btn" type="button" data-rate="up" aria-pressed="' + (outfit.verdict === 'up') + '">' + esc(t('today.rateUp')) + '</button>' +
@@ -9339,6 +9607,7 @@ VIEWS.today = function () {
         return;
       }
       if (e.target.closest('[data-fix]')) { go(blockerInfo(today.noNext).href); return; }
+      if (e.target.closest('[data-suggest]')) { await suggestOutfit(); return; }
       if (e.target.closest('[data-occasion]')) { pickOccasion(); return; }
       if (e.target.closest('[data-weather]')) { editWeather(); return; }
       const slot = e.target.closest('[data-item]');
@@ -9686,62 +9955,42 @@ function pickOccasion() {
    back the outfit that answered the previous occasion. A new occasion is a new
    question, so it is asked again, and when there is no key the rules rebuild it
    and the card says the rules rebuilt it. */
+/* Picking an occasion never settles and never locks anything: it saves the
+   choice and asks for a suggestion. Only the three verdicts settle a day. */
 async function changeOccasion(value) {
-  const today = localDateKey();
-  const previous = state.settings.occasion;
-  if (value === previous) return;
+  if (!value || value === state.settings.occasion) return;
   state.settings.occasion = value;
   await dbPutSettings(state.settings);
-  const stored = await dbGetOne('outfits', 'of_' + today);
-  /* A day he has already worn, or chosen with Works for me, is settled: the
-     occasion changes for the next build, not this one. Saying nothing left the
-     header on one occasion over an outfit of another, which reads as a picker
-     that does not work. The note says which occasion is on screen and which
-     one waits for the next outfit. */
-  if (stored && (stored.wornAt || stored.acceptedAt)) {
-    state.settings.occasion = value;
-    await dbPutSettings(state.settings);
-    if (stored.occasion === value) delete stored.settledOccasion;
-    else stored.settledOccasion = value;
-    await saveOutfit(stored);
-    state.today = { outfit: stored, error: null, rebuilt: false, settled: true, requestedOccasion: value };
-    render();
-    toast(t('today.chosenForToday'));
-    return;
-  }
-  const previousOutfit = stored || (state.today && state.today.outfit) || null;
-  if (stored) { try { await dbDeleteRecord('outfits', 'of_' + today); } catch (e) { } }
-  state.outfitToday = null;
-  state.today = { outfit: null, error: null, rebuilt: false };
+  const outfit = (state.today && state.today.outfit) || null;
+  state.today = { outfit: outfit, error: null, rebuilt: false, needsSuggest: true, requestedOccasion: value };
+  render();
+}
+
+/* The Suggest action: build the outfit for the occasion he has chosen, from the
+   saved look that is today's direction. A day already logged stays logged: the
+   wear and the "works for me" travel to the new suggestion. */
+async function suggestOutfit() {
+  const prev = (state.today && state.today.outfit) || null;
+  const keepWorn = prev && prev.wornAt ? prev.wornAt : null;
+  const keepAccepted = prev && prev.acceptedAt ? prev.acceptedAt : null;
+  const asked = state.settings.occasion;
   aiTriedDate = null;
   await refreshToday({ rebuild: true, occasionChanged: true });
   const now = state.today && state.today.outfit;
-  if (!now && previousOutfit) {
-    /* Nothing in the closet answers the new occasion yet. The pick stays
-       applied, because a picker that quietly undoes the choice is
-       indistinguishable from a broken one; the day keeps the outfit it had
-       and the note names the occasion he actually asked for. The flag is
-       stored on the outfit so the note survives closing the app. */
-    previousOutfit.occasionBlockedFor = value;
-    await saveOutfit(previousOutfit);
-    state.today = { outfit: previousOutfit, error: null, rebuilt: false, occasionBlocked: true, requestedOccasion: value };
-    render();
-    return;
-  }
-  if (now && !now.aiProvider) {
-    state.today.rebuilt = false;
-    state.today.rebuiltOccasion = true;
-    /* A rebuild that lands on the same pieces is a real answer, not a failure:
-       the closet has one combination that clears the new occasion. Saying so
-       is the difference between "it rebuilt" and "nothing happened". */
-    if (previousOutfit && sameOutfit(now.itemIds, previousOutfit.itemIds)) {
-      now.samePiecesFor = value;
-      await saveOutfit(now);
-      state.today.samePieces = true;
-      state.today.requestedOccasion = value;
-    }
+  if (!now) { render(); return null; }
+  if (keepWorn) now.wornAt = now.wornAt || keepWorn;
+  if (keepAccepted) now.acceptedAt = now.acceptedAt || keepAccepted;
+  await saveOutfit(now);
+  state.today.needsSuggest = false;
+  state.today.requestedOccasion = null;
+  state.today.suggested = true;
+  if (prev && now.occasion !== prev.occasion && sameOutfit(now.itemIds, prev.itemIds)) {
+    now.samePiecesFor = asked;
+    await saveOutfit(now);
+    state.today.samePieces = true;
   }
   render();
+  return now;
 }
 
 function editWeather() {
@@ -9814,16 +10063,20 @@ async function refreshToday(extra) {
          language left an English card under an Arabic screen, so a stored
          outfit in the other language has its words rewritten here. */
       const staleLang = stored.lang && stored.lang !== currentLang();
-      if (!stored.steps || stored.steps.length < 3 || staleLang) {
+      const staleCopy = stored.copyVersion !== COPY_VERSION;
+      if (!stored.steps || stored.steps.length < 3 || staleLang || staleCopy) {
         const slots = stored.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean);
         if (slots.length) {
           const scored = scoreOutfit(slots, now, state.profile);
           const fresh = explain(slots, Object.assign({}, scored, { count: stored.count, fromInspo: stored.fromInspo }), now);
           stored.steps = fresh.steps;
           stored.tip = fresh.tip || stored.tip;
+          /* The reason is rewritten too: an outfit stored by an earlier build
+             kept saying "mostly on the accessory" on his phone. */
           stored.reason = fresh.reason || stored.reason;
-          stored.tasteWhy = fresh.tasteWhy || stored.tasteWhy;
+          stored.tasteWhy = fresh.tasteWhy || null;
           stored.lang = currentLang();
+          stored.copyVersion = COPY_VERSION;
           await saveOutfit(stored);
         }
       }
@@ -10303,14 +10556,23 @@ async function planWeekPass(dates, aiWeek, demoted) {
       { ctx: { window: 0, shoeWindow: 0, tolerance: 99 }, pool: sim, repeat: true },
       { ctx: { window: 0, shoeWindow: 0, tolerance: 99, warmthRelax: true }, pool: sim, repeat: true }
     ];
-    let result = { error: 'noCandidate' }, repeated = false, relaxedRules = false;
-    for (const step of steps) {
-      const tried = assemble(step.pool, Object.assign({}, ctx, step.ctx, { exclude }), state.profile);
-      if (tried.error) continue;
-      result = tried;
-      repeated = Boolean(step.repeat);
-      relaxedRules = Object.keys(step.ctx).length > 0;
-      break;
+    /* A planned day follows a saved look too, like Today does, and falls back to
+       the engine only when no look can be worn that day. */
+    let result = { error: 'noCandidate' }, repeated = false, relaxedRules = false, lookDay = null;
+    const lookTry = buildFromLook(Object.assign({}, ctx, { exclude, recentOutfits: (state.recentOutfits || []).concat(planned) }));
+    if (lookTry) {
+      const scored = scoreOutfit(lookTry.items, ctx, state.profile);
+      result = Object.assign({}, scored, { items: lookTry.items, count: lookTry.items.length, fromInspo: true });
+      lookDay = lookTry;
+    } else {
+      for (const step of steps) {
+        const tried = assemble(step.pool, Object.assign({}, ctx, step.ctx, { exclude }), state.profile);
+        if (tried.error) continue;
+        result = tried;
+        repeated = Boolean(step.repeat);
+        relaxedRules = Object.keys(step.ctx).length > 0;
+        break;
+      }
     }
     if (result.error) { failed++; continue; }
     const relaxed = repeated;
@@ -10321,7 +10583,12 @@ async function planWeekPass(dates, aiWeek, demoted) {
       date,
       itemIds: result.items.map(i => i.id),
       occasion: ctx.occasion,
-      source: 'weekPlan',
+      source: lookDay ? 'inspo' : 'weekPlan',
+      inspoId: lookDay ? lookDay.look.id : undefined,
+      inspoMode: lookDay ? 'look' : undefined,
+      completedForWeather: lookDay ? Boolean(lookDay.completed) : undefined,
+      warmthGap: lookDay ? (lookDay.warmthGap || null) : undefined,
+      copyVersion: COPY_VERSION,
       scores: result.scores,
       total: result.total,
       reason: copy.reason,
@@ -10548,11 +10815,14 @@ function openDay(date) {
   const items = outfit ? (outfit.itemIds || []).map(id => state.items.find(i => i.id === id)).filter(Boolean) : [];
   const note = weekDayNote(outfit, date, weekLaundryMap(), weekRepeats());
   const noteHtml = note ? '<p class="sheet__body">' + esc(note) + '</p>' : '';
+  /* The same card Today renders, from the same data: the pieces, the look it
+     was built from, the steps and the reason. This sheet used to be a separate
+     legacy list and never got any of it. */
   const content = items.length
-    ? noteHtml + '<div class="fitrow" style="margin-block:4px 10px">' + items.map((i, slotIndex) =>
-        '<div class="fitrow__slot">' + silhouette(i.category, (i.colour && i.colour.hex) || '#8A8A88', i.subcategory, i.name, slotIndex) + '</div>').join('') + '</div>' +
+    ? outfitCardHTML(outfit, contextForDay(date), { interactive: false }) +
+      '<div class="section-label">' + esc(t('week.swapLabel')) + '</div>' +
       items.map(i => '<button class="sheet__opt" type="button" data-swap="' + esc(i.category) + '">' +
-        '<span>' + esc(i.name) + '</span><span class="tick" style="color:var(--muted);font-size:12px">' + esc(t('week.swap', { piece: noun(i) })) + '</span></button>').join('')
+        '<span>' + esc(displayName(i.name)) + '</span><span class="tick" style="color:var(--muted);font-size:12px">' + esc(t('week.swap', { piece: noun(i) })) + '</span></button>').join('')
     : '<p class="sheet__body">' + esc(t('week.noFit')) + '</p>';
 
   openSheet({
@@ -11678,6 +11948,7 @@ VIEWS.aireads = function () {
     '</div>' +
     '<p class="note">' + esc(t('today.auditIntro')) + '</p>' +
     '<div class="row"><span class="row__label">' + esc(t('today.auditReads')) + '</span><span class="row__value">' + esc(String(used)) + '</span></div>' +
+    '<p class="note">' + esc(readingStatusLine()) + '</p>' +
     '<div class="section-label">' + esc(t('today.auditRead')) + ' · ' + esc(String(readItems.length + readLooks.length)) + '</div>' +
     (readRows ? '<div class="row-card">' + readRows + '</div>' : '<p class="note">' + esc(t('today.auditEmptyRead')) + '</p>') +
     '<div class="section-label">' + esc(t('today.auditUnread')) + ' · ' + esc(String(unreadItems.length + unreadLooks.length)) + '</div>' +
@@ -12327,10 +12598,14 @@ async function boot() {
   // Anything photographed without a key or without signal gets read as soon as
   // both are back.
   ensureForecast().catch(() => {});
-  processQueue(6).catch(() => {});
+  /* The backlog first: pieces and looks saved before there was a key are read
+     on launch, without a button and without opening each one. */
+  queueUnreadForReading()
+    .then(n => (n ? processQueue(6) : 0))
+    .catch(() => {});
   syncInspoQueue().catch(() => {});
   expireAvoids();
-  if (aiHasKey()) scheduleInspoDrain(1500);
+  if (aiAnyKey()) scheduleInspoDrain(1200);
   window.addEventListener('online', () => { processQueue(5).catch(() => {}); });
   if (!location.hash) {
     history.replaceState(null, '', state.profile ? '#/today' : '#/setup');
