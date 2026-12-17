@@ -817,7 +817,7 @@ const STRINGS_EN = {
     title: 'Style library',
     intro: 'What the app tells the AI about clothes, every time it asks. It is data, not a model: no picture is analysed here.',
     pieces: 'How your pieces are described',
-    foot: 'Clospo v6.8'
+    foot: 'Clospo v6.9'
   },
   settings: {
     title: 'Settings',
@@ -879,7 +879,7 @@ const STRINGS_EN = {
     leavingHourSub: 'Warmth is read at this hour',
     repeatWindow: 'Repeat window',
     repeatWindowSub: '{n} days before a piece can come back',
-    about: 'Clospo v6.8'
+    about: 'Clospo v6.9'
   },
   soon: {
     todayTag: 'Stage 2',
@@ -979,7 +979,8 @@ const STRINGS_EN = {
     auditEmptyFailed: 'No failures.',
     auditUnreadItem: 'Piece with a photo, not read yet',
     auditUnreadLook: 'Saved look with a photo, not read yet',
-    auditReason: 'Why',
+    auditReason: 'What the provider said',
+    auditReasonCode: 'Reason code',
     auditReads: 'Reads used today',
     auditColours: 'Colours it saw',
     auditPending: 'Nothing has read this photo yet. With a key it is read on the next pass by itself; the re-read button on the piece asks for it now.',
@@ -1158,6 +1159,7 @@ const STRINGS_EN = {
     errServer: 'Google’s side failed.',
     errRequest: 'The provider refused the request.',
     errBudget: 'That is all {cap} photo reads for today. The free tier resets at midnight.',
+    errCredits: 'The provider refused the read: this account has no credit for that model, or the model is no longer offered.',
     callsLeft: '{left} of {cap} photo reads left today',
     modelHint: 'These are the models this key can reach right now.',
     modelLoading: 'Reading the model list from Google…',
@@ -1257,6 +1259,7 @@ const STRINGS_EN = {
     aiTokens: 'One call for the week, {tokens} tokens.',
     plan: 'Plan the week',
     replan: 'Re-plan the week',
+    planning: 'Planning the week…',
     short: 'Your closet can make {have} different outfits this week, not {want}. Add a top or two, or plan again and I will repeat the least worn.',
     empty: 'Nothing planned yet',
     emptyBody: 'Seven days, built from what is clean today and what the forecast says. You can change any day afterwards.',
@@ -1608,7 +1611,7 @@ const STRINGS_AR = {
     title: 'مكتبة الستايل',
     intro: 'اللي التطبيق بيقوله للذكاء الاصطناعي عن الهدوم، كل مرة يسأل. دي بيانات مش موديل: مفيش صورة بتتحلل هنا.',
     pieces: 'القطع بتتوصف إزاي',
-    foot: 'كلوسبو v6.8'
+    foot: 'كلوسبو v6.9'
   },
   settings: {
     title: 'الإعدادات',
@@ -1670,7 +1673,7 @@ const STRINGS_AR = {
     leavingHourSub: 'الدفء بيتقرا في الساعة دي',
     repeatWindow: 'مدة التكرار',
     repeatWindowSub: '{n} يوم قبل ما القطعة ترجع تاني',
-    about: 'كلوسبو v6.8'
+    about: 'كلوسبو v6.9'
   },
   soon: {
     todayTag: 'المرحلة 2',
@@ -1732,7 +1735,8 @@ const STRINGS_AR = {
     auditEmptyFailed: 'مفيش فشل.',
     auditUnreadItem: 'قطعة عندها صورة، لسه ما اتقريتش',
     auditUnreadLook: 'لوك محفوظ عنده صورة، لسه ما اتقراش',
-    auditReason: 'ليه',
+    auditReason: 'المزوّد قال إيه',
+    auditReasonCode: 'كود السبب',
     auditReads: 'القراءات المستخدمة النهارده',
     auditColours: 'الألوان اللي شافها',
     auditPending: 'لسه مفيش حاجة قريت الصورة دي. لو فيه مفتاح هتتقري لوحدها في المرة الجاية؛ وزرار إعادة القراءة على القطعة بيطلبها دلوقتي.',
@@ -1953,6 +1957,7 @@ const STRINGS_AR = {
     errServer: 'المشكلة من ناحية جوجل.',
     errRequest: 'المزوّد رفض الطلب.',
     errBudget: 'دي كل قراءات النهارده ({cap}). الحصة المجانية بترجع بعد نص الليل.',
+    errCredits: 'المزوّد رفض القراءة: الحساب مالوش رصيد للموديل ده، أو الموديل مابقاش متاح.',
     callsLeft: 'فاضل {left} من {cap} قراءة صور النهارده',
     modelHint: 'دي الموديلات اللي المفتاح ده بيوصلها دلوقتي.',
     modelLoading: 'بنقرا لستة الموديلات من جوجل…',
@@ -2060,6 +2065,7 @@ const STRINGS_AR = {
     aiTokens: 'طلب واحد للأسبوع، {tokens} توكن.',
     plan: 'خطّط الأسبوع',
     replan: 'خطّط الأسبوع من جديد',
+    planning: 'بيخطّط الأسبوع…',
     short: 'دولابك يقدر يعمل {have} تنسيقات مختلفة الأسبوع ده، مش {want}. ضيف قطعة علوية أو اتنين، أو خطّط تاني وأنا أكرر الأقل لبساً.',
     empty: 'مفيش حاجة متخططة لسه',
     emptyBody: 'سبع أيام، مبنية على اللي نضيف النهارده واللي التوقعات بتقوله. تقدر تغيّر أي يوم بعدين.',
@@ -2508,7 +2514,7 @@ darkQuery.addEventListener('change', () => {
    4. State and database
    ------------------------------------------------------------------ */
 const DB_NAME = 'clospo';      // stable id: never rename, even if the app name changes
-const DB_VERSION = 7;
+const DB_VERSION = 8;
 
 /* The forecast hour the app reads. It used to be a setting called "leaving
    hour"; 09:00 is the hour a day's outfit is actually decided, so that is what
@@ -2588,7 +2594,11 @@ const state = {
   urls: new Map(),      // item id -> object URL for its blob
   route: null,
   scroll: {},
-  ready: false
+  ready: false,
+  /* What this open has already tried. A piece is asked once per session, and
+     two failures in a row stop the pass instead of working through the whole
+     backlog against a provider that is refusing. */
+  readSession: { attempted: new Set(), fails: 0, stopped: false, queued: false }
 };
 
 let dbPromise = null;
@@ -2740,6 +2750,12 @@ function migrate(db, oldVersion, transaction) {
         items.put(item);
       });
     };
+  }
+  if (oldVersion < 8) {
+    /* One record per photo, keyed by the photo's own hash: the same image is
+       never sent to a provider twice, whatever piece or look it is attached
+       to, and the answer is on the phone before the allowance is counted. */
+    if (!db.objectStoreNames.contains('reads')) db.createObjectStore('reads', { keyPath: 'id' });
   }
 }
 
@@ -4226,7 +4242,12 @@ async function aiSave(patch) {
   state.settings.ai = Object.assign(aiSettings(), patch);
   await dbPutSettings(state.settings);
 }
-const aiHasKey = () => Boolean((state.settings.ai && state.settings.ai.key || '').trim());
+/* True when any provider has a key, not only the legacy single-key field.
+   This used to read state.settings.ai.key alone, which is empty for anyone who
+   saved a key on the Providers screen: processQueue returned before its first
+   request, so no piece was ever read, while saved looks (gated on aiAnyKey)
+   read fine. That is why a look could be read and no piece ever was. */
+const aiHasKey = () => aiAnyKey();
 
 /* Model names rot: Google retires them and the old default stops answering.
    Anything still pointing at a retired name moves to the verified default. */
@@ -4692,8 +4713,14 @@ const AI_PROVIDERS = {
     id: 'openrouter', label: 'OpenRouter', kind: 'openai', base: 'https://openrouter.ai/api/v1',
     imageLimit: null, cap: 200,
     models: {
-      stylist: ['google/gemini-2.5-flash', 'anthropic/claude-3.5-sonnet', 'openai/gpt-4o-mini'],
-      garment: ['google/gemini-2.5-flash', 'openai/gpt-4o-mini']
+      /* Checked against OpenRouter's own /models list, not remembered. The two
+         ids this shipped with (google/gemini-2.5-flash and
+         anthropic/claude-3.5-sonnet) are not served there any more: every read
+         was a 404 that spent an attempt and stored nothing. The last entry is
+         a vision model with no price, so an account with no credit left still
+         reads. */
+      stylist: ['google/gemini-3.8-flash', 'openai/gpt-4o-mini', 'anthropic/claude-haiku-4.5', 'nvidia/nemotron-3.5-super-vl:free'],
+      garment: ['google/gemini-3.8-flash', 'openai/gpt-4o-mini', 'nvidia/nemotron-3.5-super-vl:free']
     }
   },
   groq: {
@@ -4762,16 +4789,22 @@ async function aiProvNote(id, result, model) {
   });
   const today = localDateKey();
   next.callsDate = today;
-  next.callsToday = (prev.callsDate === today ? (prev.callsToday || 0) : 0) + 1;
+  next.callsToday = prev.callsDate === today ? (prev.callsToday || 0) : 0;
+  next.attemptsToday = (prev.callsDate === today ? (prev.attemptsToday || 0) : 0) + 1;
   if (result && result.ok) {
     next.ok = (prev.ok || 0) + 1;
+    next.failsInRow = 0;
     next.lastError = null;
   } else {
     next.fail = (prev.fail || 0) + 1;
+    next.failsInRow = (prev.failsInRow || 0) + 1;
     next.lastError = { reason: (result && result.reason) || 'error', at: new Date().toISOString(), message: (result && result.message) || '' };
   }
   state.aiProv[id] = next;
   try { await dbPutRecord('aiprov', next); } catch (e) { /* keep the in-memory copy */ }
+  /* Three failures in a row: stop asking for a while instead of hammering a
+     provider that is refusing every request. */
+  if (next.failsInRow >= 3 && !aiProvCooling(next)) await aiProvCool(id, 0);
   return next;
 }
 async function aiProvCool(id, retryAfterSec) {
@@ -4799,6 +4832,22 @@ function aiProvUsedToday(id) {
   return rec && rec.callsDate === localDateKey() ? (rec.callsToday || 0) : 0;
 }
 /* The biggest allowance still open today, for the one-line status in Settings. */
+/* A read comes off the allowance only after its answer is stored. Called by
+   the read paths once the record is on the phone, never at attempt time. */
+async function aiCountRead(providerId) {
+  const id = providerId || aiKeyedProviders()[0];
+  if (!id) return 0;
+  const prev = aiProvState(id) || { id };
+  const today = localDateKey();
+  const next = Object.assign({}, prev, {
+    id, callsDate: today,
+    callsToday: (prev.callsDate === today ? (prev.callsToday || 0) : 0) + 1
+  });
+  state.aiProv[id] = next;
+  try { await dbPutRecord('aiprov', next); } catch (e) { }
+  return next.callsToday;
+}
+
 function aiAnyCap() {
   const keyed = aiKeyedProviders();
   if (!keyed.length) return AI_PROVIDERS.gemini.cap;
@@ -4996,7 +5045,8 @@ async function aiCall(prov, model, key, req, payload, extra) {
     const retryAfter = Number(res.headers.get('retry-after')) || 0;
     const reason = err.reason === 'quota' ? 'quota'
       : err.reason === 'badkey' ? 'badkey'
-        : err.reason === 'nomodel' ? 'nomodel' : 'server';
+        : err.reason === 'nomodel' ? 'nomodel'
+          : err.reason === 'credits' ? 'credits' : 'server';
     return { ok: false, reason, status: res.status, message: err.message, retryAfter, ms: Date.now() - started };
   }
   let json = null;
@@ -5026,7 +5076,7 @@ async function aiAttempt(prov, model, key, req, payload, errors) {
   await aiProvNote(prov.id, first, model);
   if (aiProvSpentToday(prov.id)) await aiProvCoolUntil(prov.id, midnightISO());
   if (!first.ok) {
-    errors.push({ provider: prov.id, model, reason: first.reason });
+    errors.push({ provider: prov.id, model, reason: first.reason, status: first.status || null, message: first.message || '' });
     if (first.reason === 'quota') await aiProvCool(prov.id, first.retryAfter);
     return first;
   }
@@ -5037,7 +5087,7 @@ async function aiAttempt(prov, model, key, req, payload, errors) {
     'Your last answer was rejected: rule ' + checked.rule + ', ' + checked.why + '. Answer again, respecting that.');
   await aiProvNote(prov.id, second, model);
   if (!second.ok) {
-    errors.push({ provider: prov.id, model, reason: second.reason });
+    errors.push({ provider: prov.id, model, reason: second.reason, status: second.status || null, message: second.message || '' });
     if (second.reason === 'quota') await aiProvCool(prov.id, second.retryAfter);
     return second;
   }
@@ -5093,6 +5143,7 @@ function aiChainReason(sent) {
   if (errors.some(e => e.reason === 'unreachable')) return 'unreachable';
   if (errors.some(e => e.reason === 'badkey')) return 'badkey';
   if (errors.some(e => e.reason === 'offline')) return 'offline';
+  if (errors.some(e => e.reason === 'credits')) return 'credits';
   if (errors.some(e => e.reason === 'rejected')) return 'invalid';
   return 'network';
 }
@@ -5149,6 +5200,10 @@ async function aiError(res) {
   if (status === 401 || status === 403 || /API_KEY_INVALID|API key not valid|invalid.*api.*key/i.test(message)) reason = 'badkey';
   else if (status === 404) reason = 'nomodel';
   else if (status === 429) reason = 'quota';
+  /* 402 is OpenRouter's "not enough credits", and it is the answer a phone
+     with a real key gets most often. Calling it a server error hid the one
+     sentence that explains it. */
+  else if (status === 402 || /insufficient|credit|payment required|no endpoints found/i.test(message)) reason = 'credits';
   else if (status >= 500) reason = 'server';
   return { reason, status, message };
 }
@@ -5160,9 +5215,10 @@ function aiErrorText(err) {
   let base = '';
   switch (err.reason) {
     case 'nokey': return t('ai.noKey');
-    case 'timeout': return t('ai.errTimeout');
+    case 'timeout': base = t('ai.errTimeout'); break;
     case 'offline': return t('ai.errOffline');
     case 'unreachable': return t('ai.errUnreachable');
+    case 'credits': base = t('ai.errCredits'); break;
     case 'badkey': base = t('ai.errBadKey'); break;
     case 'nomodel': base = t('ai.errNoModel', { model: aiSettings().model || '' }); break;
     case 'quota': base = t('ai.errQuota'); break;
@@ -5170,10 +5226,21 @@ function aiErrorText(err) {
     case 'server': base = t('ai.errServer'); break;
     default: base = t('ai.errRequest'); break;
   }
-  /* The status and Google's own words ride along, so nothing has to be guessed. */
+  /* The status and the provider's own words ride along, so nothing has to be
+     guessed. A chain that gave up carries one line per provider and model it
+     tried: without them "the read failed" is all he can see, and the reason
+     (a dead model id, no credit, a rate limit) stays invisible. */
   const bits = [];
   if (err.status) bits.push('HTTP ' + err.status);
-  if (err.message) bits.push(err.message);
+  if (err.message) bits.push(String(err.message).slice(0, 160));
+  if (!bits.length && Array.isArray(err.errors) && err.errors.length) {
+    err.errors.slice(0, 3).forEach(e => {
+      if (!e) return;
+      const who = [(AI_PROVIDERS[e.provider] || {}).label || e.provider, e.model].filter(Boolean).join(' ');
+      const what = [e.status ? 'HTTP ' + e.status : '', e.message || e.reason || ''].filter(Boolean).join(' · ');
+      if (what) bits.push((who ? who + ': ' : '') + String(what).slice(0, 140));
+    });
+  }
   return bits.length ? base + ' (' + bits.join(' · ') + ')' : base;
 }
 
@@ -5183,8 +5250,7 @@ function aiStatusLine() {
   const cfg = aiSettings();
   if (cfg.lastError) return aiErrorText(cfg.lastError);
   if (!aiAnyKey()) return t('ai.noKey');
-  const used = cfg.callsDate === localDateKey() ? (cfg.callsToday || 0) : 0;
-  const left = Math.max(0, aiAnyCap() - used);
+  const left = aiReadsLeft();
   return left ? t('ai.callsLeft', { left, cap: aiAnyCap() }) : t('ai.errBudget', { cap: aiAnyCap() });
 }
 
@@ -5268,22 +5334,65 @@ async function aiTestFromField() {
   return testAiKey();
 }
 
+/* ---- the library: one record per photo, not per piece -------------
+   The contract: read once, store, and work from the store. The key is the
+   photo's own hash, so re-tagging a piece, re-adding the same photo or
+   attaching it to a look never pays for a second read. */
+async function photoHash(blob) {
+  try {
+    const buf = await blob.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest) {
+      const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    /* No WebCrypto (an insecure origin): the same FNV-1a over the bytes is
+       still stable for the same photo. */
+    let h1 = 0x811c9dc5, h2 = 0x01000193;
+    for (let i = 0; i < bytes.length; i++) {
+      h1 ^= bytes[i]; h1 = Math.imul(h1, 16777619) >>> 0;
+      h2 = (h2 + bytes[i] * (i + 1)) >>> 0;
+    }
+    return 'fnv' + h1.toString(16) + h2.toString(16) + bytes.length.toString(16);
+  } catch (e) { return ''; }
+}
+async function readRecordFor(hash) {
+  if (!hash) return null;
+  try { return await dbGetOne('reads', hash); } catch (e) { return null; }
+}
+async function saveReadRecord(rec) {
+  try { await dbPutRecord('reads', rec); return true; } catch (e) { return false; }
+}
+
 /* One classification. Never throws: the caller gets a reason instead. */
-async function classifyGarment(blob) {
+async function classifyGarment(blob, opts) {
+  const force = Boolean(opts && opts.force);
   /* Every call to this one is something he started; the inspo queue waits. */
   state.aiManualAt = Date.now();
   const cfg = aiSettings();
   if (!aiAnyKey()) return { ok: false, reason: 'nokey' };
   if (navigator.onLine === false) return { ok: false, reason: 'offline' };
+
+  /* This photo may already have been read. Nothing is sent twice. */
+  const hash = await photoHash(blob);
+  const known = await readRecordFor(hash);
+  if (known && known.ok && known.guess) {
+    return { ok: true, guess: known.guess, provider: known.provider, model: known.model, raw: known.text || '', parsed: known.parsed || null, cached: true, hash };
+  }
+  /* A failure is retried when he asks, not on a loop: a photo that failed
+     today is left alone until the re-read button is pressed. */
+  if (known && known.ok === false && !force && known.at && localDateKey(new Date(known.at)) === localDateKey()) {
+    return { ok: false, reason: known.reason || 'error', detail: known.detail || '', cached: true, hash };
+  }
   if (aiAllSpent()) {
     const error = { reason: 'budget' };
     await aiSave({ lastError: error });
-    return { ok: false, reason: 'budget', error };
+    return { ok: false, reason: 'budget', error, hash };
   }
 
   let base64;
   try { base64 = await blobToBase64(await shrinkForAI(blob)); }
-  catch (e) { return { ok: false, reason: 'badimage' }; }
+  catch (e) { return { ok: false, reason: 'badimage', hash }; }
 
   /* A single-garment reading, through the same chain as the rest. */
   const sent = await aiSend({
@@ -5300,15 +5409,25 @@ async function classifyGarment(blob) {
   if (!sent.ok) {
     const reason = aiChainReason(sent);
     const mapped = reason === 'quota' ? 'budget' : reason;
-    await aiSave({ lastError: { reason: mapped, errors: sent.errors } });
-    return { ok: false, reason: mapped, error: { reason: mapped, errors: sent.errors } };
+    /* The sentence the provider sent is the only thing that says why. It is
+       kept here and shown on the audit screen and on the piece's own sheet. */
+    const detail = aiErrorText({ reason: mapped, errors: sent.errors });
+    await saveReadRecord({ id: hash || ('fail-' + uid()), at: new Date().toISOString(), ok: false, reason: mapped, detail, errors: sent.errors || [], kind: 'garment' });
+    await aiSave({ lastError: { reason: mapped, errors: sent.errors, detail, at: new Date().toISOString() } });
+    return { ok: false, reason: mapped, detail, error: { reason: mapped, errors: sent.errors, detail }, hash };
   }
   const guess = sent.value.guess;
 
-  const today = localDateKey();
-  const calls = cfg.callsDate === today ? cfg.callsToday + 1 : 1;
-  await aiSave({ callsDate: today, callsToday: calls, lastError: null });
-  return { ok: true, guess, provider: sent.provider, model: sent.model, raw: sent.text || '', parsed: sent.json || null };
+  /* The answer is on the phone before the read is counted, so a read that is
+     not stored is never counted. */
+  const stored = await saveReadRecord({
+    id: hash || ('read-' + uid()), at: new Date().toISOString(), ok: true,
+    guess, provider: sent.provider || null, model: sent.model || null,
+    text: sent.text || '', parsed: sent.json || null, kind: 'garment'
+  });
+  if (stored) await aiCountRead(sent.provider);
+  await aiSave({ lastError: null });
+  return { ok: true, guess, provider: sent.provider, model: sent.model, raw: sent.text || '', parsed: sent.json || null, stored, hash };
 }
 
 /* ---- the audit trail: what the AI was asked, and what it actually said ----
@@ -5373,7 +5492,10 @@ function openReadSheet(kind, id) {
     const colours = Array.from(new Set((target.pieces || []).map(pc => colourLabel(pc.colour && pc.colour.name)).filter(Boolean)));
     if (colours.length) rows.push('<div class="row"><span class="row__label">' + esc(t('today.auditColours')) + '</span><span class="row__value">' + esc(colours.join(', ')) + '</span></div>');
   }
-  if (failure) rows.push('<div class="row"><span class="row__label">' + esc(t('today.auditReason')) + '</span><span class="row__value">' + esc(failure.reason || '?') + '</span></div>');
+  if (failure) {
+    rows.push('<div class="row"><span class="row__label">' + esc(t('today.auditReason')) + '</span><span class="row__value">' + esc(failure.detail || failure.reason || '?') + '</span></div>');
+    if (failure.detail && failure.reason) rows.push('<div class="row"><span class="row__label">' + esc(t('today.auditReasonCode')) + '</span><span class="row__value">' + esc(failure.reason) + '</span></div>');
+  }
   if (!read) rows.push('<p class="note">' + esc(t('today.auditPending')) + '</p>');
   /* The sheet names the piece it is about. Without it the answer underneath
      could be read as belonging to whatever card the eye landed on behind it. */
@@ -5410,7 +5532,11 @@ async function recordGarmentRead(item, res) {
     noteAiRead(item, res);
     await logAiRead({ kind: 'item', id: item.id, name: displayName(item.name), ok: true, provider: res.provider || null, model: res.model || null });
   } else {
-    await logAiRead({ kind: 'item', id: item.id, name: displayName(item.name), ok: false, reason: (res && res.reason) || 'unknown' });
+    await logAiRead({
+      kind: 'item', id: item.id, name: displayName(item.name), ok: false,
+      reason: (res && res.reason) || 'unknown',
+      detail: (res && (res.detail || (res.error && res.error.detail))) || ''
+    });
   }
   return res;
 }
@@ -5473,6 +5599,9 @@ async function queueUnreadForReading() {
   let queued = 0;
   for (const it of state.items) {
     if (!it.image || it.aiRead || it.readBy === 'hand') continue;
+    /* Already tried in this open: queueing it again is the loop that made a
+       reload keep asking the same fourteen pieces. */
+    if (state.readSession.attempted.has(it.id)) continue;
     const existing = await dbGetOne('queue', it.id).catch(() => null);
     if (existing) continue;
     await dbPutRecord('queue', { itemId: it.id, attempts: 0, at: new Date().toISOString() });
@@ -5480,6 +5609,30 @@ async function queueUnreadForReading() {
   }
   return queued;
 }
+/* Reading starts after the screen is on the glass, never in the way of it. The
+   pass is also once per open: a reload does not restart it. */
+function bootMark(name) {
+  try {
+    window.__boot = window.__boot || {};
+    window.__boot[name] = Math.round(performance.now());
+  } catch (e) { /* a timeline is never worth an error */ }
+}
+function scheduleReadingPass(delay) {
+  if (state.readSession.queued) return;
+  state.readSession.queued = true;
+  const run = () => {
+    state.readSession.queued = false;
+    if (state.readSession.stopped) return;
+    bootMark('readingStart');
+    queueUnreadForReading()
+      .then(n => (n ? processQueue(6) : 0))
+      .then(() => bootMark('readingEnd'))
+      .catch(() => {});
+  };
+  if (typeof window !== 'undefined' && window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 5000 });
+  else setTimeout(run, delay || 1800);
+}
+
 /* One line for the audit screen: what is left and what stopped it. */
 function readingStatusLine() {
   if (!aiAnyKey()) return t('today.readingNoKey');
@@ -5491,6 +5644,7 @@ function readingStatusLine() {
 
 async function processQueue(limit) {
   if (!aiHasKey() || navigator.onLine === false) return 0;
+  if (state.readSession.stopped) return 0;
   /* Pieces whose name is still the bare category word get read again for a
      real name, two per pass, from the same daily allowance. */
   /* Names on his own pieces come first, then the saved looks, then the boxes,
@@ -5500,8 +5654,18 @@ async function processQueue(limit) {
   const nameless = state.items.filter(i => i.image && !i.nameTried && isGenericName(i.name)).slice(0, budget);
   for (const item of nameless) {
     if (aiReadsLeft() <= 0) break;
+    if (state.readSession.stopped) break;
+    state.readSession.attempted.add(item.id);
     const res = await classifyGarment(item.image);
     item.nameTried = true;
+    if (res.ok) state.readSession.fails = 0;
+    else {
+      state.readSession.fails++;
+      if (['credits', 'badkey', 'budget'].includes(res.reason) || state.readSession.fails >= 2) {
+        state.readSession.stopped = true;
+        break;
+      }
+    }
     if (res.ok && res.guess && res.guess.name) applyAiReadToItem(item, res.guess, res);
     await recordGarmentRead(item, res);
     await dbPutItem(item);
@@ -5516,8 +5680,11 @@ async function processQueue(limit) {
       await write('queue', store => store.delete(job.itemId));
       continue;
     }
+    if (state.readSession.attempted.has(item.id)) continue;
+    state.readSession.attempted.add(item.id);
     const result = await classifyGarment(item.image);
     if (result.ok) {
+      state.readSession.fails = 0;
       applyAiReadToItem(item, result.guess, result);
       await recordGarmentRead(item, result);
       await dbPutItem(item);
@@ -5528,9 +5695,17 @@ async function processQueue(limit) {
     } else if (result.reason === 'nokey' || result.reason === 'offline') {
       return done;                       // try again later
     } else {
+      state.readSession.fails++;
       job.attempts = (job.attempts || 0) + 1;
+      job.lastReason = result.reason || 'error';
       if (job.attempts >= 3) await write('queue', store => store.delete(job.itemId));
       else await dbPutRecord('queue', job);
+      /* A key that is refused or an account with no credit will refuse the
+         next fourteen pieces the same way. Stop, and let the screen say why. */
+      if (['credits', 'badkey', 'budget'].includes(result.reason) || state.readSession.fails >= 2) {
+        state.readSession.stopped = true;
+        return done;
+      }
     }
   }
   return done;
@@ -6104,10 +6279,9 @@ async function aiPickOutfit(ctx) {
   /* A request that never left the phone (no photos to send) is not a call
      against the day's allowance: counting it made the "used today" line say a
      call had happened when nothing was sent. */
-  if (res.ok || (res.images || 0) > 0) {
-    const calls = now.callsDate === today ? now.callsToday + (res.retried ? 2 : 1) : (res.retried ? 2 : 1);
-    await aiSave({ callsDate: today, callsToday: calls, lastError: res.ok ? null : { reason: res.reason || 'invalid' } });
-  } else if (!res.ok) {
+  if (res.ok) {
+    await aiSave({ lastError: null });
+  } else {
     await aiSave({ lastError: { reason: res.reason || 'invalid' } });
   }
   if (res.tokens) await aiSave({ lastTokens: res.tokens, lastTokensAt: today });
@@ -6254,8 +6428,7 @@ async function aiPlanWeek(dates) {
   const res = await aiComposeWeek(todayContext({}), pool, looks, dates);
   const today = localDateKey();
   const now = aiSettings();
-  const calls = now.callsDate === today ? now.callsToday + 1 : 1;
-  await aiSave({ callsDate: today, callsToday: calls, lastError: res.ok ? null : { reason: res.reason || 'invalid' } });
+  await aiSave({ lastError: res.ok ? null : { reason: res.reason || 'invalid' } });
   if (res.tokens) await aiSave({ lastTokens: res.tokens, lastTokensAt: today });
   if (!res.ok) return { ok: false, reason: res.reason };
   const fixed = aiWeekRepair(res.raw, pool, dates);
@@ -6284,10 +6457,21 @@ function aiOutfitRecord(aiOutfit, ctx, idx, tokens, mode) {
 }
 
 /* ---- 5.1 the second call ---------------------------------------- */
-async function parseInspo(blob) {
+async function parseInspo(blob, opts) {
+  const force = Boolean(opts && opts.force);
   const cfg = aiSettings();
   if (!aiAnyKey()) return { ok: false, reason: 'nokey' };
   if (navigator.onLine === false) return { ok: false, reason: 'offline' };
+
+  /* The same photo, whichever screen it was added from, is read once. */
+  const hash = await photoHash(blob);
+  const known = await readRecordFor(hash);
+  if (known && known.ok && known.parse) {
+    return { ok: true, parse: known.parse, provider: known.provider || null, model: known.model || null, raw: known.text || '', parsed: known.parsed || null, cached: true, hash };
+  }
+  if (known && known.ok === false && !force && known.at && localDateKey(new Date(known.at)) === localDateKey()) {
+    return { ok: false, reason: known.reason || 'error', detail: known.detail || '', cached: true, hash };
+  }
   if (aiAllSpent()) {
     const error = { reason: 'budget' };
     await aiSave({ lastError: error });
@@ -6298,7 +6482,7 @@ async function parseInspo(blob) {
   try {
     const small = await shrinkInspo(blob, 1024);
     base64 = await blobToBase64(small.blob);
-  } catch (e) { return { ok: false, reason: 'badimage' }; }
+  } catch (e) { return { ok: false, reason: 'badimage', hash }; }
 
   /* Reading a saved look is a single-image reading, so it takes the same
      chain as a garment photo. */
@@ -6316,15 +6500,21 @@ async function parseInspo(blob) {
   if (!sent.ok) {
     const reason = aiChainReason(sent);
     const mapped = reason === 'quota' ? 'budget' : reason;
-    await aiSave({ lastError: { reason: mapped, errors: sent.errors } });
-    return { ok: false, reason: mapped, error: { reason: mapped, errors: sent.errors } };
+    const detail = aiErrorText({ reason: mapped, errors: sent.errors });
+    await saveReadRecord({ id: hash || ('fail-' + uid()), at: new Date().toISOString(), ok: false, reason: mapped, detail, errors: sent.errors || [], kind: 'look' });
+    await aiSave({ lastError: { reason: mapped, errors: sent.errors, detail, at: new Date().toISOString() } });
+    return { ok: false, reason: mapped, detail, error: { reason: mapped, errors: sent.errors, detail }, hash };
   }
   const parse = sent.value.parse;
 
-  const today = localDateKey();
-  const calls = cfg.callsDate === today ? cfg.callsToday + 1 : 1;
-  await aiSave({ callsDate: today, callsToday: calls, lastError: null });
-  return { ok: true, parse, provider: sent.provider, model: sent.model, raw: sent.text || '', parsed: sent.json || null };
+  const stored = await saveReadRecord({
+    id: hash || ('read-' + uid()), at: new Date().toISOString(), ok: true,
+    parse, provider: sent.provider || null, model: sent.model || null,
+    text: sent.text || '', parsed: sent.json || null, kind: 'look'
+  });
+  if (stored) await aiCountRead(sent.provider);
+  await aiSave({ lastError: null });
+  return { ok: true, parse, provider: sent.provider, model: sent.model, raw: sent.text || '', parsed: sent.json || null, stored, hash };
 }
 
 /* 5.3, applied to the inspo: every enum checked, the hex re-read locally, a
@@ -6658,7 +6848,7 @@ function newInspoRecord(fields) {
 async function analyseInspo(inspo) {
   const parsed = await parseInspo(inspo.image);
   if (!parsed.ok) {
-    await logAiRead({ kind: 'look', id: inspo.id, name: inspoTitle(inspo), ok: false, reason: parsed.reason || 'unknown' });
+    await logAiRead({ kind: 'look', id: inspo.id, name: inspoTitle(inspo), ok: false, reason: parsed.reason || 'unknown', detail: parsed.detail || '' });
     return { ok: false, reason: parsed.reason };
   }
   noteAiRead(inspo, parsed);
@@ -7865,7 +8055,7 @@ VIEWS.item = function (route) {
         if (!aiHasKey()) { toast(aiErrorText({ reason: 'nokey' }), { plain: true, ms: 6000 }); return; }
         if (!item.image) { toast(t('ai.noPhoto'), { plain: true }); return; }
         toast(t('ai.reading'));
-        const result = await classifyGarment(item.image);
+        const result = await classifyGarment(item.image, { force: true });
         if (result.ok) {
           const before = applyAiReadToItem(item, result.guess, result);
           await recordGarmentRead(item, result);
@@ -8368,7 +8558,7 @@ VIEWS.add = function () {
   async function readPhoto() {
     draft.ai = { status: 'reading', conf: {}, reason: null };
     render();
-    const result = await classifyGarment(draft.blob);
+    const result = await classifyGarment(draft.blob, { force: true });
     if (result.ok) {
       applyGuessToDraft(result.guess);
       draft.aiRaw = result;
@@ -8855,8 +9045,10 @@ VIEWS.providers = function () {
         input.value = '';
         toast(t('common.saved'));
         render();
-        /* A key just arrived: read the backlog now. */
-        queueUnreadForReading().then(n => (n ? processQueue(6) : 0)).catch(() => {});
+        /* A key just arrived: read the backlog, after this screen paints. */
+        state.readSession.stopped = false;
+        state.readSession.fails = 0;
+        scheduleReadingPass(600);
         syncInspoQueue().then(() => scheduleInspoDrain(800)).catch(() => {});
         return;
       }
@@ -10459,7 +10651,15 @@ async function planWeek() {
      engine below, so a bad answer costs nothing. */
   let aiWeek = null;
   if (aiAnyKey()) {
-    try { aiWeek = await aiPlanWeek(dates); } catch (e) { aiWeek = { ok: false, reason: 'error' }; }
+    /* Four models, two attempts each, twenty seconds a try: the screen was
+       waiting on all of it. Twenty-five seconds, then the engine plans the
+       week on its own and the answer is used if it arrives in time. */
+    try {
+      aiWeek = await Promise.race([
+        aiPlanWeek(dates).catch(() => ({ ok: false, reason: 'error' })),
+        new Promise(resolve => setTimeout(() => resolve({ ok: false, reason: 'timeout' }), 25000))
+      ]);
+    } catch (e) { aiWeek = { ok: false, reason: 'error' }; }
   }
 
   /* One rule for the whole week. A day counts as the AI's only if it survives
@@ -10768,9 +10968,11 @@ VIEWS.week = function () {
     '<section class="screen"><div class="wrap">' +
       '<div class="page-head"><h1 class="page-title">' + esc(t('week.title')) + '</h1>' +
         '<div class="page-meta">' + esc(tn('week.planned', planned)) + '</div></div>' +
-      (planned < 7
-        ? '<button class="btn btn--primary" type="button" data-plan>' + esc(planned ? t('week.replan') : t('week.plan')) + '</button>'
-        : '') +
+      /* Always on the screen. It used to disappear once all seven days were
+         planned, so the button he had just pressed was replaced by a screen
+         with no button on it at all, and the plan he was waiting on had no way
+         back. */
+      '<button class="btn btn--primary" type="button" data-plan>' + esc(planned ? t('week.replan') : t('week.plan')) + '</button>' +
       (planned === 0 ? '<p class="note">' + esc(t('week.emptyBody')) + '</p>' : '') +
       (function () {
         /* A week that is half the model's work and half the engine's must not
@@ -10793,14 +10995,35 @@ VIEWS.week = function () {
     section.addEventListener('click', async e => {
       if (e.target.closest('[data-plan]')) {
         const btn = e.target.closest('[data-plan]');
+        /* The button used to say "Preparing photo…" and stay that way: planWeek
+           waits on a model call that can run for minutes, and anything that
+           threw left it disabled for good. It now has a label of its own, a
+           watchdog that puts it back, and a finally that always restores it. */
+        const label = btn.textContent;
+        let done = false;
+        const restore = () => {
+          if (done) return;
+          done = true;
+          const again = document.querySelector('[data-plan]');
+          if (again) { again.removeAttribute('disabled'); again.textContent = label; }
+          render();
+        };
         btn.setAttribute('disabled', '');
-        btn.textContent = t('add.preparing');
-        const res = await planWeek();
+        btn.textContent = t('week.planning');
+        const watchdog = setTimeout(restore, 9000);
+        let res = null;
+        try {
+          res = await planWeek();
+        } catch (err) {
+          res = { failed: true, error: String(err && err.message || err) };
+        } finally {
+          clearTimeout(watchdog);
+          restore();
+        }
         if (res && res.distinct < res.asked) {
           toast(t('week.short', { have: res.distinct, want: res.asked }), { plain: true, ms: 9000 });
         }
-        render();
-        toast(res.failed ? t('week.noFit') : tn('week.planned', Object.keys(state.weekOutfits || {}).length));
+        toast(res && res.failed ? t('week.noFit') : tn('week.planned', Object.keys(state.weekOutfits || {}).length));
         return;
       }
       const row = e.target.closest('[data-day]');
@@ -11819,10 +12042,16 @@ let inspoDraining = false;
 let inspoDrainTimer = null;
 const AI_MANUAL_QUIET_MS = 15000;
 
+/* Reads used today, across the providers that have a key. One source, so the
+   Settings line, the audit screen and the budget check cannot disagree, and a
+   request that failed is not counted as a read. */
+function aiUsedToday() {
+  const keyed = aiKeyedProviders();
+  if (!keyed.length) return 0;
+  return Math.max.apply(null, keyed.map(id => aiProvUsedToday(id)));
+}
 function aiReadsLeft() {
-  const cfg = aiSettings();
-  const used = cfg.callsDate === localDateKey() ? (cfg.callsToday || 0) : 0;
-  return Math.max(0, aiAnyCap() - used);
+  return Math.max(0, aiAnyCap() - aiUsedToday());
 }
 
 function inspoProgress() {
@@ -11924,7 +12153,7 @@ VIEWS.aireads = function () {
   const unreadItems = (state.items || []).filter(i => i.image && !i.aiRead);
   const unreadLooks = (state.inspos || []).filter(l => l.image && !l.aiRead);
   const failed = log.filter(e => e && e.ok === false);
-  const used = aiSettings().callsDate === localDateKey() ? (aiSettings().callsToday || 0) : 0;
+  const used = aiUsedToday();
 
   const line = (name, extra, sub, href) =>
     '<button class="row" type="button"' + (href ? ' data-go="' + esc(href) + '"' : '') + '>' +
@@ -11938,7 +12167,9 @@ VIEWS.aireads = function () {
   const unreadRows = unreadItems.map(i => line(displayName(i.name), t('today.auditUnreadItem'), '', '#/item/' + encodeURIComponent(i.id)))
     .concat(unreadLooks.map(l => line(inspoTitle(l), t('today.auditUnreadLook'), '', '#/inspo/' + encodeURIComponent(l.id))))
     .join('');
-  const failedRows = failed.map(e => line(e.name || e.id || '', t('today.auditReason') + ': ' + (e.reason || '?'), readWhen(e.at), e.kind === 'look' ? '#/inspo/' + encodeURIComponent(e.id) : '#/item/' + encodeURIComponent(e.id)))
+  const failedRows = failed.map(e => line(e.name || e.id || '',
+      e.detail || (t('today.auditReason') + ': ' + (e.reason || '?')),
+      readWhen(e.at), e.kind === 'look' ? '#/inspo/' + encodeURIComponent(e.id) : '#/item/' + encodeURIComponent(e.id)))
     .join('');
 
   const html = '<section class="screen screen--sub"><div class="wrap">' +
@@ -12598,11 +12829,10 @@ async function boot() {
   // Anything photographed without a key or without signal gets read as soon as
   // both are back.
   ensureForecast().catch(() => {});
-  /* The backlog first: pieces and looks saved before there was a key are read
-     on launch, without a button and without opening each one. */
-  queueUnreadForReading()
-    .then(n => (n ? processQueue(6) : 0))
-    .catch(() => {});
+  /* The backlog is read on launch, without a button and without opening each
+     one, but only once the first screen has painted: it used to start before
+     render() and hold the main thread through six photo reads. */
+  scheduleReadingPass();
   syncInspoQueue().catch(() => {});
   expireAvoids();
   if (aiAnyKey()) scheduleInspoDrain(1200);
@@ -12611,6 +12841,7 @@ async function boot() {
     history.replaceState(null, '', state.profile ? '#/today' : '#/setup');
   }
   render();
+  bootMark('todayRendered');
   injectManifest();
   registerWorker();
 }
