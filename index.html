@@ -193,6 +193,17 @@ h1,h2,h3,p{margin:0}
 .altlook{display:block;margin:0 0 14px}
 .altlook img{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:12px;background:#e8e4dc}
 .altlook figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
+.choice{margin:0 0 22px;padding:0 0 20px;border-bottom:1px solid rgba(0,0,0,.07)}
+.choice:last-of-type{border-bottom:0}
+.choice__head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:2px 0 10px}
+.choice__head b{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.choice__head span{font-size:15px;font-weight:600}
+.choice__head em{font-size:12px;color:var(--muted);font-style:normal}
+.choice--on .choice__head span{color:#3f4a35}
+.choice .altlook img{max-height:210px}
+.choice .fitrow{margin-bottom:10px}
+.choice__tips h3,.choice__why h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:14px 0 8px}
+.choice__why p{margin:0;font-size:14.5px;line-height:1.5}
 .wk__mode{grid-column:1/-1;font-size:11.5px;color:var(--muted);margin-top:2px}
 .wk__piece--photo{overflow:hidden;border-radius:5px}
 .wk__piece img,.wk__piece .piece-flat{width:100%;height:100%;object-fit:cover;display:block}
@@ -933,10 +944,18 @@ const STRINGS_EN = {
   },
   pick: {
     title: 'What is today?',
-    body: 'Pick the occasion and the outfit follows. Nothing is chosen for you.'
+    body: 'Pick the occasion and the outfit follows. Nothing is chosen for you.',
+    customPlaceholder: 'Or type your own occasion',
+    customGo: 'Use it',
+    customEmpty: 'Type the occasion first'
   },
   today: {
     title: 'Today',
+    helloMorning: 'Hello. What are you dressing for today?',
+    helloAfternoon: 'Hello. What are you dressing for today?',
+    helloEvening: 'Hello. What are you dressing for tonight?',
+    chooseOccasion: 'Choose the occasion',
+    dayOutfits: 'Today',
     waitTitle: 'The stylist is working on it',
     waitBody: 'Your {name} outfit is being put together now. This screen fills in the moment the answer lands, and nothing here is waiting on it.',
     offlineTitle: 'No answer for this occasion yet',
@@ -944,20 +963,20 @@ const STRINGS_EN = {
     changeOccasion: 'Change the occasion',
     mainFit: 'Main fit',
     option: 'Option {n}',
-    modeExact: 'Exact rebuild',
-    modeNear: 'Near rebuild',
+    modeExact: 'The look itself',
+    modeNear: 'One piece changed',
     modeNoLook: 'Not from a saved look',
     swapping: 'Asking the stylist for a swap.',
     noLook: 'No saved look has enough of your own pieces to build from yet.',
-    modeInspired: 'Inspired, not the same look',
+    modeInspired: 'Inspired by the same style',
     stylistThinking: 'The stylist is still thinking about today. What you see now works, and it will be replaced when a better answer lands.',
     missingPiece: 'Missing: {piece}',
     weakMatch: 'the match is weak, take it as a direction',
     fromLibrary: 'from your library, made {date}',
     fromReserve: 'from the reserve, made {date}',
-    lookExact: 'The look you own, rebuilt: {name}',
-    lookNear: 'The look you saved, with one piece missing: {name}',
-    lookInspired: 'Inspired by this look, not a copy: {name}',
+    lookExact: 'Your look, piece for piece: {name}',
+    lookNear: 'Your look, one piece changed: {name}',
+    lookInspired: 'The same mood, different pieces: {name}',
     lookReference: 'Nearest reference, not the source: {name}',
     occasionLabel: 'Occasion',
     weatherEdit: 'Weather',
@@ -966,6 +985,7 @@ const STRINGS_EN = {
     weatherTemp: 'Temperature (°C)',
     weatherCondition: 'Sky',
     weatherPlace: 'Place',
+    whyThisOutfit: 'Why this outfit',
     howToWear: 'How to wear it',
     why: 'Why this outfit',
     tip: 'Tip',
@@ -983,7 +1003,6 @@ const STRINGS_EN = {
     rebuiltOccasion: 'Rebuilt for {name}.',
     plannedWeather: 'This one was planned for {t}°. It is kept because it is still a fit you can wear, not because today is {t}°.',
     settledNote: 'Today is already logged, so {name} is set for the next outfit. This one is still {had}.',
-    samePieces: 'The same pieces are still the best answer for {name}.',
     occasionNoFit: 'Nothing in your closet fits {name}, so this is the outfit you had. The occasion is set for the next one.',
     worn: 'Logged. See you tomorrow.',
     rejected: 'Understood. Here is another.',
@@ -1115,7 +1134,9 @@ const STRINGS_EN = {
     dayOut: 'Day out',
     travel: 'Travel',
     home: 'Home',
-    gym: 'Gym'
+    gym: 'Gym',
+    university: 'University',
+    custom: 'Something else'
   },
   sky: { sunny: 'Sunny', cloudy: 'Cloudy', rain: 'Rain', wind: 'Windy' },
   onb: {
@@ -1798,10 +1819,18 @@ const STRINGS_AR = {
   },
   pick: {
     title: 'النهاردة إيه؟',
-    body: 'اختار المناسبة والتنسيقة تيجي بعدها. مفيش حاجة متختارة عنك.'
+    body: 'اختار المناسبة والتنسيقة تيجي بعدها. مفيش حاجة متختارة عنك.',
+    customPlaceholder: 'أو اكتب مناسبتك',
+    customGo: 'استعملها',
+    customEmpty: 'اكتب المناسبة الأول'
   },
   today: {
     title: 'اليوم',
+    helloMorning: 'أهلاً. لابس إيه النهاردة؟',
+    helloAfternoon: 'أهلاً. لابس إيه النهاردة؟',
+    helloEvening: 'أهلاً. لابس إيه الليلة؟',
+    chooseOccasion: 'اختار المناسبة',
+    dayOutfits: 'النهاردة',
     waitTitle: 'الستايلست بيجهز التنسيقة',
     waitBody: 'تنسيقة {name} بتتجهز دلوقتي. الشاشة هتتكمّل أول ما الرد يوصل، ومفيش حاجة هنا مستنية.',
     offlineTitle: 'مفيش تنسيقة للمناسبة دي لسه',
@@ -1877,6 +1906,7 @@ const STRINGS_AR = {
     weatherTemp: 'الحرارة (°م)',
     weatherCondition: 'السما',
     weatherPlace: 'المكان',
+    whyThisOutfit: 'ليه التنسيقة دي',
     howToWear: 'إزاي تلبسها',
     why: 'ليه التنسيقة دي',
     tip: 'نصيحة',
@@ -1894,7 +1924,6 @@ const STRINGS_AR = {
     rebuiltOccasion: 'اتبنى من جديد لمناسبة {name}.',
     plannedWeather: 'التنسيقة دي كانت متخططة لـ {t}°. محفوظة لأنها لسه تنفع تلبسها، مش لأن النهارده {t}°.',
     settledNote: 'النهارده متسجل خلاص، فـ{name} للبس اللي بعده. دي لسه {had}.',
-    samePieces: 'نفس القطع لسه أحسن إجابة لـ{name}.',
     occasionNoFit: 'مفيش حاجة عندك تناسب {name}، فدي التنسيقة اللي كانت. المناسبة اتسجلت للي جاية.',
     worn: 'اتسجلت. نشوفك بكرة.',
     rejected: 'تمام. دي تنسيقة تانية.',
@@ -1961,7 +1990,9 @@ const STRINGS_AR = {
     dayOut: 'خروجة',
     travel: 'سفر',
     home: 'البيت',
-    gym: 'جيم'
+    gym: 'جيم',
+    university: 'الجامعة',
+    custom: 'حاجة تانية'
   },
   sky: { sunny: 'صافي', cloudy: 'غايم', rain: 'مطر', wind: 'هوا' },
   onb: {
@@ -2724,6 +2755,10 @@ const DEFAULT_SETTINGS = {
 const state = {
   items: [],
   profile: null,
+  /* Nothing on Today until he chooses an occasion: this is the flag that keeps
+     the library, the reserve and any stored day off the opening screen. */
+  sessionPicked: false,
+  dayOutfits: [],
   settings: Object.assign({}, DEFAULT_SETTINGS),
   outfitToday: null,
   inspos: [],
@@ -3448,7 +3483,10 @@ const OCCASION_STYLE = {
   dayOut: { direction: 'easy and practical, comfortable for moving around', band: [1.5, 2.5], subcategories: ['tee', 'shirt', 'overshirt', 'jeans', 'chinos', 'shorts', 'sneakers', 'cap', 'bag'] },
   travel: { direction: 'layered and comfortable, nothing that creases or pinches', band: [1.5, 2.5], subcategories: ['tee', 'shirt', 'knit', 'overshirt', 'jeans', 'chinos', 'sneakers', 'bag', 'cap'] },
   home: { direction: 'soft and unstructured, nothing to fuss over', band: [1.0, 2.0], subcategories: ['tee', 'knit', 'shorts', 'jeans', 'sneakers', 'loafers'] },
-  gym: { direction: 'movement only, nothing that needs care', band: [1.0, 1.5], subcategories: ['tee', 'shorts', 'jeans', 'sneakers'] }
+  gym: { direction: 'movement only, nothing that needs care', band: [1.0, 1.5], subcategories: ['tee', 'shorts', 'jeans', 'sneakers'] },
+  /* A lecture hall is a long day of sitting, walking and standing: tidy enough
+     to be taken seriously, easy enough to wear from morning to evening. */
+  university: { direction: 'campus smart casual, tidy enough for a lecture hall and easy enough for a long day', band: [2.0, 3.0], subcategories: ['shirt', 'knit', 'tee', 'overshirt', 'trousers', 'chinos', 'jeans', 'loafers', 'sneakers', 'jacket', 'bag', 'watch'] }
 };
 /* The look this day is nearest to, for a direction that came back without an
    id: same occasion first, then the most recent, so the image under the fit is
@@ -3457,15 +3495,23 @@ function closestLookFor(ctx) {
   const looks = (state.inspos || []).filter(l => l.image && (l.pieces || []).length);
   if (!looks.length) return null;
   const ranked = looks.slice().sort((a, b) => {
-    const ao = a.occasionGuess === ctx.occasion ? 1 : 0;
-    const bo = b.occasionGuess === ctx.occasion ? 1 : 0;
+    const ao = occasionForLook(a) === ctx.occasion ? 1 : 0;
+    const bo = occasionForLook(b) === ctx.occasion ? 1 : 0;
     if (ao !== bo) return bo - ao;
     return String(b.createdAt || b.savedAt || '').localeCompare(String(a.createdAt || a.savedAt || ''));
   });
   return ranked[0];
 }
 function occasionStyle(id) {
-  return OCCASION_STYLE[id] || OCCASION_STYLE.teaching;
+  if (OCCASION_STYLE[id]) return OCCASION_STYLE[id];
+  if (isCustomOccasion(id)) {
+    /* Nothing is ruled out for a word the app has not seen before: the words he
+       typed travel with the brief and the Stylist reads them. */
+    const all = [];
+    (state.items || []).forEach(i => { if (i.subcategory && all.indexOf(i.subcategory) < 0) all.push(i.subcategory); });
+    return { direction: customOccasionText(id), band: [1.5, 4.5], subcategories: all };
+  }
+  return OCCASION_STYLE.teaching;
 }
 /* The pieces in his closet that can actually serve this occasion's direction. */
 function piecesForOccasion(id) {
@@ -3482,10 +3528,28 @@ const OCCASIONS = [
   { id: 'dayOut', target: 2.0, tolerance: 1.00 },
   { id: 'travel', target: 2.0, tolerance: 1.00 },
   { id: 'home', target: 1.5, tolerance: 1.00 },
-  { id: 'gym', target: 1.0, tolerance: 0.50 }
+  { id: 'gym', target: 1.0, tolerance: 0.50 },
+  { id: 'university', target: 2.5, tolerance: 0.75 }
 ];
+/* An occasion he typed himself. It is not a second class of occasion: it keeps
+   its own words, gets a neutral formality band, and reaches the brief and the
+   look matching under the words he wrote. */
+const CUSTOM_PREFIX = 'custom:';
+function isCustomOccasion(id) { return String(id || '').indexOf(CUSTOM_PREFIX) === 0; }
+function customOccasionText(id) { return String(id || '').slice(CUSTOM_PREFIX.length).trim(); }
+function occasionLabel(id) {
+  if (isCustomOccasion(id)) return customOccasionText(id) || t('occasion.custom');
+  const key = 'occasion.' + id;
+  const v = t(key);
+  return v === key ? String(id || '') : v;
+}
 function occasionDef(id) {
-  return OCCASIONS.find(o => o.id === id) || OCCASIONS[0];
+  const found = OCCASIONS.find(o => o.id === id);
+  if (found) return found;
+  /* A typed occasion is a real occasion: a middle formality band, and a
+     tolerance wide enough that the closet is judged on what it has. */
+  if (isCustomOccasion(id)) return { id, target: 3.0, tolerance: 1.0, custom: true };
+  return OCCASIONS[0];
 }
 
 function localDateKey(date) {
@@ -3692,7 +3756,7 @@ function brainBrief(ctx, opts) {
       owned: Boolean(ownedItemFor(pc)), itemId: (ownedItemFor(pc) || {}).id || null
     }));
     return {
-      id: l.id, title: inspoTitle(l), mood: l.vibe || '', occasion: l.occasionGuess || '',
+      id: l.id, title: inspoTitle(l), mood: l.vibe || '', occasion: l.occasion || l.occasionGuess || '',
       hasPhoto: Boolean(l.image),
       pieces,
       ownedCount: pieces.filter(x => x.owned).length,
@@ -3704,6 +3768,7 @@ function brainBrief(ctx, opts) {
     date: ctx.today,
     occasion: {
       id: ctx.occasion,
+      label: occasionLabel(ctx.occasion),
       direction: st.direction,
       formalityBand: st.band,
       piecesThatServeIt: piecesForOccasion(ctx.occasion).map(i => ({ id: i.id, sub: i.subcategory })),
@@ -4005,9 +4070,21 @@ async function libraryWrite(entry) {
 /* A saved answer is only an answer if a model wrote it. Older builds wrote
    rule-built outfits into the same store with no provider on them, and serving
    those would be the rules engine wearing the library's clothes. */
+/* Every direction of a saved answer has to name a look he actually has. A fit
+   with no look under it is not an answer in this app, however new the record
+   is, and it is never served to a man who has saved looks. */
+function answerHasLook(alts) {
+  const list = (alts || []).filter(a => a);
+  if (!list.length) return false;
+  const looks = (state.inspos || []).map(l => l.id);
+  if (!looks.length) return true;                 // nothing to build from yet
+  return list.every(a => a.inspoId && looks.indexOf(a.inspoId) >= 0);
+}
 function libraryEntryTrusted(e) {
   if (!e) return false;
   if (e.aiSource === 'rules') return false;
+  if (e.untrusted) return false;
+  if (!answerHasLook(e.alternatives)) return false;
   if (e.aiSource === 'stylist') return true;
   /* A week day or a day the Stylist wrote carries the source it was saved with. */
   if (TRUSTED_OUTFIT_SOURCES.indexOf(String(e.source || '')) >= 0) return true;
@@ -4306,7 +4383,7 @@ function closetHash() {
    be a second generator that planned its own seven days and validated every one
    of them against today's weather; it is gone, so there is one planner and the
    reserve is exactly what the week already wrote. */
-async function reserveFor(date) {
+async function reserveFor(date, occasion) {
   let rec = await dbGetOne('reserve', date).catch(() => null);
   if (!rec || !Array.isArray(rec.alternatives) || !rec.alternatives.length) {
     /* No separate reserve record: the day the week planner stored is the
@@ -4315,8 +4392,12 @@ async function reserveFor(date) {
     if (day && Array.isArray(day.alternatives) && day.alternatives.length) rec = day;
   }
   if (!rec || !Array.isArray(rec.alternatives) || !rec.alternatives.length) return null;
-  /* A reserve an earlier build planned with rules is not an answer. */
+  /* A reserve an earlier build planned with rules is not an answer, and
+     neither is one whose directions carry no look. */
   if (!libraryEntryTrusted(rec)) return null;
+  /* A day planned for Work is not the answer to Dinner, however good it is:
+     the same five pieces cannot answer two different occasions. */
+  if (occasion && rec.occasion && rec.occasion !== occasion) return null;
   /* Stale in the ways the spec names: the closet moved, or the weather did. */
   if (rec.closetHash && rec.closetHash !== closetHash()) return null;
   /* A direction he has set aside must not come back through the reserve. */
@@ -4339,7 +4420,7 @@ async function brainToday(ctx) {
        then the pre-generated days for a library that is still cold. */
     const lib = await libraryForDay(ctx);
     if (lib) return { ok: true, alternatives: lib.alternatives, source: 'library', libraryId: lib.id, libraryAt: lib.at, weather: lib.weather || null, failed: stylist.reason, detail: stylist.detail };
-    const rec = await reserveFor(ctx.today);
+    const rec = await reserveFor(ctx.today, ctx.occasion);
     if (rec) return { ok: true, alternatives: rec.alternatives, source: 'reserve', reserveAt: rec.builtAt, failed: stylist.reason, detail: stylist.detail };
     return { ok: false, reason: stylist.reason, detail: stylist.detail };
   }
@@ -6122,7 +6203,7 @@ async function queueUnreadForReading() {
 /* Bumped with the build. The cache name here must equal CACHE in sw.js: a
    half-uploaded build (new index.html, old service worker) then shows the
    mismatch on screen instead of looking like a bug in the app. */
-const CACHE_LABEL = 'clospo-v38';
+const CACHE_LABEL = 'clospo-v40';
 function buildLineText() {
   return t('settings.about') + ' · ' + CACHE_LABEL;
 }
@@ -9947,7 +10028,7 @@ function todayHeaderHTML(ctx, outfit) {
         ? (forecastAgeMinutes() >= WEATHER_TTL_MIN ? '<i class="weather__dot"></i>' + esc(forecastAgeLabel()) : '')
         : '<i class="weather__dot"></i>' + esc(t('wx.setManually')));
   return '<div class="today-date">' + esc(dateLine) + '</div>' +
-    '<button class="occasion" type="button" data-occasion>' + esc(t('occasion.' + ctx.occasion)) +
+    '<button class="occasion" type="button" data-occasion>' + esc(occasionLabel(ctx.occasion)) +
       '<span class="chev">' + ICONS.chev + '</span></button>' +
     '<div class="weather"><button type="button" data-weather>' + line + '</button></div>';
 }
@@ -9963,19 +10044,40 @@ VIEWS.pick = function () {
     '<div class="row-card" style="margin-block-start:12px">' +
       list.map(o =>
         '<button class="row" type="button" data-occasion-pick="' + esc(o.id) + '">' +
-          '<span class="row__label">' + esc(t('occasion.' + o.id)) + '</span>' +
+          '<span class="row__label">' + esc(occasionLabel(o.id)) + '</span>' +
           '<span class="row__chev">' + ICONS.chev + '</span>' +
         '</button>').join('') +
+    '</div>' +
+    /* An occasion the list does not name. It is used exactly like a listed one:
+       the words he types go to the Stylist and to the look matching. */
+    '<div class="row-card" style="margin-block-start:12px">' +
+      '<div class="row row--field">' +
+        '<input class="input" type="text" data-custom-occasion placeholder="' + esc(t('pick.customPlaceholder')) + '" aria-label="' + esc(t('pick.customPlaceholder')) + '">' +
+        '<button class="btn btn--sm btn--primary" type="button" data-custom-go>' + esc(t('pick.customGo')) + '</button>' +
+      '</div>' +
     '</div>' +
   '</div></section>';
   return {
     html,
     mount() {
       const section = $('#app .screen');
+      const go = async () => {
+        const box = section.querySelector('[data-custom-occasion]');
+        const words = String((box && box.value) || '').trim();
+        if (words.length < 2) { toast(t('pick.customEmpty'), { plain: true }); return; }
+        await chooseOccasion(CUSTOM_PREFIX + words.slice(0, 40));
+      };
       section.addEventListener('click', async e => {
+        if (e.target.closest('[data-custom-go]')) { await go(); return; }
         const btn = e.target.closest('[data-occasion-pick]');
         if (!btn) return;
         await chooseOccasion(btn.dataset.occasionPick);
+      });
+      section.addEventListener('keydown', async e => {
+        if (e.key !== 'Enter') return;
+        if (!e.target.closest('[data-custom-occasion]')) return;
+        e.preventDefault();
+        await go();
       });
     }
   };
@@ -9986,6 +10088,7 @@ VIEWS.pick = function () {
 async function chooseOccasion(id) {
   state.settings.occasion = id;
   state.pickedOccasion = id;
+  state.sessionPicked = true;
   await dbPutSettings(state.settings);
   state.today = null;
   /* A new occasion is a new question: the boot's ask (which ran before he had
@@ -9994,14 +10097,104 @@ async function chooseOccasion(id) {
   state.brainKey = null;
   state.brainResult = null;
   state.brainInFlight = null;
+  /* A second occasion in the same day is normal. An outfit already made for
+     this occasion today is shown again instead of being asked for twice. */
+  const already = (state.dayOutfits || []).find(o => o && o.occasion === id);
   go('#/today');
+  if (already) {
+    state.today = { outfit: already, error: null, rebuilt: false, fromDay: true };
+    render();
+    return;
+  }
   render();
   await refreshToday({ deferAi: true, occasionChanged: true });
   render();
   setTimeout(() => { askStylistBehind().catch(() => {}); }, 40);
 }
 
+/* The day's outfits. One occasion does not cancel another, and the same
+   occasion asked for twice is one outfit, not two. */
+function rememberDayOutfit(outfit) {
+  if (!outfit || !outfit.date) return;
+  state.dayOutfits = state.dayOutfits || [];
+  const i = state.dayOutfits.findIndex(o => o && o.date === outfit.date && o.occasion === outfit.occasion);
+  if (i < 0) state.dayOutfits.push(outfit);
+  else state.dayOutfits[i] = outfit;
+}
+
+/* Each of the three choices shows its own pieces, its own look and its own
+   tips, in one column, so he can picture the styling without tapping through
+   them. The verdict row stays under the choice he has selected: three accept
+   paths on one screen is three ways to make the same decision twice. */
+function choicesStackHTML(outfit, ctx, dirs, altIndex) {
+  return dirs.map((a, i) => {
+    const own = Object.assign({}, outfit, {
+      itemIds: a.itemIds || [], steps: a.steps || [], reason: a.reason || '',
+      inspoId: a.inspoId || undefined, inspoMode: a.mode, tip: ''
+    });
+    const slots = outfitSlots(own);
+    const pieces = slots.map(item => {
+      const photo = urlFor(item);
+      return '<button class="fitrow__slot' + (photo ? ' fitrow__slot--photo' : '') + '" type="button" data-item="' + esc(item.id) + '" data-cat="' + esc(item.category) + '" aria-label="' + esc(item.name) + '">' +
+        piecePhotoHTML(item) + '</button>';
+    }).join('');
+    const look = a.inspoId ? inspoById(a.inspoId) : null;
+    const lookName = look ? inspoTitle(look) : '';
+    const caption = !look ? '' : (a.mode === 'exact' ? t('today.lookExact', { name: lookName })
+      : a.mode === 'near' ? t('today.lookNear', { name: lookName })
+        : t('today.lookInspired', { name: lookName }));
+    const tips = (a.steps || []).map((step, n) =>
+      '<li><b>' + (n + 1) + '</b><span>' + esc(step) + '</span></li>').join('');
+    /* A label may not outrun its source: "exact" and "near" need the look they
+       claim. "Inspired" is a statement about the style, so it stands alone. */
+    const mode = (a.inspoId || a.mode === 'inspired') ? altModeLabel(a) : '';
+    return '<div class="choice' + (i === altIndex ? ' choice--on' : '') + '" data-choice-block="' + i + '">' +
+      '<div class="choice__head">' +
+        '<b>' + esc(i === 0 ? t('today.mainFit') : t('today.option', { n: i + 1 })) + '</b>' +
+        '<span>' + esc(a.name || '') + '</span>' +
+        (mode ? '<em>' + esc(mode) + '</em>' : '') +
+      '</div>' +
+      '<div class="fitrow">' + pieces + '</div>' +
+      (look ? '<figure class="altlook"><img src="' + esc(inspoUrl(look)) + '" alt=""><figcaption>' + esc(caption) + '</figcaption></figure>' : '') +
+      (tips ? '<div class="choice__tips"><h3>' + esc(t('today.howToWear')) + '</h3><ol class="steps">' + tips + '</ol></div>' : '') +
+      (a.reason ? '<div class="choice__why"><h3>' + esc(t('today.whyThisOutfit')) + '</h3><p>' + esc(a.reason) + '</p></div>' : '') +
+      (a.missing ? '<div class="note">' + esc(t('today.missingPiece', { piece: [a.missing.colour, a.missing.type].filter(Boolean).join(' ') })) + '</div>' : '') +
+    '</div>';
+  }).join('');
+}
+
+/* His spec, in his words: opening the app shows the name, a hello, the day, the
+   date, the weather and the occasion. Nothing else. No outfit exists until he
+   has chosen an occasion - not a ready one, not an old one, not one made
+   earlier today. The nav bar is untouched. */
+function greetingView() {
+  const ctx = todayContext();
+  const hour = new Date().getHours();
+  const hello = t(hour < 12 ? 'today.helloMorning' : hour < 18 ? 'today.helloAfternoon' : 'today.helloEvening');
+  return {
+    html: '<section class="screen"><div class="wrap">' +
+      '<div class="page-head"><h1 class="page-title">' + esc(t('app')) + '</h1></div>' +
+      '<p class="hint">' + esc(hello) + '</p>' +
+      todayHeaderHTML(ctx, null) +
+      '<div class="row-card" style="margin-block-start:14px">' +
+        '<button class="row" type="button" data-occasion>' +
+          '<span class="row__label">' + esc(t('today.chooseOccasion')) + '</span>' +
+          '<span class="row__chev">' + ICONS.chev + '</span>' +
+        '</button>' +
+      '</div>' +
+    '</div></section>',
+    mount() {
+      const section = $('#app .screen');
+      section.addEventListener('click', e => {
+        if (e.target.closest('[data-occasion]')) { go('#/pick'); return; }
+        if (e.target.closest('[data-weather]')) { editWeather(); }
+      });
+    }
+  };
+}
+
 VIEWS.today = function () {
+  if (!state.sessionPicked) return greetingView();
   const ctx = todayContext();
   const today = state.today || {};
   let outfit = today.outfit;
@@ -10033,7 +10226,7 @@ VIEWS.today = function () {
         todayHeaderHTML(ctx, null) +
         '<div class="soon" style="margin-block-start:18px">' +
           '<div class="soon__title">' + esc(waiting ? t('today.waitTitle') : t('today.offlineTitle')) + '</div>' +
-          '<div class="soon__body">' + esc(waiting ? t('today.waitBody', { name: t('occasion.' + (state.pickedOccasion || state.settings.occasion || 'teaching')) }) : t('today.offlineBody')) + '</div>' +
+          '<div class="soon__body">' + esc(waiting ? t('today.waitBody', { name: occasionLabel(state.pickedOccasion || state.settings.occasion || 'teaching') }) : t('today.offlineBody')) + '</div>' +
           '<div class="btn-row">' +
             '<button class="btn btn--ghost" type="button" data-occasion>' + esc(t('today.changeOccasion')) + '</button>' +
             (waiting ? '' : '<button class="btn btn--primary" type="button" data-suggest>' + esc(t('today.suggest')) + '</button>') +
@@ -10087,6 +10280,17 @@ VIEWS.today = function () {
     };
   }
 
+  /* Every outfit he has asked for today, in the order he asked. A second
+     occasion does not replace the first one; it joins it. */
+  rememberDayOutfit(outfit);
+  const dayRow = (state.dayOutfits || []).length > 1
+    ? '<div class="altrow">' + state.dayOutfits.map((o, i) =>
+        '<button class="altchip' + (o === outfit ? ' altchip--on' : '') + '" type="button" data-day-outfit="' + i + '">' +
+          '<b>' + esc(t('today.dayOutfits')) + '</b>' +
+          '<span>' + esc(occasionLabel(o.occasion)) + '</span>' +
+        '</button>').join('') + '</div>'
+    : '';
+
   const slots = outfitSlots(outfit);
   // The approved mockup shows the silhouettes with no captions: the colour and
   // the shape are the label, and tapping one opens the piece.
@@ -10106,11 +10310,10 @@ VIEWS.today = function () {
   /* What he asked for with the picker, when it is not what the outfit on screen
      was built for. Both notes below exist because the header and the outfit
      can honestly disagree, and an unexplained disagreement reads as a bug. */
-  const askedOccasion = today.requestedOccasion || outfit.settledOccasion || outfit.samePiecesFor || '';
+  const askedOccasion = today.requestedOccasion || outfit.settledOccasion || '';
   /* The day is settled by a verdict, not by the picker: say so whenever the
      occasion on the screen is not the occasion the outfit was built for. */
   const settledNote = Boolean(askedOccasion && askedOccasion !== outfit.occasion && (today.settled || outfit.settledOccasion || worn || accepted));
-  const sameNote = Boolean((today.samePieces || outfit.samePiecesFor) && askedOccasion);
 
   /* The look this outfit was built from: a small strip under the pieces, so
      the outfit itself is the first thing on the screen. */
@@ -10163,7 +10366,10 @@ VIEWS.today = function () {
     '</div>';
   }
 
-  const optionRow = dirs.length > 1
+  /* The three choices are stacked, each named, with its own look and tips. A
+     row of chips naming them again is the same thing twice. */
+  const stackedChoices = dirs.length > 1;
+  const optionRow = (dirs.length > 1 && !stackedChoices)
     ? '<div class="altrow">' + dirs.map((a, i) =>
         '<button class="altchip' + (i === altIndex ? ' altchip--on' : '') + '" type="button" data-alt="' + i + '">' +
           '<b>' + esc(i === 0 ? t('today.mainFit') : t('today.option', { n: i + 1 })) + '</b>' +
@@ -10195,25 +10401,24 @@ VIEWS.today = function () {
       '</div>' +
       (altLook ? '<figure class="altlook"><img src="' + esc(altImg) + '" alt=""><figcaption>' + esc(lookCaption) + '</figcaption></figure>' : '')
     : '';
+  const stack = stackedChoices ? choicesStackHTML(outfit, ctx, dirs, altIndex) : '';
   const html =
     '<section class="screen"><div class="wrap">' +
       todayHeaderHTML(ctx, outfit) +
-      optionRow + modeLine +
+      dayRow +
+      optionRow + (stack ? '' : modeLine) +
       (today.needsSuggest
         ? '<div class="soon" style="margin-block-start:14px">' +
-            '<div class="soon__title">' + esc(t('today.suggestTitle', { name: t('occasion.' + (state.settings.occasion || 'teaching')) })) + '</div>' +
+            '<div class="soon__title">' + esc(t('today.suggestTitle', { name: occasionLabel(state.settings.occasion || 'teaching') })) + '</div>' +
             '<div class="soon__body">' + esc(t('today.suggestBody')) + '</div>' +
             '<div class="btn-row"><button class="btn btn--primary" type="button" data-suggest>' + esc(t('today.suggest')) + '</button></div>' +
           '</div>'
         : '') +
       (settledNote
         ? '<div class="note">' + esc(t('today.settledNote', {
-            name: t('occasion.' + askedOccasion),
-            had: t('occasion.' + (outfit.occasion || state.settings.occasion))
+            name: occasionLabel(askedOccasion),
+            had: occasionLabel(outfit.occasion || state.settings.occasion)
           })) + '</div>'
-        : '') +
-      (sameNote
-        ? '<div class="note">' + esc(t('today.samePieces', { name: t('occasion.' + askedOccasion) })) + '</div>'
         : '') +
       /* Which brain wrote this day. A rule-built outfit must not read as the
          stylist's work. */
@@ -10260,7 +10465,7 @@ VIEWS.today = function () {
       /* The taste note describes the rules engine's own bias. On an outfit the
          AI chose it would be a false claim about why he is looking at it. */
       (inspoLine ? '<div class="note">' + esc(inspoLine) + '</div>' : '') +
-      outfitCardHTML(outfit, ctx, { interactive: true, hideLookChip: Boolean(alts) }) +
+      (stack || outfitCardHTML(outfit, ctx, { interactive: true, hideLookChip: Boolean(alts) })) +
       proposalLines +
       '<div class="rate">' +
         '<span class="rate__label">' + esc(t('today.rate')) + '</span>' +
@@ -10292,15 +10497,24 @@ VIEWS.today = function () {
       (today.repeatUntil
         ? '<p class="note">' + esc(t('today.repeatNote', { date: fmtDate(today.repeatUntil) })) + '</p>'
         : '') +
-      (today.rebuiltOccasion ? '<p class="note">' + esc(t('today.rebuiltOccasion', { name: t('occasion.' + (outfit.occasion || state.settings.occasion)) })) + '</p>' : '') +
+      (today.rebuiltOccasion ? '<p class="note">' + esc(t('today.rebuiltOccasion', { name: occasionLabel(outfit.occasion || state.settings.occasion) })) + '</p>' : '') +
       (today.occasionBlocked || outfit.occasionBlockedFor
-        ? '<p class="note">' + esc(t('today.occasionNoFit', { name: t('occasion.' + (today.requestedOccasion || outfit.occasionBlockedFor || state.settings.occasion || 'teaching')) })) + '</p>'
+        ? '<p class="note">' + esc(t('today.occasionNoFit', { name: occasionLabel(today.requestedOccasion || outfit.occasionBlockedFor || state.settings.occasion || 'teaching') })) + '</p>'
         : '') +
     '</div></section>';
 
   function mount() {
     const section = $('#app .screen');
     section.addEventListener('click', async e => {
+      const dayBtn = e.target.closest('[data-day-outfit]');
+      if (dayBtn) {
+        const pick = (state.dayOutfits || [])[Number(dayBtn.dataset.dayOutfit)];
+        if (pick) {
+          state.today = { outfit: pick, error: null, rebuilt: false, fromDay: true };
+          render();
+        }
+        return;
+      }
       if (e.target.closest('[data-unlock-all]')) {
         state.settings.pieceLock = { date: localDateKey(), ids: [] };
         await dbPutSettings(state.settings);
@@ -10523,6 +10737,79 @@ function categoryRepairLine() {
    for a tee and one pair of trousers. The subcategory is the specific fact and
    it decides. Idempotent: an item already right is not touched, so running it
    twice changes nothing. */
+/* Every saved look belongs to an occasion, so the Stylist can be handed the
+   looks that suit the day it is dressing. The reader does not always write one,
+   so it is derived here once and stored on the look: no second read of the
+   photo, and the words are the look's own when it has them. */
+const VIBE_OCCASION = {
+  smart: 'teaching', formal: 'event', casual: 'dayOut', evening: 'dinner',
+  street: 'dayOut', sport: 'gym', cozy: 'home', work: 'workCasual', travel: 'travel'
+};
+function occasionForLook(l) {
+  if (!l) return null;
+  if (l.occasion && (OCCASIONS.some(o => o.id === l.occasion) || isCustomOccasion(l.occasion))) return l.occasion;
+  if (l.occasionGuess && OCCASIONS.some(o => o.id === l.occasionGuess)) return l.occasionGuess;
+  const vibe = String(l.vibe || '').toLowerCase().split(/[^a-z]+/).find(w => VIBE_OCCASION[w]);
+  if (vibe) return VIBE_OCCASION[vibe];
+  /* No word for it anywhere: read the pieces. A blazer is not a gym look. */
+  const subs = (l.pieces || []).map(pc => String(pc.subcategory || ''));
+  if (subs.some(x => x === 'blazer')) return 'event';
+  if (subs.some(x => x === 'suit')) return 'event';
+  if (subs.some(x => x === 'shorts')) return 'home';
+  return 'dayOut';
+}
+async function ensureInspoOccasions() {
+  const out = { looks: 0, written: 0 };
+  const looks = state.inspos || [];
+  for (const l of looks) {
+    out.looks++;
+    /* Derived once. A look that already knows its occasion is never rewritten,
+       so this costs nothing on the next open. */
+    if (l.occasion) continue;
+    const occ = occasionForLook(l);
+    if (!occ) continue;
+    l.occasion = occ;
+    l.occasionSource = (l.occasionGuess && l.occasionGuess === occ) ? 'guess' : 'derived';
+    l.occasionAt = new Date().toISOString();
+    try { await dbPutRecord('inspos', l); out.written++; } catch (e) { }
+  }
+  return out;
+}
+
+/* A look-less answer is not an answer. Anything stored before the looks
+   existed carries no direction under it, so it is marked and never served
+   again, and the reserve is told to plan itself from the looks he has. */
+async function purgeLooklessAnswers() {
+  const out = { library: 0, reserve: 0, at: new Date().toISOString() };
+  if (!(state.inspos || []).length) return out;   /* nothing to judge by yet */
+  let touched = false;
+  const lib = await libraryAll();
+  for (const e of lib) {
+    if (!e || e.untrusted) continue;
+    if (answerHasLook(e.alternatives)) continue;
+    e.untrusted = true;
+    e.untrustedReason = 'no-look';
+    e.untrustedAt = out.at;
+    await dbPutRecord('library', e).catch(() => {});
+    out.library++;
+    touched = true;
+  }
+  const outfits = await dbAll('outfits').catch(() => []);
+  for (const o of outfits) {
+    if (!o || !Array.isArray(o.alternatives) || !o.alternatives.length) continue;
+    /* A day he settled is his, not the reserve's. */
+    if (o.acceptedAt || o.wornAt) continue;
+    if (answerHasLook(o.alternatives)) continue;
+    out.reserve++;
+    touched = true;
+  }
+  if (touched && reserveState()) {
+    state.settings.reserve = Object.assign({}, reserveState(), { stale: true });
+    await dbPutSettings(state.settings).catch(() => {});
+  }
+  state.lastLookPurge = out;
+  return out;
+}
 async function repairItemCategories() {
   const touched = [];
   (state.items || []).forEach(it => {
@@ -10766,7 +11053,7 @@ function pickOccasion() {
   optionSheet({
     title: t('today.occasionLabel'),
     current,
-    options: OCCASIONS.map(o => ({ value: o.id, label: t('occasion.' + o.id) })),
+    options: OCCASIONS.map(o => ({ value: o.id, label: occasionLabel(o.id) })),
     onPick: async value => {
       await changeOccasion(value);
     }
@@ -10823,11 +11110,6 @@ async function suggestOutfit() {
   state.today.needsSuggest = false;
   state.today.requestedOccasion = null;
   state.today.suggested = true;
-  if (prev && now.occasion !== prev.occasion && sameOutfit(now.itemIds, prev.itemIds)) {
-    now.samePiecesFor = asked;
-    await saveOutfit(now);
-    state.today.samePieces = true;
-  }
   render();
   return now;
 }
@@ -10893,6 +11175,10 @@ function outfitTrusted(o) {
 }
 
 async function refreshToday(extra) {
+  /* Before he has chosen, there is no outfit to refresh and nothing to ask for.
+     This is the one place that would otherwise reach for a stored day, the
+     library or the reserve on open. */
+  if (!state.sessionPicked) { state.today = { empty: true, error: null, rebuilt: false }; return state.today; }
   const today = localDateKey();
   const stored = await dbGetOne('outfits', 'of_' + today);
   if (stored && !outfitTrusted(stored)) {
@@ -10971,6 +11257,7 @@ async function refreshToday(extra) {
    AI already answered. A hard ceiling means nothing can hang the screen. */
 const STYLIST_CEILING_MS = 20000;
 async function askStylistBehind() {
+  if (!state.sessionPicked) return null;
   if (state.stylistAsking) return null;
   const current = state.today && state.today.outfit;
   /* No outfit yet is exactly the case that needs the Stylist most: that is the
@@ -13504,6 +13791,15 @@ async function boot() {
       state.lastCategoryRepair = { at: new Date().toISOString(), fixed: fixed.fixed || 0, queued: fixed.queued || 0 };
     } catch (e) { }
     await loadInspos();
+    /* Once the looks are in memory, answers with no look under them are marked
+       and the reserve is asked to plan again. It runs on every open and finds
+       nothing to do once it is clean. */
+    try {
+      state.lastLookPurge = await purgeLooklessAnswers();
+    } catch (e) { }
+    try {
+      state.lastInspoOccasions = await ensureInspoOccasions();
+    } catch (e) { }
     await loadLearning();
     state.wears = await dbAll('wears');
     await refreshToday({ deferAi: true });
@@ -13539,15 +13835,16 @@ async function boot() {
   /* Photos saved before a reload are still waiting: say so on whatever screen
      he lands on, and let the reading pass take them. */
   refreshQueueIds().then(ids => { if (ids.length) paintUploadBar(); }).catch(() => {});
-  /* The app opens on the picker, every time, with nothing preselected. */
+  /* The app opens on Today: the day, the weather and the occasion, and no
+     outfit. The occasion is the door to everything else. */
   if (!location.hash) {
-    history.replaceState(null, '', state.profile ? '#/pick' : '#/setup');
+    history.replaceState(null, '', state.profile ? '#/today' : '#/setup');
   }
   render();
   bootMark('todayRendered');
-  /* Now that there is a screen, ask the Stylist. Nothing on the boot path waits
-     for a provider any more. */
-  setTimeout(() => { askStylistBehind().catch(() => {}); }, 60);
+  /* Nothing is asked on open any more. The Stylist starts when he has chosen an
+     occasion, and not before. */
+  if (state.sessionPicked) setTimeout(() => { askStylistBehind().catch(() => {}); }, 60);
   injectManifest();
   registerWorker();
 }
