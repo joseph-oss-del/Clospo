@@ -494,6 +494,7 @@ html[data-theme="dark"] .fitrow__slot{background:#2B2822}
   border-radius:var(--r-lg);box-shadow:var(--shadow);padding:12px 14px;min-height:66px;width:100%;
 }
 .wk__row:active{transform:scale(.99)}
+.upload-bar{position:fixed;left:12px;right:12px;bottom:78px;z-index:60;background:#1f1f1c;color:#fff;font-size:12.5px;line-height:1.35;padding:10px 12px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.22)}
 .wk__date{display:flex;flex-direction:column;min-width:0}
 .wk__date b{font-size:13.5px;font-weight:650;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk__date span{font-size:11.5px;color:var(--muted)}
@@ -920,14 +921,25 @@ const STRINGS_EN = {
     profileTitle: 'Profile',
     stageNote: 'Built stage by stage. Everything you add now carries into the next stages.'
   },
+  pick: {
+    title: 'What is today?',
+    body: 'Pick the occasion and the outfit follows. Nothing is chosen for you.'
+  },
   today: {
     title: 'Today',
+    waitTitle: 'The stylist is working on it',
+    waitBody: 'Your {name} outfit is being put together now. This screen fills in the moment the answer lands, and nothing here is waiting on it.',
+    offlineTitle: 'No answer for this occasion yet',
+    offlineBody: 'There is no connection and no saved outfit for this occasion. When you are back online the stylist will make one, and it stays on the device for next time.',
+    changeOccasion: 'Change the occasion',
     mainFit: 'Main fit',
     option: 'Option {n}',
     modeExact: 'Exact rebuild',
     modeNear: 'Near rebuild',
+    modeNoLook: 'Not from a saved look',
+    swapping: 'Asking the stylist for a swap.',
     modeInspired: 'Inspired, not the same look',
-    todayEngine: 'Built by the rule fallback: the stylist did not answer, so these are the engine\'s own combinations.',
+    stylistThinking: 'The stylist is still thinking about today. What you see now works, and it will be replaced when a better answer lands.',
     rulesPick: 'The rules\' pick',
     missingPiece: 'Missing: {piece}',
     weakMatch: 'the match is weak, take it as a direction',
@@ -1202,6 +1214,7 @@ const STRINGS_EN = {
     errRequest: 'The provider refused the request.',
     errBudget: 'That is all {cap} photo reads for today. The free tier resets at midnight.',
     errCredits: 'The provider refused the read: this account has no credit for that model, or the model is no longer offered.',
+    errUnavailable: 'The stylist cannot answer right now. Today and the week fill in as soon as the connection or the provider is back, and the outfits you have already had are still here and still yours.',
     callsLeft: '{left} of {cap} photo reads left today',
     modelHint: 'These are the models this key can reach right now.',
     modelLoading: 'Reading the model list from Google…',
@@ -1220,6 +1233,10 @@ const STRINGS_EN = {
     batch: 'Add several photos',
     batchProgress: 'Reading {i} of {n}',
     batchDone: '{n} added',
+    batchSaved: 'Saved {n} pieces. Reading the photos in the background: you can leave this screen.',
+    uploadReading: 'Reading photos: {n} still to read. You can leave this screen.',
+    uploadWaiting: 'Saved. {n} photos are waiting for a read and will go when the connection is back.',
+    uploadNoKey: 'Saved. {n} photos are waiting for a read. Add a provider key and they will be read.',
     queue: '{n} waiting to be read',
     suggestion: 'From the photo',
     apply: 'Apply',
@@ -1299,10 +1316,13 @@ const STRINGS_EN = {
     aiPlanned: 'Planned by the AI: {days} days, from the photos of your closet.',
     aiPlannedRepaired: 'Planned by the AI, and {n} of the seven days were rebuilt because those clothes were in the wash. The other {days} are the AI\'s.',
     aiTokens: 'One call for the week, {tokens} tokens.',
+    fromLibrary: 'From answers the stylist already gave you: {n} of the seven days. The rest fill in when it can answer again.',
+    noAnswerDay: 'No answer for this day yet',
+    noAnswer: 'The stylist could not answer for this week yet. Your days fill in when the connection or the provider is back, and the days you already have stay exactly as they are.',
     plan: 'Plan the week',
     replan: 'Re-plan the week',
-    reserveLine: 'Offline reserve: {n} days ready, built {when}.',
-    reserveLine_plural: 'Offline reserve: {n} days ready, built {when}.',
+    reserveLine: 'Kept on the phone for when there is no connection: {n} days, built {when}.',
+    reserveLine_plural: 'Kept on the phone for when there is no connection: {n} days, built {when}.',
     reserveStale: 'It will be rebuilt next time the network is up.',
     reserveNone: 'Offline reserve: not built yet. It builds itself while the network is up, so Today and Week still work without it.',
     fromEngine: 'planned by the rules, the stylist could not answer',
@@ -1754,13 +1774,22 @@ const STRINGS_AR = {
     profileTitle: 'حسابي',
     stageNote: 'بيتبني مرحلة مرحلة. كل حاجة بتضيفها دلوقتي بتفضل معاك في المراحل الجاية.'
   },
+  pick: {
+    title: 'النهاردة إيه؟',
+    body: 'اختار المناسبة والتنسيقة تيجي بعدها. مفيش حاجة متختارة عنك.'
+  },
   today: {
     title: 'اليوم',
+    waitTitle: 'الستايلست بيجهز التنسيقة',
+    waitBody: 'تنسيقة {name} بتتجهز دلوقتي. الشاشة هتتكمّل أول ما الرد يوصل، ومفيش حاجة هنا مستنية.',
+    offlineTitle: 'مفيش تنسيقة للمناسبة دي لسه',
+    offlineBody: 'مفيش نت ومفيش تنسيقة محفوظة للمناسبة دي. أول ما النت يرجع الستايلست هيعمل واحدة، وهتفضل على الجهاز للمرة الجاية.',
+    changeOccasion: 'غيّر المناسبة',
     relaxRepeat: 'مفيش حاجة نضيفة في مدة التكرار المعتادة، فالتنسيق ده بيكرر قطعة لبستها قريب.',
     relaxFormal: 'مفيش حاجة مناسبة للمناسبة بالظبط، فالتنسيق ده بعيد شوية عن اللبس المطلوب.',
     relaxWarmth: 'مفيش حاجة مطابقة للجو بالظبط، فده تنازل في الدفء. بص على الملاحظة اللي فوق.',
     fromStyle: 'نفس ستايل التنسيق اللي حفظته، مش التنسيق نفسه',
-    todayEngine: 'اليوم ده مبني على قواعد التنسيق: الستايلست مردّش، فدي تنسيقات المحرك نفسه.',
+    stylistThinking: 'الستايلست لسه بيفكر في النهاردة. اللي قدامك شغال، وهيتغير لما يوصل رد أحسن.',
     rulesPick: 'اختيار القواعد',
     aiLine: 'اختاره الذكاء الاصطناعي من {n} صور · {tokens} توكن.',
     aiModeLook: 'ده التنسيق اللي حفظته.',
@@ -2024,6 +2053,7 @@ const STRINGS_AR = {
     errRequest: 'المزوّد رفض الطلب.',
     errBudget: 'دي كل قراءات النهارده ({cap}). الحصة المجانية بترجع بعد نص الليل.',
     errCredits: 'المزوّد رفض القراءة: الحساب مالوش رصيد للموديل ده، أو الموديل مابقاش متاح.',
+    errUnavailable: 'الستايلست مش قادر يرد دلوقتي. اليوم والأسبوع هيتكمّلوا أول ما النت أو المزوّد يرجع، واللوكات اللي جالك قبل كده لسه موجودة وبتاعتك.',
     callsLeft: 'فاضل {left} من {cap} قراءة صور النهارده',
     modelHint: 'دي الموديلات اللي المفتاح ده بيوصلها دلوقتي.',
     modelLoading: 'بنقرا لستة الموديلات من جوجل…',
@@ -2046,6 +2076,10 @@ const STRINGS_AR = {
     batch: 'ضيف كذا صورة',
     batchProgress: 'بنقرا {i} من {n}',
     batchDone: 'اتضافت {n}',
+    batchSaved: 'اتحفظوا {n} قطعة. بقرا الصور في الخلفية: تقدر تسيب الشاشة دي.',
+    uploadReading: 'بقرا الصور: فاضل {n}. تقدر تسيب الشاشة دي.',
+    uploadWaiting: 'اتحفظوا. {n} صورة مستنية قراءة وهتتقري أول ما النت يرجع.',
+    uploadNoKey: 'اتحفظوا. {n} صورة مستنية قراءة. ضيف مفتاح مزوّد وهتتقري.',
     queue: '{n} مستنية القراية',
     queue_One: 'واحدة مستنية القراية',
     queue_Two: 'اتنين مستنيين القراية',
@@ -2129,10 +2163,13 @@ const STRINGS_AR = {
     aiPlanned: 'خطّطها الذكاء الاصطناعي: {days} أيام، من صور دولابك.',
     aiPlannedRepaired: 'خطّطها الذكاء الاصطناعي، و{n} من السبعة أيام اتبنوا من جديد لأن الهدوم دي كانت في الغسيل. الباقي {days} من الذكاء الاصطناعي.',
     aiTokens: 'طلب واحد للأسبوع، {tokens} توكن.',
+    fromLibrary: 'من إجابات الستايلست اللي جاتلك قبل كده: {n} من السبعة. الباقي هيتكمّل لما يقدر يرد تاني.',
+    noAnswerDay: 'لسه مفيش إجابة لليوم ده',
+    noAnswer: 'الستايلست لسه ما قدرش يرد على الأسبوع ده. الأيام هتتكمّل أول ما النت أو المزوّد يرجع، والأيام اللي عندك بتفضل زي ما هي.',
     plan: 'خطّط الأسبوع',
     replan: 'خطّط الأسبوع من جديد',
-    reserveLine: 'النسخة الاحتياطية: {n} يوم جاهزين، اتبنوا {when}.',
-    reserveLine_plural: 'النسخة الاحتياطية: {n} يوم جاهزين، اتبنوا {when}.',
+    reserveLine: 'محفوظة على الموبايل لأوقات ما فيش نت: {n} يوم، اتبنوا {when}.',
+    reserveLine_plural: 'محفوظة على الموبايل لأوقات ما فيش نت: {n} يوم، اتبنوا {when}.',
     reserveStale: 'هيتبنيوا من جديد أول ما النت يرجع.',
     reserveNone: 'النسخة الاحتياطية: لسه ما اتبنتش. بتتبني لوحدها والنت شغال، عشان اليوم والأسبوع يفضلوا شغالين من غيرها.',
     planning: 'بيخطّط الأسبوع…',
@@ -4854,7 +4891,10 @@ async function brainToday(ctx) {
    it makes no claim at all. Both screens that print a label read this. */
 function altModeLabel(alt) {
   if (!alt || !alt.mode) return '';
-  if (!alt.inspoId) return alt.mode === 'inspired' ? t('today.modeInspired') : '';
+  /* A direction with no saved look behind it said nothing at all, so six rows
+     out of seven had no label. It now says what it is: a fit from his own
+     pieces, or a bolder one. */
+  if (!alt.inspoId) return t(alt.mode === 'inspired' ? 'today.modeInspired' : 'today.modeNoLook');
   return t('today.mode' + (alt.mode === 'exact' ? 'Exact' : alt.mode === 'near' ? 'Near' : 'Inspired'));
 }
 
@@ -4863,7 +4903,10 @@ function altModeLabel(alt) {
    aside excluded; if that does not come back, the library and then the rules
    fill the gap, and every added direction is checked to be new and unblocked. */
 async function topUpDirections(ctx, list, reservedIds) {
-  const have = (list || []).slice();
+  /* A day shows exactly three, so the top-up starts from at most three and
+     stops the moment it has three. It never invents a direction to fill the
+     row: two is the honest answer when there is no third. */
+  const have = (list || []).slice(0, 3);
   const keys = new Set(have.map(a => altIdeaKey(null, a)));
   const stepSigs = new Set(have.map(a => (a.steps || []).map(x => String(x).toLowerCase().replace(/\s+/g, ' ').trim()).join('|')));
   const add = a => {
@@ -4885,9 +4928,8 @@ async function topUpDirections(ctx, list, reservedIds) {
     const lib = await libraryForDay(ctx);
     if (lib) lib.alternatives.forEach(add);
   }
-  if (have.length < 3) {
-    engineDirections(ctx, null).forEach(add);
-  }
+  /* Nothing else pads the row. If the Stylist and the library together cannot
+     give three directions, the screen shows what there is. */
   return have;
 }
 
@@ -4908,7 +4950,7 @@ function outfitFromBrain(brain, ctx) {
     reason: first.reason,
     steps: first.steps,
     tip: '',
-    alternatives: alts.map(a => ({
+    alternatives: alts.slice(0, 3).map(a => ({
       name: a.name, mode: a.mode, inspoId: a.inspoId || null,
       itemIds: a.items.map(x => x.id), roles: a.items.map(x => x.role || ''), reason: a.reason, steps: a.steps,
       confidence: a.confidence == null ? null : a.confidence,
@@ -4924,177 +4966,6 @@ function outfitFromBrain(brain, ctx) {
     rejected: [],
     builtAt: new Date().toISOString()
   };
-}
-
-/* Section 5 is not conditional on the Stylist answering. When the day came
-   from the rule fallback, or from one stored look with nothing beside it, the
-   engine assembles the other two so the three chips are still on the screen,
-   and Today says the rules built them. */
-function engineDirections(ctx, outfit) {
-  const out = [];
-  const base = (outfit && outfit.itemIds && outfit.itemIds.length) ? outfit.itemIds.slice() : [];
-  if (base.length) {
-    out.push({
-      name: t('today.rulesPick'), mode: outfit.inspoMode || null, itemIds: base,
-      inspoId: outfit.inspoId || null,
-      reason: outfit.reason || '', steps: outfit.steps || []
-    });
-  }
-  const clean = state.items.filter(i => i.status === 'clean');
-  let exclude = base.length ? [base] : [];
-  for (let k = 0; k < 6 && out.length < 3; k++) {
-    const res = assemble(clean, Object.assign({}, ctx, { exclude }), state.profile);
-    if (!res || res.error || !res.items || !res.items.length) break;
-    const ids = res.items.map(i => i.id);
-    exclude = exclude.concat([ids]);
-    if (out.some(o => sameOutfit(o.itemIds, ids))) continue;
-    const scored = scoreOutfit(res.items, ctx, state.profile);
-    const ex = explain(res.items, Object.assign({}, scored, { count: res.items.length }), ctx);
-    /* Identical advice on a different outfit is the same lie here as in the
-       model's answer. */
-    const sig = (ex.steps || []).join('|');
-    if (sig && out.some(o => (o.steps || []).join('|') === sig)) continue;
-    out.push({ name: t('today.rulesPick'), mode: null, itemIds: ids, reason: ex.reason, steps: ex.steps });
-  }
-  return out;
-}
-
-async function buildToday(extra) {
-  let ctx = todayContext(extra);
-  /* The Stylist decides, the Critic reviews, the code checks the facts. The
-     rule engine is not consulted for the choice any more; it only answers when
-     the providers cannot and the Reserve has nothing for today. */
-  if (!(extra && extra.skipBrain)) {
-    /* One answer per day per occasion per closet. Every render used to be able
-       to ask again, which on a 50-a-day free tier is the whole allowance in one
-       morning. A stored day, or an answer already in hand for this exact
-       situation, is returned instead of asking. */
-    const key = ctx.today + '|' + ctx.occasion + '|' + closetHash();
-    let brain = (state.brainKey === key) ? state.brainResult : null;
-    if (!brain) {
-      if (!state.brainInFlight) {
-        state.brainInFlight = brainToday(ctx)
-          .then(res => { state.brainKey = key; state.brainResult = res; return res; })
-          .finally(() => { state.brainInFlight = null; });
-      }
-      brain = await state.brainInFlight;
-    }
-    if (brain && brain.ok) {
-      return { outfit: outfitFromBrain(brain, ctx), ctx, result: { items: [], scores: {}, total: 0, count: 0 } };
-    }
-    if (false) {
-      const outfit = {
-        id: 'of_' + ctx.today,
-        date: ctx.today,
-        itemIds: items.map(i => i.id),
-        occasion: ctx.occasion,
-        source: brain.source === 'reserve' ? 'reserve' : 'stylist',
-        inspoId: first.inspoId || undefined,
-        inspoMode: first.mode,
-        reason: first.reason,
-        steps: first.steps,
-        tip: '',
-        alternatives: alts.map(a => ({
-          name: a.name, mode: a.mode, inspoId: a.inspoId || null,
-          itemIds: a.items.map(x => x.id), roles: a.items.map(x => x.role || ''), reason: a.reason, steps: a.steps,
-          confidence: a.confidence == null ? null : a.confidence,
-          missing: a.missing || null, verdict: a.verdict || null, critique: a.critique || null
-        })),
-        reserveAt: brain.reserveAt || null,
-        libraryId: brain.libraryId || null,
-        libraryAt: brain.libraryAt || null,
-        lang: currentLang(),
-        copyVersion: COPY_VERSION,
-        weather: { tempC: ctx.tempC, condition: ctx.condition, confirmed: weatherForToday().confirmed },
-        seed: ctx.today,
-        rejected: [],
-        builtAt: new Date().toISOString()
-      };
-      return { outfit, ctx, result: { items, scores: {}, total: 0, count: items.length } };
-    }
-  }
-  const fromLook = buildFromLook(ctx);
-  if (fromLook) {
-    const scored = scoreOutfit(fromLook.items, ctx, state.profile);
-    const lookResult = Object.assign({}, scored, { items: fromLook.items, count: fromLook.items.length, fromInspo: true });
-    const copy = explain(fromLook.items, lookResult, ctx);
-    const outfit = {
-      id: 'of_' + ctx.today,
-      date: ctx.today,
-      itemIds: fromLook.items.map(i => i.id),
-      occasion: ctx.occasion,
-      source: 'engine',
-      inspoId: fromLook.look.id,
-      inspoMode: 'look',
-      scores: scored.scores,
-      total: Math.round(scored.total * 10) / 10,
-      reason: copy.reason,
-      tasteWhy: null,
-      steps: copy.steps,
-      tip: copy.tip,
-      lang: currentLang(),
-      weather: { tempC: ctx.tempC, condition: ctx.condition, confirmed: weatherForToday().confirmed },
-      warmthGap: fromLook.warmthGap || null,
-      completedForWeather: Boolean(fromLook.completed),
-      relaxedWhy: null,
-      copyVersion: COPY_VERSION,
-      seed: ctx.today,
-      count: fromLook.items.length,
-      tested: fromLook.items.length,
-      rejected: (extra && extra.exclude) || [],
-      builtAt: new Date().toISOString()
-    };
-    return { outfit, ctx, result: lookResult };
-  }
-  let result = assemble(state.items, ctx, state.profile);
-  /* The repeat window is a preference, not a wall. With one pair of shoes the
-     shoe window empties the slot two days out of three and the day came back
-     as "nothing fits today"; the same is true of a small closet of tops. When
-     the only thing stopping an outfit is the window, the window gives way and
-     the card says so. */
-  let relaxedWhy = null;
-  if (result.error && ['noTop', 'noBottom', 'noShoes', 'noCandidate'].includes(result.error)) {
-    /* Second try: the repeat window gives way, so a piece worn recently is
-       still available when nothing fresh is left. */
-    const wider = Object.assign({}, ctx, { window: 0, shoeWindow: 0 });
-    const retry = assemble(state.items, wider, state.profile);
-    if (!retry.error) { ctx = wider; result = retry; relaxedWhy = 'today.relaxRepeat'; }
-  }
-  if (result.error && ['noCandidate'].includes(result.error)) {
-    /* Third try: the occasion gives way. A closet with nothing formal enough
-       still gets an outfit for the occasion he asked for, marked as off the
-       dress code, rather than keeping yesterday's answer on the screen. */
-    const wider = Object.assign({}, ctx, { window: 0, shoeWindow: 0, tolerance: 99 });
-    const retry = assemble(state.items, wider, state.profile);
-    if (!retry.error) { ctx = wider; result = retry; relaxedWhy = 'today.relaxFormal'; }
-  }
-  if (result.error) return { error: result.error, ctx };
-  const copy = explain(result.items, result, ctx);
-  const outfit = {
-    id: 'of_' + ctx.today,
-    date: ctx.today,
-    itemIds: result.items.map(i => i.id),
-    occasion: ctx.occasion,
-    source: 'rules',
-    scores: result.scores,
-    total: result.total,
-    reason: copy.reason,
-    /* What the taste tie-break chose, when it chose. Null the rest of the time. */
-    tasteWhy: result.tasteWhy || null,
-    steps: copy.steps,
-    tip: copy.tip,
-    lang: currentLang(),
-    weather: { tempC: ctx.tempC, condition: ctx.condition, confirmed: weatherForToday().confirmed },
-    warmthGap: result.warmthGap || null,
-    relaxedWhy: relaxedWhy,
-    copyVersion: COPY_VERSION,
-    seed: ctx.today,
-    count: result.count || 0,
-    tested: result.tested || 0,
-    rejected: (extra && extra.exclude) || [],
-    builtAt: new Date().toISOString()
-  };
-  return { outfit, ctx, result };
 }
 
 async function saveOutfit(outfit) {
@@ -5747,8 +5618,13 @@ const AI_PROVIDERS = {
     id: 'groq', label: 'Groq', kind: 'openai', base: 'https://api.groq.com/openai/v1',
     imageLimit: 1, cap: 1000,
     models: {
-      stylist: ['meta-llama/llama-4-scout-17b-16e-instruct'],
-      garment: ['meta-llama/llama-4-scout-17b-16e-instruct']
+      /* His Groq key answers 404 "does not exist or you do not have access" to
+         meta-llama/llama-4-scout-17b-16e-instruct, and no Groq vision id has been
+         seen answering from this build. An empty list means the provider is
+         skipped instead of failing again on his card, until a model id is
+         verified against the provider's own list. */
+      stylist: [],
+      garment: []
     }
   },
   mistral: {
@@ -5842,6 +5718,18 @@ async function aiProvCool(id, retryAfterSec) {
   try { await dbPutRecord('aiprov', next); } catch (e) { }
   return next;
 }
+/* A model id the provider itself says does not exist (or that this key cannot
+   reach) is dead for good: retrying it every open is what put "17 failed" on
+   his card while nothing was answered. */
+function aiDeadModels() { return (state.settings && state.settings.ai && state.settings.ai.deadModels) || {}; }
+function aiModelDead(id, model) { return (aiDeadModels()[id] || []).indexOf(model) >= 0; }
+async function aiMarkModelDead(id, model) {
+  const all = Object.assign({}, aiDeadModels());
+  all[id] = (all[id] || []).concat([model]).filter((m, i, a) => a.indexOf(m) === i);
+  await aiSave({ deadModels: all });
+  return all;
+}
+
 function aiProvCooling(rec) {
   return Boolean(rec && rec.cooldownUntil && new Date(rec.cooldownUntil).getTime() > Date.now());
 }
@@ -6138,9 +6026,32 @@ async function aiSend(req) {
   /* Routing by task, as section 17 asks: the Stylist and a photo read do not
      take the same providers in the same order. A provider missing from the
      route is still tried last rather than dropped. */
-  const route = req.only ? [req.only]
+  const base = req.only ? [req.only]
     : (TASK_ROUTES[req.task] || AI_CHAIN).filter(id => AI_PROVIDERS[id])
       .concat(AI_CHAIN.filter(id => (TASK_ROUTES[req.task] || []).indexOf(id) < 0));
+  /* One dead provider must not dominate: a provider that is cooling, or has
+     failed repeatedly, moves behind the ones that have not. The task route
+     still decides among equals, so a healthy chain is untouched. */
+  const rank = id => {
+    const rec = aiProvState(id);
+    const cooling = rec && aiProvCooling(rec) ? 2 : 0;
+    const fails = rec && rec.failsInRow ? Math.min(2, rec.failsInRow) : 0;
+    return cooling + fails;
+  };
+  /* Deduplicated: when the task has no route of its own the first half of the
+     expression is already the whole chain, and appending the rest doubled it,
+     so one model was attempted twice and the budget never reached the third. */
+  const seenIds = new Set();
+  const route = base.filter(id => (seenIds.has(id) ? false : (seenIds.add(id), true)))
+    .map((id, i) => ({ id, i }))
+    .sort((a, b) => (rank(a.id) - rank(b.id)) || (a.i - b.i))
+    .map(x => x.id);
+  /* If every model of every provider with a key has been declared dead, that is
+     not a chain worth walking: the providers change their catalogues, and a
+     re-read must be able to try again rather than being locked out forever. */
+  const keyedRoute = route.filter(id => AI_PROVIDERS[id] && aiKeyFor(id));
+  const anyAlive = keyedRoute.some(id => (((AI_PROVIDERS[id].models && (AI_PROVIDERS[id].models[req.task] || AI_PROVIDERS[id].models.stylist)) || []).some(m => !aiModelDead(id, m))));
+  if (keyedRoute.length && !anyAlive) await aiSave({ deadModels: {} });
   for (const id of route) {
     const prov = AI_PROVIDERS[id];
     if (!prov) continue;
@@ -6163,8 +6074,16 @@ async function aiSend(req) {
        every model has been tried does the chain move on, and it stops only
        when every provider has been tried too. */
     for (const model of models) {
+      /* A model id the provider has already said does not exist is skipped,
+         not retried: that is what put 17 failures on his card with nothing
+         answered. A 404 still falls through to the next model in the same
+         pass — the model is only remembered as dead for the next call. */
+      if (aiModelDead(id, model)) { errors.push({ provider: id, model, reason: 'deadmodel' }); continue; }
       const sent = await aiAttempt(prov, model, key, req, payload, errors);
       if (sent.ok) return Object.assign({}, sent, { sheet: Boolean(payload) });
+      /* Bookkeeping must never break a read: if the store refuses the write,
+         the chain still moves on. */
+      if (sent.reason === 'nomodel') { try { await aiMarkModelDead(id, model); } catch (e) { } }
     }
   }
   return { ok: false, reason: 'chain', errors };
@@ -6181,6 +6100,11 @@ function aiChainReason(sent) {
   if (errors.some(e => e.reason === 'offline')) return 'offline';
   if (errors.some(e => e.reason === 'credits')) return 'credits';
   if (errors.some(e => e.reason === 'rejected' || e.reason === 'badresponse')) return 'invalid';
+  /* Nothing failed for a reason he can act on: no key, a key at its cap, a
+     provider cooling down, a model id that is gone. That is not an error to
+     show him, it is the app waiting, and it says so in its own words. */
+  const waiting = { nokey: 1, cap: 1, cooling: 1, deadmodel: 1, nosheet: 1, budget: 1 };
+  if (errors.every(e => waiting[e.reason])) return 'unavailable';
   return 'network';
 }
 
@@ -6260,6 +6184,7 @@ function aiErrorText(err) {
     case 'quota': base = t('ai.errQuota'); break;
     case 'budget': base = t('ai.errBudget', { cap: aiAnyCap() }); break;
     case 'server': base = t('ai.errServer'); break;
+    case 'unavailable': return t('ai.errUnavailable');
     default: base = t('ai.errRequest'); break;
   }
   /* The status and the provider's own words ride along, so nothing has to be
@@ -6651,7 +6576,7 @@ async function queueUnreadForReading() {
 /* Bumped with the build. The cache name here must equal CACHE in sw.js: a
    half-uploaded build (new index.html, old service worker) then shows the
    mismatch on screen instead of looking like a bug in the app. */
-const CACHE_LABEL = 'clospo-v30';
+const CACHE_LABEL = 'clospo-v31';
 function buildLineText() {
   return t('settings.about') + ' · ' + CACHE_LABEL;
 }
@@ -7448,117 +7373,6 @@ function aiWeekAvailability(dates, sim) {
     (unset.length ? ' (no wear count set for: ' + unset.join(', ') + ', treat as available all week)' : '')];
 }
 
-async function aiComposeWeek(ctx, pool, looks, dates) {
-  const cfg = aiSettings();
-  const provider = currentProvider();
-  const url = provider.endpoint(cfg.model) + '?key=' + encodeURIComponent(cfg.key);
-  const lookList = (looks || []).slice(0, 3).filter(l => l && l.image);
-  const dayLines = [];
-  const sim = simulateWeek();
-  const availability = aiWeekAvailability(dates, sim);
-  dates.forEach(d => {
-    const c = contextForDay(d);
-    dayLines.push('Day ' + d + ': ' + (c.tempKnown ? Math.round(c.tempC) + ' degrees' : 'temperature unknown') + ', ' +
-      (c.condition || 'sky unknown') + ', occasion ' + c.occasion + ', formality ' +
-      (c.formalityTarget >= 3.5 ? 'formal' : c.formalityTarget >= 2.5 ? 'semi-formal' : 'casual'));
-  });
-  let idx = 1;
-  const mapLines = [];
-  lookList.forEach(l => { mapLines.push('image ' + idx + ' = saved look ' + l.id); idx++; });
-  pool.forEach(it => {
-    mapLines.push('image ' + idx + ' = id ' + it.id + ': ' + it.category + '/' + it.subcategory +
-      ', warmth ' + (Number(it.warmth) || 0) + ', formality ' + (Number(it.formality) || 2) +
-      ', layer ' + (it.layer || 'both') + '; ' + (Number(it.wearsBeforeWash)
-        ? 'can be worn ' + Number(it.wearsBeforeWash) + ' time' + (Number(it.wearsBeforeWash) === 1 ? '' : 's') + ' this week, then two days in the wash'
-        : 'no wear count set, so it can be worn any day'));
-    idx++;
-  });
-  const shared = dayLines.join('\n') + '\n\n' + availability.join('\n');
-  const images = [];
-  for (const l of lookList) {
-    const part = await aiImagePart(l.image);
-    if (part) images.push({ base64: part.inlineData.data, mime: 'image/jpeg' });
-  }
-  for (const it of pool) {
-    const part = await aiImagePart(it.image);
-    if (part) images.push({ base64: part.inlineData.data, mime: 'image/jpeg' });
-  }
-  if (!images.length) return { ok: false, reason: 'noimages' };
-  const sent = await aiSend({
-    task: 'stylist',
-    prompt: AI_WEEK_PROMPT,
-    factsShared: shared,
-    factsImages: mapLines.join('\n'),
-    images,
-    temperature: 0.6,
-    sheet: async () => {
-      const built = await aiContactSheet(pool);
-      if (!built) return null;
-      return {
-        base64: built.base64, mime: built.mime, map: built.map,
-        text: 'The sheet below is their closet. Every tile carries a number, and these lines map each number to its id. ' +
-          'No saved looks are attached with this request, so plan from the closet sheet.\n' + built.text
-      };
-    },
-    validate: raw => {
-      const days = raw && Array.isArray(raw.days) ? raw.days : null;
-      if (!days || !days.length) return { ok: false, rule: 1, why: 'days must be an array' };
-      return { ok: true, raw };
-    }
-  });
-  if (!sent.ok) {
-    return { ok: false, reason: aiChainReason(sent), errors: sent.errors, tokens: sent.tokens || null, images: images.length, facts: shared };
-  }
-  return {
-    ok: true, raw: sent.value.raw, tokens: sent.tokens, images: images.length, facts: shared,
-    provider: sent.provider, model: sent.model, sheet: Boolean(sent.sheet), retried: Boolean(sent.retried)
-  };
-}
-
-/* Validate each day, then re-simulate the week and pull out any day that uses
-   something the week has already used up. Pulled days are left to the engine. */
-function aiWeekRepair(raw, pool, dates) {
-  const out = {};
-  const repaired = [];
-  if (!raw || !Array.isArray(raw.days)) return { days: out, repaired: dates.slice(), rule: 1, why: 'no days array' };
-  const sim = simulateWeek();
-  dates.forEach(date => {
-    const day = raw.days.find(d => d && d.date === date);
-    if (!day) { repaired.push(date); return; }
-    const ctx = contextForDay(date);
-    const checked = validateAiOutfit({ outfits: [day] }, pool, ctx);
-    if (!checked.ok) { repaired.push(date); return; }
-    restoreFromLaundry(sim, date);
-    const outfit = checked.outfits[0];
-    const usedUp = outfit.items.some(it => {
-      const live = sim.find(x => x.id === it.id);
-      return !live || live.status !== 'clean' || live.avoid;
-    });
-    if (usedUp) { repaired.push(date); return; }
-    out[date] = outfit;
-    consumeDay(sim, { itemIds: outfit.items.map(i => i.id) }, date);
-  });
-  return { days: out, repaired };
-}
-
-async function aiPlanWeek(dates) {
-  const cfg = aiSettings();
-  if (!aiAnyKey()) return { ok: false, reason: 'nokey' };
-  if (navigator.onLine === false) return { ok: false, reason: 'offline' };
-  if (aiAllSpent()) return { ok: false, reason: 'budget' };
-  const pool = aiOutfitPool(todayContext({}));
-  if (pool.length < 4) return { ok: false, reason: 'toosmall' };
-  const looks = (state.inspos || []).filter(l => l.image);
-  const res = await aiComposeWeek(todayContext({}), pool, looks, dates);
-  const today = localDateKey();
-  const now = aiSettings();
-  await aiSave({ lastError: res.ok ? null : { reason: res.reason || 'invalid' } });
-  if (res.tokens) await aiSave({ lastTokens: res.tokens, lastTokensAt: today });
-  if (!res.ok) return { ok: false, reason: res.reason };
-  const fixed = aiWeekRepair(res.raw, pool, dates);
-  return { ok: true, days: fixed.days, repaired: fixed.repaired, tokens: res.tokens, images: res.images };
-}
-
 /* An outfit record the rest of the app already knows how to draw. */
 function aiOutfitRecord(aiOutfit, ctx, idx, tokens, mode) {
   return {
@@ -7841,113 +7655,6 @@ function inspoContext(inspo) {
     formalityTarget: occ ? occ.target : target,
     tolerance: occ ? occ.tolerance : 0.75
   });
-}
-
-function buildFromInspo(inspo) {
-  const ctx = inspoContext(inspo);
-  const profile = state.profile || {};
-  const result = assemble(state.items, ctx, profile);
-  if (result.error) return { error: result.error };
-
-  let items = result.items.slice();
-  const used = new Set(items.map(i => i.id));
-  const placed = [];
-  const kept = [];
-  const swapped = [];
-  const unfilled = [];
-
-  /* Two passes: the pieces he owns take their slot first, so a substitute is
-     never chosen while the real thing is still available. */
-  const ordered = (inspo.pieces || []).filter(p => p.category !== 'accessory')
-    .slice()
-    .sort((a, b) => (b.matchedItemId ? 1 : 0) - (a.matchedItemId ? 1 : 0));
-
-  ordered.forEach(piece => {
-    const owned = piece.matchedItemId ? itemById(piece.matchedItemId) : null;
-    if (owned) {
-      const clean = owned.status === 'clean' && !owned.avoid;
-      const slot = items.findIndex(i => i.category === piece.category);
-      if (!clean) { kept.push({ piece, item: owned }); return; }
-      if (slot >= 0 && items[slot].id !== owned.id) {
-        used.delete(items[slot].id);
-        items[slot] = owned;
-        used.add(owned.id);
-        placed.push({ piece, item: owned });
-      } else if (slot < 0) {
-        items.push(owned);
-        used.add(owned.id);
-        placed.push({ piece, item: owned });
-      }
-      return;
-    }
-    /* Not owned: find the nearest thing he has, or leave the slot to nothing
-       rather than dropping an unrelated garment into it. */
-    const near = substituteFor(piece, ctx, used);
-    const slot = items.findIndex(i => i.category === piece.category);
-    if (near) {
-      if (slot >= 0 && items[slot].id !== near.item.id) {
-        used.delete(items[slot].id);
-        items[slot] = near.item;
-        used.add(near.item.id);
-      } else if (slot < 0) {
-        items.push(near.item);
-        used.add(near.item.id);
-      }
-      swapped.push({
-        piece, item: near.item, score: near.score, distance: near.distance,
-        shape: near.shape, colour: near.colour, formality: near.formality
-      });
-    } else {
-      if (slot >= 0) { used.delete(items[slot].id); items.splice(slot, 1); }
-      unfilled.push({ piece });
-    }
-  });
-
-  // The hard constraints still have to hold after the swaps.
-  const target = ctx.formalityTarget;
-  const values = items.map(i => Number(i.formality) || 2);
-  const spread = Math.max.apply(null, values) - Math.min.apply(null, values);
-  const drift = Math.abs(outfitFormality(items) - target);
-  const broken = spread > 1.0 || drift > ctx.tolerance * 2;
-
-  const accessoryPiece = (inspo.pieces || []).find(p => p.category === 'accessory');
-  let accessoryState = 'none';
-  let accessory = null;
-  let substitutes = [];
-  if (accessoryPiece) {
-    if (accessoryPiece.matchedItemId) {
-      const item = itemById(accessoryPiece.matchedItemId);
-      if (item) { accessory = item; accessoryState = 'owned'; items = items.filter(i => i.category !== 'accessory').concat([item]); }
-    } else {
-      substitutes = accessorySubstitutes(accessoryPiece, state.items);
-      accessoryState = substitutes.length ? 'missing' : 'none';
-    }
-  }
-
-  const scored = scoreOutfit(items, ctx, profile);
-  return {
-    /* The outfit the engine built for this look's own vibe and occasion before
-       any of this went in. When a slot cannot be filled honestly this is what
-       he can actually wear, labelled as the same style rather than the look. */
-    styleItems: result.items.slice(),
-    items,
-    accessory,
-    accessoryState,
-    accessoryPiece,
-    substitutes,
-    placed,
-    kept,
-    swapped,
-    unfilled,
-    broken: broken || unfilled.length > 0,
-    ctx,
-    fromInspo: true,
-    scores: scored.scores,
-    total: Math.round(scored.total * 10) / 10,
-    count: result.count || 0,
-    tested: result.tested || 0,
-    runnerUp: result.runnerUp
-  };
 }
 
 /* ---- capture: a screenshot, a link, or a paste ------------------- */
@@ -8691,7 +8398,7 @@ function parseRoute() {
   const head = parts[0] || 'closet';
   if (head === 'item' && parts[1]) return { name: 'item', id: decodeURIComponent(parts[1]), query };
   if (head === 'inspo' && parts[1]) return { name: 'inspoDetail', id: decodeURIComponent(parts[1]), query };
-  if (['today', 'closet', 'week', 'profile', 'settings', 'add', 'setup', 'inspo', 'mustbuy', 'stats', 'aitest', 'providers', 'stylelib', 'aireads'].includes(head)) {
+  if (['pick', 'today', 'closet', 'week', 'profile', 'settings', 'add', 'setup', 'inspo', 'mustbuy', 'stats', 'aitest', 'providers', 'stylelib', 'aireads'].includes(head)) {
     return { name: head, query };
   }
   return { name: 'closet', query };
@@ -9788,11 +9495,14 @@ async function addBatch(files) {
   if (!location.hash.startsWith('#/add')) go('#/add');
   render();
 
-  let added = 0, flagged = 0, queued = 0;
+  /* Every piece is stored on this device first, which is fast and local, and
+     every read is queued. The reads then run in the background, off this
+     screen and off this function: leaving the screen used to kill the whole
+     batch halfway through, because the loop lived in the screen's own call. */
+  let added = 0;
   for (let i = 0; i < list.length; i++) {
     draft.batch = { i: i + 1, n: list.length };
     render();
-    let item = null;
     try {
       const result = await compressImage(list[i]);
       const d = newDraft();
@@ -9800,34 +9510,70 @@ async function addBatch(files) {
       d.width = result.width;
       d.height = result.height;
       d.colour = result.colour ? colourFromHex(result.colour.hex, result.colour.name) : colourFromHex('#8A8A88', 'Grey');
-      item = itemFromDraft(d);
+      const item = itemFromDraft(d);
+      await dbPutItem(item);
+      state.items.unshift(item);
+      await queueForReading(item.id);
+      added++;
     } catch (e) {
       continue;                                  // a corrupt file is skipped, not fatal
-    }
-    await dbPutItem(item);
-    state.items.unshift(item);
-    added++;
-
-    if (aiHasKey() && navigator.onLine !== false) {
-      const res = await classifyGarment(item.image);
-      if (res.ok) {
-        applyGuessToItem(item, res.guess, res);
-        await recordGarmentRead(item, res);
-        await dbPutItem(item);
-        if (item.needsReview) flagged++;
-      } else if (res.reason === 'offline' || res.reason === 'network') {
-        await recordGarmentRead(item, res);
-        await queueForReading(item.id);
-        queued++;
-      }
-    } else {
-      await queueForReading(item.id);
-      queued++;
     }
   }
   draft.batch = null;
   go('#/closet');
-  toast(tn('ai.batchDone', added) + (queued ? ' · ' + tn('ai.queue', queued) : ''));
+  toast(tn('ai.batchSaved', added));
+  /* Not awaited: the bar follows him to whatever screen he goes to next, and
+     the queue is in the database, so a reload picks it up where it stopped. */
+  runQueuedReads();
+}
+
+/* ---- the background reader --------------------------------------
+   A module-level runner, not a screen's loop. It reads the queue a couple of
+   pieces at a time, redraws the bar wherever he is, and stops on its own when
+   the queue empties, the network goes, or the provider refuses. */
+let readsRunning = false;
+async function runQueuedReads() {
+  if (readsRunning) return 0;
+  if (!aiHasKey() || navigator.onLine === false) { paintUploadBar(); return 0; }
+  readsRunning = true;
+  let done = 0;
+  try {
+    for (;;) {
+      const left = await queueSize().catch(() => 0);
+      if (!left) break;
+      if (!aiHasKey() || navigator.onLine === false) break;
+      if (state.readSession.stopped) break;
+      const n = await processQueue(2).catch(() => 0);
+      done += n;
+      paintUploadBar();
+      render();
+      if (!n) break;                       // nothing moved: do not spin
+    }
+  } finally {
+    readsRunning = false;
+    paintUploadBar();
+    render();
+  }
+  return done;
+}
+
+/* One line, on every screen, that says what is happening to his photos. It is
+   outside the app root so a redraw never takes it away. */
+let uploadBarTimer = null;
+async function paintUploadBar() {
+  const el = document.getElementById('uploadBar');
+  const left = await queueSize().catch(() => 0);
+  if (!left) { if (el) el.remove(); return; }
+  const bar = el || document.createElement('div');
+  bar.id = 'uploadBar';
+  bar.className = 'upload-bar';
+  const text = readsRunning
+    ? t('ai.uploadReading', { n: left })
+    : (aiHasKey() ? t('ai.uploadWaiting', { n: left }) : t('ai.uploadNoKey', { n: left }));
+  bar.textContent = text;
+  if (!el) document.body.appendChild(bar);
+  if (uploadBarTimer) clearTimeout(uploadBarTimer);
+  uploadBarTimer = setTimeout(() => { const again = document.getElementById('uploadBar'); if (again) again.remove(); }, 12000);
 }
 
 function applyGuessToItem(item, g, res) {
@@ -10744,16 +10490,66 @@ function todayHeaderHTML(ctx, outfit) {
     '<div class="weather"><button type="button" data-weather>' + line + '</button></div>';
 }
 
+/* The first screen. Nothing on it waits on anything: no provider call, no
+   stored answer, no rules. He picks the occasion, and only then does an outfit
+   exist. Nothing is preselected, every time he opens the app. */
+VIEWS.pick = function () {
+  const list = OCCASIONS.slice();
+  const html = '<section class="screen"><div class="wrap">' +
+    '<div class="page-head"><h1 class="page-title">' + esc(t('pick.title')) + '</h1></div>' +
+    '<p class="hint">' + esc(t('pick.body')) + '</p>' +
+    '<div class="row-card" style="margin-block-start:12px">' +
+      list.map(o =>
+        '<button class="row" type="button" data-occasion-pick="' + esc(o.id) + '">' +
+          '<span class="row__label">' + esc(t('occasion.' + o.id)) + '</span>' +
+          '<span class="row__chev">' + ICONS.chev + '</span>' +
+        '</button>').join('') +
+    '</div>' +
+  '</div></section>';
+  return {
+    html,
+    mount() {
+      const section = $('#app .screen');
+      section.addEventListener('click', async e => {
+        const btn = e.target.closest('[data-occasion-pick]');
+        if (!btn) return;
+        await chooseOccasion(btn.dataset.occasionPick);
+      });
+    }
+  };
+};
+
+/* He chose. Save it, show Today, then let the Stylist answer behind the
+   painted screen. */
+async function chooseOccasion(id) {
+  state.settings.occasion = id;
+  state.pickedOccasion = id;
+  await dbPutSettings(state.settings);
+  state.today = null;
+  /* A new occasion is a new question: the boot's ask (which ran before he had
+     chosen anything) must not block this one. */
+  aiTriedDate = null;
+  state.brainKey = null;
+  state.brainResult = null;
+  state.brainInFlight = null;
+  go('#/today');
+  render();
+  await refreshToday({ deferAi: true, occasionChanged: true });
+  render();
+  setTimeout(() => { askStylistBehind().catch(() => {}); }, 40);
+}
+
 VIEWS.today = function () {
   const ctx = todayContext();
   const today = state.today || {};
   let outfit = today.outfit;
   /* The three directions the Stylist produced. The one on screen is the one he
      is looking at; the buttons and the card all read from it. */
-  const alts = (outfit && Array.isArray(outfit.alternatives) && outfit.alternatives.length) ? outfit.alternatives : null;
-  /* Every state has three directions to choose between, including a day the
-     rules built. */
-  const dirs = alts || (outfit ? engineDirections(ctx, outfit) : []);
+  /* Three directions, never more. The top-up that keeps a set-aside day at
+     three had no ceiling and a run of taps grew the row to twelve. */
+  const alts = (outfit && Array.isArray(outfit.alternatives) && outfit.alternatives.length) ? outfit.alternatives.slice(0, 3) : null;
+  /* What the Stylist produced, and nothing invented to fill the row. */
+  const dirs = (alts || []).slice(0, 3);
   const altIndex = Math.min(Math.max(0, today.altIndex || 0), dirs.length ? dirs.length - 1 : 0);
   const alt = dirs.length ? dirs[altIndex] : null;
   if (alt) {
@@ -10762,6 +10558,34 @@ VIEWS.today = function () {
       inspoId: alt.inspoId || undefined, inspoMode: alt.mode,
       tip: alt.missing ? t('today.missingPiece', { piece: [alt.missing.colour, alt.missing.type].filter(Boolean).join(' ') }) : outfit.tip
     });
+  }
+
+  /* No answer yet, and no rules outfit to invent one. The screen tells the
+     truth about which of the two situations this is. */
+  if (today.error === 'noAnswer' || (today.waiting && !outfit)) {
+    const online = navigator.onLine !== false;
+    const keyed = aiAnyKey();
+    const waiting = online && keyed;
+    return {
+      html: '<section class="screen"><div class="wrap">' +
+        todayHeaderHTML(ctx, null) +
+        '<div class="soon" style="margin-block-start:18px">' +
+          '<div class="soon__title">' + esc(waiting ? t('today.waitTitle') : t('today.offlineTitle')) + '</div>' +
+          '<div class="soon__body">' + esc(waiting ? t('today.waitBody', { name: t('occasion.' + (state.pickedOccasion || state.settings.occasion || 'teaching')) }) : t('today.offlineBody')) + '</div>' +
+          '<div class="btn-row">' +
+            '<button class="btn btn--ghost" type="button" data-occasion>' + esc(t('today.changeOccasion')) + '</button>' +
+            (waiting ? '' : '<button class="btn btn--primary" type="button" data-suggest>' + esc(t('today.suggest')) + '</button>') +
+          '</div>' +
+        '</div>' +
+      '</div></section>',
+      mount() {
+        const section = $('#app .screen');
+        section.addEventListener('click', e => {
+          if (e.target.closest('[data-occasion]')) { go('#/pick'); return; }
+          if (e.target.closest('[data-suggest]')) { suggestOutfit().catch(() => {}); }
+        });
+      }
+    };
   }
 
   if (today.error || !outfit) {
@@ -10890,8 +10714,7 @@ VIEWS.today = function () {
   /* The look figure belongs to a direction the Stylist wrote, which carries its
      own look. A day the rules built keeps the card's own "built from your inspo"
      line instead, so the same look is never named twice on one screen. */
-  let altLook = (alts && alt && alt.inspoId) ? inspoById(alt.inspoId) : null;
-  if (!altLook && alts && alt) altLook = closestLookFor(ctx);
+  const altLook = (alt && alt.inspoId) ? inspoById(alt.inspoId) : null;
   const altImg = altLook ? inspoUrl(altLook) : '';
   const lookName = altLook ? inspoTitle(altLook) : '';
   const lookCaption = !altLook ? ''
@@ -10932,7 +10755,7 @@ VIEWS.today = function () {
         : '') +
       /* Which brain wrote this day. A rule-built outfit must not read as the
          stylist's work. */
-      (outfit && !alts ? '<div class="note">' + esc(t('today.todayEngine')) + '</div>' : '') +
+      (state.stylistThinking ? '<div class="note">' + esc(t('today.stylistThinking')) + '</div>' : '') +
       (today.afterWear ? '<div class="note note--warn">' + esc(t('today.wornAnother')) + '</div>' : '') +
       /* the relaxed-occasion line is printed once, by outfitBodyHTML: printing
          it here as well put the same paragraph on the screen twice. */
@@ -11135,9 +10958,12 @@ VIEWS.today = function () {
 };
 
 /* Swap one piece straight from Today, the same way the Week screen does it. */
-function openTodaySwap(outfit, category, currentId) {
-  const options = swapCandidates(localDateKey(), outfit, category);
+async function openTodaySwap(outfit, category, currentId) {
   const current = state.items.find(i => i.id === currentId);
+  toast(t('today.swapping'), { plain: true, ms: 4000 });
+  const asked = await swapCandidates(localDateKey(), outfit, category);
+  if (asked.error) { toast(aiErrorText({ reason: 'unavailable' }), { plain: true, ms: 9000 }); return; }
+  const options = asked.options;
   if (!options.length) { toast(t('today.noSwap'), { plain: true }); return; }
   openSheet({
     title: t('week.swapTitle', { piece: t('catOne.' + category) }),
@@ -11332,24 +11158,22 @@ async function rejectOutfit(outfit, reasonId) {
 async function nextOutfitAfter(current, rejected) {
   const exclude = (rejected || []).slice();
   if (current && current.itemIds) exclude.push(current.itemIds);
-  const base = Object.assign({}, todayContext({}), { exclude });
-  const ladder = [
-    {},
-    { window: 0, shoeWindow: 0 },
-    { window: 0, shoeWindow: 0, tolerance: 99 },
-    { window: 0, shoeWindow: 0, tolerance: 99, warmthRelax: true }
-  ];
-  let last = '';
-  const reasons = ['', 'today.relaxRepeat', 'today.relaxFormal', 'today.relaxWarmth'];
-  for (let i = 0; i < ladder.length; i++) {
-    const built = await buildToday(Object.assign({}, base, ladder[i]));
-    if (!built.error) {
-      if (i > 0) built.outfit.relaxedWhy = reasons[i];
-      return { outfit: built.outfit };
-    }
-    last = built.error;
+  /* The next outfit is the Stylist's, asked again with what he has just turned
+     down kept out of the question. Nothing is assembled by rules: if it cannot
+     answer, the screen says so and the day he has stays where it is. */
+  const ctxAi = todayContext({ exclude });
+  const brain = await brainToday(ctxAi).catch(() => null);
+  if (brain && brain.ok) {
+    const rec = outfitFromBrain(brain, ctxAi);
+    rec.aiProvider = brain.provider || null;
+    rec.aiModel = brain.model || null;
+    rec.rejected = exclude;
+    await saveOutfit(rec);
+    state.today = { outfit: rec, error: null, rebuilt: false };
+    return { outfit: rec };
   }
-  return { blocker: last || 'noCandidate' };
+  const reason = brain && brain.reason ? brain.reason : 'error';
+  return { blocker: reason === 'nokey' ? 'noKey' : 'noAnswer', detail: (brain && brain.detail) || aiErrorText({ reason }) };
 }
 
 /* What actually stopped it, in his words, and the smallest thing that fixes it. */
@@ -11582,23 +11406,67 @@ async function refreshToday(extra) {
          return before the AI was ever asked, so a key added after today's
          outfit had been built was ignored until the next day: the Providers
          screen said "Ready" and "0 used today" while the rules chose. */
+      if (extra && extra.deferAi) return state.today.outfit;
       const answered = await aiAskToday(extra);
       return answered || state.today.outfit;
     }
   }
-  const built = await buildToday(extra);
-  if (built.error) {
-    state.today = { outfit: null, error: built.error, rebuilt: false };
-    return null;
+  /* Section 4: no rules outfit. When there is no stored answer for the day,
+     the library is the fallback, and when the library has nothing for this
+     occasion the screen says so and waits for the Stylist. */
+  const ctxNow = todayContext(extra);
+  const lib = await libraryForDay(ctxNow);
+  if (lib) {
+    const fromLib = outfitFromAlternatives(lib.alternatives, ctxNow, 'library');
+    fromLib.libraryId = lib.id;
+    fromLib.libraryAt = lib.at;
+    await saveOutfit(fromLib);
+    state.today = { outfit: fromLib, error: null, rebuilt: false, fromLibrary: true };
+    if (extra && extra.deferAi) return fromLib;
+    const answeredLib = await aiAskToday(extra);
+    return answeredLib || fromLib;
   }
-  if (stored && !extra) built.outfit.rebuilt = true;
-  await saveOutfit(built.outfit);
-  state.today = { outfit: built.outfit, error: null, rebuilt: Boolean(stored && !extra) };
+  state.today = { outfit: null, error: 'noAnswer', rebuilt: false, waiting: true };
+  if (extra && extra.deferAi) return null;
+  const answeredEmpty = await aiAskToday(extra);
+  return answeredEmpty || null;
+}
 
-  /* The AI chooses, once per day, when there is a key. The rules outfit above
-     is what he wears if it fails, and the card says which happened. */
-  const answered = await aiAskToday(extra);
-  return answered || state.today.outfit;
+/* The Stylist, asked behind the painted screen. Today is usable first, and
+   the answer swaps in when it lands, under the same guards the reading pass
+   uses: never on a day he has accepted or worn, and never replacing a day the
+   AI already answered. A hard ceiling means nothing can hang the screen. */
+const STYLIST_CEILING_MS = 20000;
+async function askStylistBehind() {
+  if (state.stylistAsking) return null;
+  const current = state.today && state.today.outfit;
+  /* No outfit yet is exactly the case that needs the Stylist most: that is the
+     waiting screen after he picks an occasion the library has nothing for. */
+  if (current && (current.acceptedAt || current.wornAt)) return null;
+  if (current && current.aiProvider) return null;
+  if (!aiAnyKey()) return null;
+  if (navigator.onLine === false) return null;
+  state.stylistAsking = true;
+  state.stylistThinking = true;
+  render();
+  let answered = null;
+  try {
+    answered = await Promise.race([
+      aiAskToday({}, {}),
+      new Promise(resolve => setTimeout(() => resolve(null), STYLIST_CEILING_MS))
+    ]);
+  } catch (e) {
+    answered = null;
+  } finally {
+    state.stylistAsking = false;
+    state.stylistThinking = false;
+  }
+  /* The day may have moved under the answer: he could have accepted or worn it
+     while the Stylist was thinking. */
+  const after = state.today && state.today.outfit;
+  if (after && (after.acceptedAt || after.wornAt)) { render(); return null; }
+  render();
+  return answered;
 }
 
 /* One place that asks the AI for today's outfit, so every path that reaches
@@ -11615,6 +11483,22 @@ async function aiAskToday(extra, opts) {
   if (current && current.aiProvider && !force) return null;
   aiTriedDate = today;
   const ctxAi = todayContext(extra);
+  /* Section 4: the Stylist answers, the Critic reviews, the code checks facts.
+     The old single-outfit composer is the cancelled path; the background ask
+     after a picker choice goes to the brain. */
+  const brain = await brainToday(ctxAi);
+  if (brain && brain.ok) {
+    const rec = outfitFromBrain(brain, ctxAi);
+    rec.aiProvider = brain.provider || null;
+    rec.aiModel = brain.model || null;
+    if (opts && opts.wornAt) rec.wornAt = opts.wornAt;
+    await saveOutfit(rec);
+    state.today = { outfit: rec, error: null, rebuilt: false, aiFail: null };
+    return rec;
+  }
+  if (brain && brain.reason && brain.reason !== 'nokey' && state.today) state.today.aiFail = brain.detail || brain.reason;
+  return null;
+  /* eslint-disable no-unreachable */
   const ai = await aiPickOutfit(ctxAi);
   if (ai.ok && ai.outfits.length) {
     const rec = aiOutfitRecord(ai.outfits[0], ctxAi, 0, ai.tokens, ai.outfits[0].mode);
@@ -11845,7 +11729,9 @@ function dayLabel(dateStr) {
   if (dateStr === today) return t('week.today');
   const tomorrow = localDateKey(new Date(Date.now() + 86400000));
   if (dateStr === tomorrow) return t('week.tomorrow');
-  return new Date(dateStr + 'T12:00:00').toLocaleDateString(localeTag(), { weekday: 'long' });
+  /* "Wednesday" was cut to "Wednesd..." in the row. The row has a fixed
+     column, so it asks for the short name. */
+  return new Date(dateStr + 'T12:00:00').toLocaleDateString(localeTag(), { weekday: 'short' });
 }
 function dayNumber(dateStr) {
   return new Date(dateStr + 'T12:00:00').toLocaleDateString(localeTag(), { day: 'numeric', month: 'short' });
@@ -11945,269 +11831,146 @@ function weekLaundryMap() {
 }
 
 async function planWeek() {
-  /* The Stylist plans the week as one wardrobe plan. The engine below is only
-     reached when no provider can answer, and the days it builds say so. */
+  /* The Stylist plans the week as one wardrobe plan. If it cannot answer, the
+     week comes from the library of answers he already has, and the days it has
+     nothing for stay empty and say so. No outfit is ever assembled by rules. */
   const stylist = await planWeekStylist().catch(err => ({ ok: false, reason: 'error', detail: String(err && err.message || err) }));
   if (stylist.ok) {
-    return { built: stylist.planned, failed: Math.max(0, stylist.asked - stylist.planned), distinct: stylist.planned, asked: stylist.asked, source: 'stylist', misses: stylist.misses || 0 };
-  }
-  /* A week that starts on his own day begins with days already gone. They are
-     shown, because that is what his week looks like, but they are not planned. */
-  const today = localDateKey();
-  const dates = nextDays(7).filter(d => d >= today);
-
-  /* One call for the week when there is a key. Whatever it does not supply, or
-     supplies in a way the app's own simulation cannot accept, is left to the
-     engine below, so a bad answer costs nothing. */
-  let aiWeek = null;
-  if (aiAnyKey()) {
-    /* Four models, two attempts each, twenty seconds a try: the screen was
-       waiting on all of it. Twenty-five seconds, then the engine plans the
-       week on its own and the answer is used if it arrives in time. */
-    try {
-      aiWeek = await Promise.race([
-        aiPlanWeek(dates).catch(() => ({ ok: false, reason: 'error' })),
-        new Promise(resolve => setTimeout(() => resolve({ ok: false, reason: 'timeout' }), 25000))
-      ]);
-    } catch (e) { aiWeek = { ok: false, reason: 'error' }; }
-  }
-
-  /* One rule for the whole week. A day counts as the AI's only if it survives
-     the same forward laundry pass the screen draws its warning from, and that
-     pass walks the engine's days too, because an engine day can use up the
-     piece a later AI day is standing in. A day the pass would flag is pulled
-     and rebuilt by the engine, and it then counts as rebuilt on the screen. */
-  const demoted = new Set();
-  let pass = { planned: [], built: 0, failed: 0, relaxedDays: 0 };
-  for (let round = 0; round < 4; round++) {
-    pass = await planWeekPass(dates, aiWeek, demoted);
+    /* A week the Stylist could only half fill is topped up from the library
+       rather than left half empty. */
+    if (stylist.planned < stylist.asked) await weekFromLibrary();
     await loadWeek();
-    const map = weekLaundryMap();
-    const conflicts = dates.filter(d => (map[d] || 0) > 0 &&
-      state.weekOutfits[d] && state.weekOutfits[d].source === 'aiWeek');
-    if (!conflicts.length) break;
-    conflicts.forEach(d => demoted.add(d));
+    const dts = nextDays(7).filter(d => d >= localDateKey());
+    const have = dts.filter(d => state.weekOutfits && state.weekOutfits[d]).length;
+    return { built: have, failed: Math.max(0, dts.length - have), distinct: have, asked: dts.length, source: 'stylist', misses: stylist.misses || 0 };
   }
-  const planned = pass.planned;
-  const distinct = new Set(planned.map(o => o.itemIds.slice().sort().join('|'))).size;
-  return { built: pass.built, failed: pass.failed, relaxedDays: pass.relaxedDays, distinct, asked: dates.length };
+  const wrote = await weekFromLibrary();
+  await loadWeek();
+  const dates = nextDays(7).filter(d => d >= localDateKey());
+  const have = dates.filter(d => state.weekOutfits && state.weekOutfits[d]).length;
+  return {
+    built: have, failed: dates.length - have, distinct: have, asked: dates.length,
+    source: wrote ? 'library' : 'none', reason: stylist.reason || 'error', detail: stylist.detail || ''
+  };
 }
 
-/* One forward build of the seven days: the model's day where it supplied one
-   the app accepted, the engine everywhere else. */
-async function planWeekPass(dates, aiWeek, demoted) {
-  const sim = simulateWeek();
-  const planned = [];
-  const usedTops = new Set();        // the week rule: a top is used once
-  const usedShoes = new Set();       // footwear is not repeated either
-  let built = 0, failed = 0, relaxedDays = 0;
-
+/* The week without a Stylist answer: the library is the whole of it. A saved
+   week answer is used for the exact date it was planned for; a saved day answer
+   is used for a day whose occasion it fits. Everything it renders is what was
+   stored - names, reason, steps, pieces - and a day nothing fits is left empty
+   rather than filled with something the AI never said. */
+async function weekFromLibrary() {
+  const today = localDateKey();
+  const dates = nextDays(7).filter(d => d >= today);
+  const all = (await libraryAll()).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  if (!all.length) return 0;
+  /* The same allowed list the Stylist is given: the pieces he can actually
+     wear today. Not the photo pool, which is empty for a piece with no photo. */
+  const allowedIds = brainBrief(todayContext({}), {}).constraints.allowedIds;
+  let wrote = 0;
+  /* A single-day answer is used once, on the first day that has nothing of its
+     own. Spreading one saved day over all seven is the same outfit every day,
+     which is the defect this whole pass exists to remove. */
+  let usedDayAnswer = false;
   for (const date of dates) {
-    restoreFromLaundry(sim, date);
-    const existing = await dbGetOne('outfits', 'of_' + date);
-    /* A day he has already worn, or chosen with Works for me, stays exactly as
-       it is: the pieces are reserved for it. */
-    if (existing && (existing.wornAt || existing.acceptedAt)) { consumeDay(sim, existing, date); planned.push(existing); continue; }
-    /* Anything else is re-planned rather than skipped, which is what made
-       "plan the week" look like it did nothing the second time. */
-    if (existing) { try { await dbDeleteRecord('outfits', 'of_' + date); } catch (e) { } }
-
-    const ctx = contextForDay(date);
-    ctx.recentOutfits = (state.recentOutfits || []).concat(planned);
-    ctx.exclude = planned.map(o => o.itemIds);
-
-    const aiDay = aiWeek && aiWeek.ok && !demoted.has(date) ? aiWeek.days[date] : null;
-    if (aiDay) {
-      const aiRecord = {
-        id: 'of_' + date,
-        date,
-        itemIds: aiDay.items.map(i => i.id),
-        occasion: ctx.occasion,
-        source: 'aiWeek',
-        aiMode: aiDay.mode || 'style',
-        aiTokens: aiWeek.tokens || null,
-        aiProvider: aiWeek.provider || null,
-        aiModel: aiWeek.model || null,
-        reason: aiDay.reason,
-        steps: [],
-        tip: aiDay.styling,
-        weather: ctx.tempKnown ? { tempC: ctx.tempC, condition: ctx.condition, confirmed: true } : null,
-        seed: date,
-        rejected: [],
-        builtAt: new Date().toISOString()
-      };
-      await dbPutRecord('outfits', aiRecord);
-      aiDay.items.forEach(it => {
-        const live = state.items.find(x => x.id === it.id);
-        if (!live || isAccessory(live)) return;
-        if (live.category === 'top' || live.category === 'dress') usedTops.add(live.id);
-        if (live.category === 'shoes') usedShoes.add(live.id);
-      });
-      planned.push(aiRecord);
-      consumeDay(sim, aiRecord, date);
-      built++;
-      continue;
+    const existing = await dbGetOne('outfits', 'of_' + date).catch(() => null);
+    /* A day that already has an answer - worn, accepted, or planned by the
+       Stylist a moment ago - stays exactly as it is. The library only fills
+       the days nothing has answered for. */
+    if (existing) continue;
+    const ctx = Object.assign({}, contextForDay(date), { today: date });
+    let alts = null, from = null;
+    for (const e of all) {
+      const forDate = (e.alternatives || []).filter(a => a.date === date);
+      if (forDate.length) { alts = forDate; from = e; break; }
     }
-
-    /* The closet with this week's tops and shoes taken out, so day four cannot
-       print the outfit from day one - but only while that category still has
-       something unused. His closet holds one pair of shoes, so a flat "each
-       shoe once" emptied the shoe pool from Saturday and threw the whole day
-       away. A category that runs out now repeats its own piece and the rest of
-       the outfit still varies; a day is abandoned only when no top, bottom or
-       outer can be found at all. Accessories are never taken out. */
-    const topsLeft = sim.some(i => (i.category === 'top' || i.category === 'dress') && !usedTops.has(i.id));
-    const shoesLeft = sim.some(i => i.category === 'shoes' && !usedShoes.has(i.id));
-    const pool = sim.filter(i => {
-      if (isAccessory(i)) return true;
-      if ((i.category === 'top' || i.category === 'dress') && topsLeft && usedTops.has(i.id)) return false;
-      if (i.category === 'shoes' && shoesLeft && usedShoes.has(i.id)) return false;
-      return true;
-    });
-    /* The ladder the rest of the app uses: give up the taste rules before
-       giving up the pieces. A day built from garments nothing has worn this
-       week beats a day that repeats one, so every unused-only attempt runs
-       first, and a repeat is the last resort when the closet genuinely runs
-       out. `repeated` is what the row explains. */
-    const exclude = planned.map(o => o.itemIds);
-    const steps = [
-      { ctx: {}, pool },
-      { ctx: { window: 0, shoeWindow: 0 }, pool },
-      { ctx: { window: 0, shoeWindow: 0, tolerance: 99 }, pool },
-      { ctx: { window: 0, shoeWindow: 0, tolerance: 99, warmthRelax: true }, pool },
-      { ctx: { window: 0, shoeWindow: 0, tolerance: 99 }, pool: sim, repeat: true },
-      { ctx: { window: 0, shoeWindow: 0, tolerance: 99, warmthRelax: true }, pool: sim, repeat: true }
-    ];
-    /* A planned day follows a saved look too, like Today does, and falls back to
-       the engine only when no look can be worn that day. */
-    let result = { error: 'noCandidate' }, repeated = false, relaxedRules = false, lookDay = null;
-    const lookTry = buildFromLook(Object.assign({}, ctx, { exclude, recentOutfits: (state.recentOutfits || []).concat(planned) }));
-    if (lookTry) {
-      const scored = scoreOutfit(lookTry.items, ctx, state.profile);
-      result = Object.assign({}, scored, { items: lookTry.items, count: lookTry.items.length, fromInspo: true });
-      lookDay = lookTry;
-    } else {
-      for (const step of steps) {
-        const tried = assemble(step.pool, Object.assign({}, ctx, step.ctx, { exclude }), state.profile);
-        if (tried.error) continue;
-        result = tried;
-        repeated = Boolean(step.repeat);
-        relaxedRules = Object.keys(step.ctx).length > 0;
-        break;
+    if (!alts && !usedDayAnswer) {
+      for (const e of all) {
+        if (!e.alternatives || !e.alternatives.length) continue;
+        if (e.occasion && ctx.occasion && e.occasion !== ctx.occasion) continue;
+        const usable = e.alternatives.filter(a => {
+          const fb = (e.feedback || {})[a.name];
+          return (!fb || fb === 'works') && !blockedIdea(altIdeaKey(null, a));
+        });
+        if (usable.length) { alts = usable.map(a => Object.assign({}, a, { date })); from = e; usedDayAnswer = true; break; }
       }
     }
-    if (result.error) { failed++; continue; }
-    const relaxed = repeated;
-
-    const copy = explain(result.items, result, ctx);
-    const outfit = {
-      id: 'of_' + date,
-      date,
-      itemIds: result.items.map(i => i.id),
-      occasion: ctx.occasion,
-      source: lookDay ? 'inspo' : 'weekPlan',
-      inspoId: lookDay ? lookDay.look.id : undefined,
-      inspoMode: lookDay ? 'look' : undefined,
-      completedForWeather: lookDay ? Boolean(lookDay.completed) : undefined,
-      warmthGap: lookDay ? (lookDay.warmthGap || null) : undefined,
-      copyVersion: COPY_VERSION,
-      scores: result.scores,
-      total: result.total,
-      reason: copy.reason,
-      steps: copy.steps,
-      tip: copy.tip,
-      weather: ctx.tempKnown ? { tempC: ctx.tempC, condition: ctx.condition, confirmed: true } : null,
-      seed: date,
-      rejected: [],
-      relaxed,
-      repeated,
-      /* What the row names when a piece comes back: the pieces whose category
-         had nothing unused left, not a blanket "nothing was clean". */
-      repeatPieces: (function () {
-        const out = [];
-        result.items.forEach(i => {
-          if (isAccessory(i)) return;
-          const cat = i.category;
-          const used = (cat === 'shoes') ? usedShoes : (cat === 'top' || cat === 'dress') ? usedTops : null;
-          if (!used || !used.has(i.id)) return;
-          /* A top coming back across a seven-day week is what a closet of five
-             tops does; saying so on six rows is noise. The row speaks only when
-             the closet is genuinely short in that category. */
-          const inCategory = state.items.filter(x => x.category === cat && x.status !== 'laundry').length;
-          if (inCategory <= 2) out.push(i.id);
-        });
-        return out;
-      })(),
-      relaxedRules,
-      /* The row explains itself when the model did offer a day here and the
-         engine had to build it instead: either the repair pass pulled it or the
-         laundry pass did. */
-      rebuilt: (demoted.has(date) ||
-        (aiWeek && aiWeek.ok && (aiWeek.repaired || []).indexOf(date) >= 0)) || undefined,
-      builtAt: new Date().toISOString()
-    };
-    await dbPutRecord('outfits', outfit);
-    result.items.forEach(i => {
-      if (isAccessory(i)) return;
-      if (i.category === 'top' || i.category === 'dress') usedTops.add(i.id);
-      if (i.category === 'shoes') usedShoes.add(i.id);
+    if (!alts) continue;
+    const ok = [];
+    alts.forEach(a => {
+      const items = (a.items || (a.itemIds || []).map(id => ({ id }))).map(x => ({ id: String(x.id), role: x.role || '' }));
+      const stored = Object.assign({}, a, { items, date });
+      const check = checkAlternative(stored, allowedIds, [], ctx, {});
+      if (check.ok) ok.push(Object.assign({}, a, { items: check.items.map((it, i) => ({ id: it.id, role: (items[i] && items[i].role) || '' })) }));
     });
-    planned.push(outfit);
-    consumeDay(sim, outfit, date);
-    if (relaxed) relaxedDays++;
-    built++;
+    if (!ok.length) continue;
+    const rec = outfitFromAlternatives(ok, ctx, 'library');
+    rec.libraryId = from.id;
+    rec.libraryAt = from.at || null;
+    await dbPutRecord('outfits', Object.assign(rec, { closetHash: closetHash() }));
+    wrote++;
   }
-  return { planned, built, failed, relaxedDays };
+  return wrote;
 }
 
 /* One day, rebuilt: the rest of the week is untouched. */
 async function rebuildDay(date) {
-  const ctx = contextForDay(date);
-  const existing = state.weekOutfits[date];
+  /* One day, rebuilt by the Stylist, not by rules. A day it cannot answer for
+     stays as it was and the sheet says so. */
+  const ctx = Object.assign({}, contextForDay(date), { today: date });
+  const existing = state.weekOutfits && state.weekOutfits[date];
   ctx.exclude = existing ? [existing.itemIds] : [];
   ctx.recentOutfits = state.recentOutfits || [];
-  const result = assemble(state.items, ctx, state.profile);
-  if (result.error) return { error: result.error };
-  const copy = explain(result.items, result, ctx);
-  const outfit = Object.assign({}, existing || {}, {
-    id: 'of_' + date,
-    date,
-    itemIds: result.items.map(i => i.id),
-    occasion: ctx.occasion,
-    source: existing ? existing.source : 'rules',
-    scores: result.scores,
-    total: result.total,
-    reason: copy.reason,
-    steps: copy.steps,
-    tip: copy.tip,
-    weather: ctx.tempKnown ? { tempC: ctx.tempC, condition: ctx.condition, confirmed: true } : null,
-    rejected: (existing && existing.rejected) || [],
-    builtAt: new Date().toISOString()
-  });
-  await dbPutRecord('outfits', outfit);
+  const brain = await brainToday(ctx).catch(() => null);
+  if (!brain || !brain.ok) return { error: 'noAnswer', detail: (brain && brain.detail) || '' };
+  const rec = outfitFromBrain(brain, ctx);
+  rec.aiProvider = brain.provider || null;
+  rec.aiModel = brain.model || null;
+  await dbPutRecord('outfits', Object.assign(rec, { closetHash: closetHash() }));
   await loadWeek();
-  return { outfit };
+  return { outfit: rec };
 }
 
 /* Swap one slot, holding the other four fixed (4.6's swap, without a second
    code path). Returns the three best replacements. */
-function swapCandidates(date, outfit, category) {
-  const ctx = contextForDay(date);
+/* Swap one slot: the Stylist chooses the replacement, the code only checks it
+   is a real piece of that category and that the rest of the outfit is kept. */
+const SWAP_PROMPT = [
+  'You are the stylist. Replace exactly one piece in an outfit the person is wearing today.',
+  'Keep every other piece in the outfit exactly as it is.',
+  'Return one JSON object with exactly this key:',
+  'alternatives: an array of three replacements, each with name, mode (exact, near or inspired), inspoId, items (id and role, from the allowed list only, including the pieces you keep), reason, steps (three to five instructions for the whole outfit) and confidence.'
+].join('\n');
+async function swapCandidates(date, outfit, category) {
+  const ctx = Object.assign({}, contextForDay(date), { today: date });
   const items = (outfit.itemIds || []).map(id => state.items.find(i => i.id === id)).filter(Boolean);
-  const others = items.filter(i => i.category !== category);
-  const current = items.find(i => i.category === category);
-  const pool = state.items.filter(i =>
-    i.category === category && i.status === 'clean' && !i.avoid &&
-    (!current || i.id !== current.id) && !recentlyWorn(i, ctx));
-  const scored = pool.map(cand => {
-    const set = others.concat([cand]);
-    const s = scoreOutfit(set, ctx, state.profile);
-    return { item: cand, total: s.total, scores: s.scores };
-  }).filter(o => isFinite(o.total)).sort((a, b) => {
-    const af = (preferenceScore([b.item]) - preferenceScore([a.item]));
-    return (b.total - a.total) || af;
+  const keep = items.filter(i => i.category !== category);
+  if (!aiAnyKey()) return { error: 'noAnswer' };
+  if (navigator.onLine === false) return { error: 'noAnswer' };
+  const brief = brainBrief(ctx, {});
+  const sent = await aiSend({
+    task: 'stylist',
+    prompt: SWAP_PROMPT + '\n\nThe piece to replace: ' + category + '\nThe pieces to keep: ' + JSON.stringify(keep.map(i => i.id)) +
+      '\nThe outfit: ' + JSON.stringify(items.map(i => ({ id: i.id, name: displayName(i.name), category: i.category, subcategory: i.subcategory, colour: (i.colour && i.colour.name) || null }))) +
+      '\n\nThe brief:\n' + JSON.stringify(brief),
+    images: [], temperature: 0.5, timeout: 15000,
+    validate: raw => (raw && Array.isArray(raw.alternatives) && raw.alternatives.length ? { ok: true, alternatives: raw.alternatives } : { ok: false, rule: 1, why: 'alternatives is required' })
+  }).catch(() => ({ ok: false, errors: [] }));
+  if (!sent.ok) return { error: 'noAnswer', detail: aiErrorText({ reason: aiChainReason(sent), errors: sent.errors }) };
+  const keepIds = keep.map(i => i.id);
+  const out = [];
+  (sent.value.alternatives || []).forEach(a => {
+    const ids = (a.items || []).map(x => String(x.id));
+    if (!keepIds.every(id => ids.includes(id))) return;
+    const added = ids.filter(id => !keepIds.includes(id));
+    if (added.length !== 1) return;
+    const it = state.items.find(i => i.id === added[0]);
+    if (!it || it.category !== category || it.status === 'laundry') return;
+    if (out.some(o => o.item.id === it.id)) return;
+    out.push({ item: it, total: null, reason: a.reason || '', name: a.name || '' });
   });
-  return scored.slice(0, 3);
+  if (!out.length) return { error: 'noAnswer' };
+  return { options: out.slice(0, 3) };
 }
 
 /* Which pieces a day repeats from an earlier day of the same week: the only
@@ -12251,7 +12014,9 @@ function weekDayNote(outfit, date, laundryMap, repeatMap) {
   if (!outfit) return '';
   const laundry = (laundryMap && laundryMap[date]) || 0;
   if (laundry) return t(laundry === 1 ? 'week.laundrySoonOne' : 'week.laundrySoon', { n: laundry });
-  if (outfit.source === 'aiWeek') return '';
+  /* Days come from the stylist or the library, so the row has nothing to
+     explain about a repair that no longer happens. It still names a piece the
+     week had to bring back. */
   /* The old sentence said "nothing clean was left", which was never what
      happened: one category had run out and the rest of the outfit was fine.
      The row now names the piece that comes back and why. */
@@ -12281,15 +12046,15 @@ function weekRow(date, laundryMap, repeatMap) {
   const note = weekDayNote(outfit, date, laundryMap, repeatMap);
   /* Every day carries its label the way Today does. */
   const mainAlt = outfit && Array.isArray(outfit.alternatives) && outfit.alternatives.length ? outfit.alternatives[0] : null;
-  const modeText = mainAlt
-    ? altModeLabel(mainAlt)
-    : (outfit && outfit.source === 'stylistWeek' ? '' : (outfit ? t('week.fromEngine') : ''));
+  /* Every day that has an outfit came from an AI answer: the week's own
+     stylist, or the library. There is no engine label to print any more. */
+  const modeText = mainAlt ? altModeLabel(mainAlt) : '';
   return '<button class="wk__row" type="button" data-day="' + date + '">' +
     '<span class="wk__date"><b>' + esc(dayLabel(date)) + '</b><span>' + esc(dayNumber(date)) + '</span></span>' +
     '<span class="wk__mid">' +
       (outfit
         ? '<span class="wk__pieces">' + thumbs + '</span>'
-        : '<span class="wk__empty">' + esc(t(past ? 'week.pastDay' : 'week.noFit')) + '</span>') +
+        : '<span class="wk__empty">' + esc(t(past ? 'week.pastDay' : 'week.noAnswerDay')) + '</span>') +
     '</span>' +
     '<span class="wk__chev">' + ICONS.chev + '</span>' +
     (modeText ? '<span class="wk__mode">' + esc(modeText) + '</span>' : '') +
@@ -12329,14 +12094,19 @@ VIEWS.week = function () {
         /* A week that is half the model's work and half the engine's must not
            present itself as the AI's plan. */
         const list = dates.map(d => state.weekOutfits && state.weekOutfits[d]).filter(Boolean);
-        const aiDays = list.filter(o => o.source === 'aiWeek').length;
-        const rebuilt = list.filter(o => o.source === 'weekPlan').length;
-        if (!aiDays) return '';
-        const tokens = (list.filter(o => o.source === 'aiWeek' && o.aiTokens)[0] || {}).aiTokens;
-        return '<div class="note">' + esc((rebuilt
-          ? t('week.aiPlannedRepaired', { n: rebuilt, days: aiDays })
-          : t('week.aiPlanned', { days: aiDays })) +
-          (tokens ? ' ' + t('week.aiTokens', { tokens }) : '')) + '</div>';
+        const stylistDays = list.filter(o => o.source === 'stylistWeek' || o.source === 'stylist').length;
+        const libDays = list.filter(o => o.source === 'library').length;
+        /* Both halves are named: the days the Stylist answered today, and the
+           days the library filled from answers he already had. Saying only the
+           first made a seven-day week read as a two-day one. */
+        const notes = [];
+        if (stylistDays) {
+          const tokens = (list.filter(o => o.source === 'stylistWeek' && o.aiTokens)[0] || {}).aiTokens;
+          notes.push(t('week.aiPlanned', { days: stylistDays }) + (tokens ? ' ' + t('week.aiTokens', { tokens }) : ''));
+        }
+        if (libDays) notes.push(t('week.fromLibrary', { n: libDays }));
+        if (notes.length) return '<div class="note">' + esc(notes.join(' ')) + '</div>';
+        return '';
       })() +
       (function () {
         /* Section 9: he can see when the offline copy was last built. */
@@ -12380,10 +12150,11 @@ VIEWS.week = function () {
           clearTimeout(watchdog);
           restore();
         }
-        if (res && res.distinct < res.asked) {
-          toast(t('week.short', { have: res.distinct, want: res.asked }), { plain: true, ms: 9000 });
+        if (res && res.source === 'none') {
+          toast(t('week.noAnswer'), { plain: true, ms: 9000 });
+          return;
         }
-        toast(res && res.failed ? t('week.noFit') : tn('week.planned', Object.keys(state.weekOutfits || {}).length));
+        toast(tn('week.planned', Object.keys(state.weekOutfits || {}).length));
         return;
       }
       const row = e.target.closest('[data-day]');
@@ -12416,16 +12187,18 @@ function openDay(date) {
       { label: t('week.rebuild'), kind: 'primary', onClick: async () => {
           const res = await rebuildDay(date);
           render();
-          if (res.error) toast(t('week.noFit'), { plain: true });
+          if (res.error) toast(t(res.error === 'noAnswer' ? 'week.noAnswer' : 'week.noFit'), { plain: true, ms: 9000 });
         } }
     ],
     mount(sheet) {
-      sheet.addEventListener('click', e => {
+      sheet.addEventListener('click', async e => {
         const btn = e.target.closest('[data-swap]');
         if (!btn) return;
         const cat = btn.dataset.swap;
         closeSheet();
-        const options = swapCandidates(date, outfit, cat);
+        const asked = await swapCandidates(date, outfit, cat);
+        if (asked.error) { toast(aiErrorText({ reason: 'unavailable' }), { plain: true, ms: 9000 }); return; }
+        const options = asked.options;
         if (!options.length) { toast(t('week.noFit'), { plain: true }); return; }
         openSheet({
           title: t('week.swapTitle', { piece: t('catOne.' + cat) }),
@@ -12433,7 +12206,7 @@ function openDay(date) {
             '<button class="sheet__opt" type="button" data-pick="' + i + '">' +
               '<i class="swatch" style="background:' + esc((o.item.colour && o.item.colour.hex) || '#ccc') + '"></i>' +
               '<span>' + esc(o.item.name) + '</span>' +
-              '<span class="tick" style="color:var(--muted);font-size:12px">' + Math.round(o.total) + '</span>' +
+              '<span class="tick" style="color:var(--muted);font-size:12px">' + (isFinite(o.total) ? Math.round(o.total) : '') + '</span>' +
             '</button>').join(''),
           mount(s2) {
             s2.addEventListener('click', async ev => {
@@ -12905,15 +12678,29 @@ function tagPieceSheet(inspo) {
 }
 
 /* ---- build an outfit from this ---------------------------------- */
-function buildInspoSheet(inspo) {
-  const built = buildFromInspo(inspo);
-  if (built.error) {
+async function buildInspoSheet(inspo) {
+  /* The look is translated into his closet by the Stylist, not by the rules.
+     If it cannot answer, the sheet says so and shows nothing invented. */
+  const ctx = inspoContext(inspo);
+  const brain = await brainToday(ctx).catch(() => null);
+  if (!brain || !brain.ok) {
     openSheet({
       title: t('inspo.build'),
-      body: esc(t('inspo.buildBlocked'))
+      body: '<div class="note note--warn">' + esc(aiErrorText({ reason: 'unavailable' })) + '</div>',
+      actions: [{ label: t('common.close'), kind: 'ghost' }]
     });
     return;
   }
+  const rec = outfitFromBrain(brain, ctx);
+  const items = rec.itemIds.map(id => state.items.find(i => i.id === id)).filter(Boolean);
+  const missing = (inspo.pieces || []).filter(p => !p.matchedItemId || rec.itemIds.indexOf(p.matchedItemId) < 0);
+  const built = {
+    items, ctx, total: null, scores: {},
+    /* Nothing is left unfilled by the code: the Stylist answered with a whole
+       outfit, and the pieces of the look it did not use are named instead. */
+    unfilled: [], styleItems: [], accessoryState: 'none',
+    reason: rec.reason, steps: rec.steps, missing
+  };
   /* A slot with nothing close enough in it means the look cannot be worn as
      it is. Say that instead of handing him a body with a hole in it. */
   if ((built.unfilled || []).length) {
@@ -12956,7 +12743,10 @@ function buildInspoSheet(inspo) {
     });
     return;
   }
-  const copy = explain(built.items, built, built.ctx);
+  const copy = { reason: built.reason, steps: built.steps, tip: '' };
+  const missingBlock = (built.missing || []).length
+    ? '<div class="note">' + built.missing.map(p => esc(t('inspo.unfilled', { want: colourLabel((p.colour && p.colour.name) || '') + ' ' + pieceNoun(p) }))).join('<br>') + '</div>'
+    : '';
   const row = outfitSlots({ itemIds: built.items.map(i => i.id) }).map((i, slotIndex) =>
     '<div class="fitrow__slot' + (urlFor(i) ? ' fitrow__slot--photo' : '') + '" data-item="' + esc(i.id) + '">' + piecePhotoHTML(i) + '</div>').join('');
 
@@ -12996,8 +12786,7 @@ function buildInspoSheet(inspo) {
         want: colourLabel(uf.piece.colour.name) + ' ' + pieceNoun(uf.piece)
       })) + '</div>').join('') +
     accessoryBlock +
-    (built.broken ? '<div class="note">' + esc(t('inspo.broken')) + '</div>' : '') +
-    (built.kept.length ? '<div class="note">' + esc(t('inspo.inLaundry', { name: built.kept[0].item.name })) + '</div>' : '');
+    missingBlock;
 
   openSheet({
     title: t('inspo.built'),
@@ -13189,25 +12978,6 @@ function syntheticItemFor(piece) {
   };
 }
 
-/* The real engine, run on his closet plus the imagined piece, asked over and
-   over for the next outfit that uses it. That is the "if you buy X it opens
-   these outfits" line, and it is not an estimate. */
-function outfitsWithPiece(item, ctx, limit) {
-  /* The imagined piece has to be the only thing he could reach for in that
-     slot, or the engine keeps using the one he already owns and the count is
-     about a piece he has. */
-  const closet = state.items.filter(i => i.category !== item.category).concat([item]);
-  const out = [];
-  let exclude = [];
-  for (let i = 0; i < (limit || 4); i++) {
-    const res = assemble(closet, Object.assign({}, ctx, { exclude }), state.profile);
-    if (res.error) break;
-    if (!res.items.some(x => x.id === item.id)) break;
-    out.push(res.items);
-    exclude = exclude.concat([res.items.map(x => x.id)]);
-  }
-  return out;
-}
 
 /* Does the closet already hold something that can fill this piece's slot?
    A different question from "does buying it finish a look": an accessory is
@@ -14268,7 +14038,7 @@ async function boot() {
     await loadInspos();
     await loadLearning();
     state.wears = await dbAll('wears');
-    await refreshToday();
+    await refreshToday({ deferAi: true });
     await loadWeek();
     await autoReturnLaundry();
     state.ready = true;
@@ -14294,12 +14064,19 @@ async function boot() {
   /* The reserve is built while the network is up, after the first screen has
      painted and behind the reading pass. */
   setTimeout(() => { ensureReserve().catch(() => {}); }, 6000);
-  window.addEventListener('online', () => { processQueue(5).catch(() => {}); });
+  window.addEventListener('online', () => { processQueue(5).then(() => paintUploadBar()).catch(() => {}); });
+  /* Photos saved before a reload are still waiting: say so on whatever screen
+     he lands on, and let the reading pass take them. */
+  queueSize().then(n => { if (n) paintUploadBar(); }).catch(() => {});
+  /* The app opens on the picker, every time, with nothing preselected. */
   if (!location.hash) {
-    history.replaceState(null, '', state.profile ? '#/today' : '#/setup');
+    history.replaceState(null, '', state.profile ? '#/pick' : '#/setup');
   }
   render();
   bootMark('todayRendered');
+  /* Now that there is a screen, ask the Stylist. Nothing on the boot path waits
+     for a provider any more. */
+  setTimeout(() => { askStylistBehind().catch(() => {}); }, 60);
   injectManifest();
   registerWorker();
 }
